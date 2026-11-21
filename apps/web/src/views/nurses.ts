@@ -58,7 +58,7 @@ export function columnInForce(cols: string[], today: string): number {
       bestDate = iso;
     }
   });
-  return best >= 0 ? best : 0;
+  return Math.max(best, 0);
 }
 
 export function nurseTableHtml(table: NurseTable, caption: string, inForce: number): Html {
@@ -160,7 +160,9 @@ ${adSlot(site, "page-end")}`;
 export function nurseIndexPage(site: Site, employers: NurseEmployerSummary[]): Html {
   const crumbs = breadcrumbs([{ label: "Home", href: "/" }, { label: "Nurse pay" }]);
   const rows = employers.map(
-    (e) => html`<tr><th scope="row"><a href="${nurseEmployerPath(e.stateSlug, e.slug)}">${e.name}</a></th>
+    (
+      e,
+    ) => html`<tr><th scope="row"><a href="${nurseEmployerPath(e.stateSlug, e.slug)}">${e.name}</a></th>
 <td>${e.stateName}</td>
 <td>${e.minCents === null ? "—" : formatCents(e.minCents)}</td>
 <td>${e.maxCents === null ? "—" : formatCents(e.maxCents)}</td></tr>\n`,

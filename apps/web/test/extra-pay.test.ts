@@ -188,7 +188,9 @@ describe("lương y tá", () => {
     const html = await res.text();
     expect(html).toContain("Test General Hospital Nurse Pay Scale");
     expect(html).toContain("$50 an hour");
-    expect(html).toContain(`<link rel="canonical" href="${BASE}/nurse-pay/washington/test-general">`);
+    expect(html).toContain(
+      `<link rel="canonical" href="${BASE}/nurse-pay/washington/test-general">`,
+    );
     expect(tableRows(html, html.match(/id="(nurse-\d+)"/)?.[1] ?? "")[1]).toEqual([
       "Step 1",
       "$51",

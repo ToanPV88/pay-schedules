@@ -91,10 +91,7 @@ export async function getNurseEmployer(
   return row ? employer(row) : null;
 }
 
-export async function listNurseTables(
-  db: D1Database,
-  employerId: number,
-): Promise<NurseTable[]> {
+export async function listNurseTables(db: D1Database, employerId: number): Promise<NurseTable[]> {
   const { results: heads } = await db
     .prepare(
       `SELECT id, title, row_header, latest_effective, source_url, source_page, fetched_at
