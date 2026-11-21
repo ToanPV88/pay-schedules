@@ -1,0 +1,187 @@
+"""Find hospital nurse contracts on nurse union websites (PLAN 11, đợt 2, D-128).
+
+Nurse unions publish one page per bargaining unit (a hospital) with its contract and wage scale,
+e.g. the Washington State Nurses Association: ``wsna.org/union/<unit>/document-library``. This
+crawler reads a union's index of units, each unit's pages, and downloads the contract PDFs most
+likely to hold the RN wage scale. Same polite fetcher as the school crawl: robots.txt, a delay
+per host, a size limit. No login wall is crossed: pages that need one are simply not reached.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import html as htmllib
+import json
+import re
+import time
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import httpx
+
+from pay_pipeline.acquisition.http import FetchError, PoliteFetcher
+from pay_pipeline.acquisition.policy import CrawlPolicy
+from pay_pipeline.discover.crawl import Link, extract_links
+from pay_pipeline.documents.classify import detect_kind
+
+MAX_DOC_BYTES = 40 * 1024 * 1024
+DOCS_PER_UNIT = 2
+
+
+@dataclass(frozen=True)
+class Union:
+    code: str
+    name: str
+    state: str
+    index_url: str
+    unit_pattern: str
+    """Regex on a link URL; group 1 is the unit slug."""
+    unit_pages: tuple[str, ...] = ("{unit}",)
+    """Pages of a unit to read for documents, from the unit URL."""
+
+
+UNIONS = (
+    Union(
+        "wsna", "Washington State Nurses Association", "WA", "https://www.wsna.org/union",
+        r"^https://www\.wsna\.org/union/([a-z0-9][a-z0-9-]+)/?$",
+        ("{unit}", "{unit}/document-library"),
+    ),
+)  # fmt: skip
+
+GOOD = ("contract", "agreement", "cba", "wage", "scale", "salary", "salaries", "appendix")
+WAGE = ("wage", "scale", "salary", "salaries", "pay rates", "rates")
+BAD = ("summary", "explainer", "mou", "lou", "letter of", "proposal", "nomination", "form",
+       "rules", "staffing", "minutes", "flyer", "newsletter", "bylaws", "consent", "survey",
+       "ballot", "update", "presentation", "faq", "petition", "encrypted")  # fmt: skip
+YEAR = re.compile(r"(20[1-3]\d)")
+
+
+def _text(link: Link) -> str:
+    raw = f"{link.text} {link.url}".replace("%20", " ")
+    return re.sub(r"[-_+]+", " ", raw).lower()
+
+
+def score_doc(link: Link) -> float:
+    t = _text(link)
+    score = 3.0 * any(w in t for w in GOOD) + 2.0 * any(w in t for w in WAGE)
+    score -= 5.0 * sum(1 for w in BAD if w in t)
+    years = [int(y) for y in YEAR.findall(t)]
+    return score + (max(years) - 2020) * 0.2 if years else score
+
+
+@dataclass
+class UnitResult:
+    union: str
+    state: str
+    slug: str
+    name: str
+    url: str
+    status: str = "ok"  # ok | no_documents | error
+    candidates: list[str] = field(default_factory=list)
+    files: list[dict[str, object]] = field(default_factory=list)
+
+
+_H1 = re.compile(r"<h1[^>]*>(.*?)</h1>", re.I | re.S)
+_TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+
+
+def page_name(html: str) -> str:
+    m = _H1.search(html) or _TITLE.search(html)
+    if not m:
+        return ""
+    text = htmllib.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))
+    return re.sub(r"\s+", " ", text).strip().split(" | ")[0][:150]
+
+
+def _is_pdf_link(url: str) -> bool:
+    return url.lower().split("?")[0].endswith(".pdf")
+
+
+def crawl_union(
+    union: Union, fetcher: PoliteFetcher, docs: Path, limit: int | None = None
+) -> list[UnitResult]:
+    index = fetcher.get(union.index_url)
+    pattern = re.compile(union.unit_pattern)
+    units: dict[str, str] = {}
+    for link in extract_links(index.content.decode("utf-8", "replace"), index.final_url):
+        m = pattern.match(link.url)
+        if m and m.group(1) not in units:
+            units[m.group(1)] = link.url.rstrip("/")
+    out = []
+    for slug, url in list(units.items())[:limit]:
+        result = UnitResult(union.code, union.state, slug, "", url)
+        links: dict[str, Link] = {}
+        try:
+            for template in union.unit_pages:
+                page = fetcher.get(template.format(unit=url))
+                html = page.content.decode("utf-8", "replace")
+                result.name = result.name or page_name(html)
+                for link in extract_links(html, page.final_url):
+                    if _is_pdf_link(link.url):
+                        links.setdefault(link.url, link)
+        except FetchError as exc:
+            result.status = "error"
+            result.candidates = [str(exc)[:200]]
+            out.append(result)
+            continue
+        ranked = sorted(links.values(), key=score_doc, reverse=True)
+        result.candidates = [f"{score_doc(c):.1f} {c.url}"[:200] for c in ranked[:8]]
+        for link in [c for c in ranked if score_doc(c) >= 3][:DOCS_PER_UNIT]:
+            try:
+                response = fetcher.get(link.url)
+            except FetchError:
+                continue
+            data = response.content
+            if detect_kind(data) != "pdf":
+                continue
+            sha = hashlib.sha256(data).hexdigest()
+            name = f"{union.code}-{slug}-{sha[:12]}.pdf"[:120]
+            (docs / name).write_bytes(data)
+            result.files.append({
+                "name": name, "url": link.url, "final_url": response.final_url, "sha256": sha,
+                "bytes": len(data), "anchor": link.text[:200],
+                "fetched_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "content_type": response.headers.get("content-type"),
+                "unit": {"union": union.code, "state": union.state, "slug": slug,
+                         "name": result.name, "url": url},
+            })  # fmt: skip
+        if not result.files:
+            result.status = "no_documents"
+        out.append(result)
+    return out
+
+
+def crawl(
+    out: Path,
+    user_agent: str,
+    *,
+    unions: tuple[Union, ...] = UNIONS,
+    limit: int | None = None,
+    transport: httpx.BaseTransport | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> list[UnitResult]:
+    docs = out / "docs"
+    docs.mkdir(parents=True, exist_ok=True)
+    policy = CrawlPolicy(
+        user_agent=user_agent, min_delay_seconds=2.0, max_requests_per_host_per_run=800
+    )
+    results: list[UnitResult] = []
+    for union in unions:
+        with PoliteFetcher(
+            policy, transport=transport, sleep=sleep, max_bytes=MAX_DOC_BYTES, max_retries=1
+        ) as fetcher:
+            try:
+                results += crawl_union(union, fetcher, docs, limit)
+            except FetchError as exc:
+                results.append(UnitResult(union.code, union.state, "", "", union.index_url,
+                                          "error", [str(exc)[:200]]))  # fmt: skip
+    files = [f for r in results for f in r.files]
+    manifest = {"release_prefix": "docs-nurse", "description": "Hợp đồng y tá (PLAN 11, D-128)",
+                "files": files, "failed": []}  # fmt: skip
+    (docs / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    (out / "units.json").write_text(
+        json.dumps([asdict(r) for r in results], indent=1) + "\n", encoding="utf-8"
+    )
+    return results

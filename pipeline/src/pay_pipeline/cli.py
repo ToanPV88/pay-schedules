@@ -325,6 +325,18 @@ def _cmd_extra_pay_seeds(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_nurse_crawl(args: argparse.Namespace) -> int:
+    from pay_pipeline.nurse import crawl
+
+    results = crawl.crawl(Path(args.out), user_agent(), limit=args.limit)
+    counts: dict[str, int] = {}
+    for r in results:
+        counts[r.status] = counts.get(r.status, 0) + 1
+    files = sum(len(r.files) for r in results)
+    print(f"Đơn vị: {len(results)}, tài liệu: {files}, {counts}")
+    return 0
+
+
 def _cmd_extra_pay_build(args: argparse.Namespace) -> int:
     from dataclasses import replace
 
@@ -505,6 +517,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--work-dir", required=True, help="Thư mục chứa các tệp *.json (work.json)")
     p.add_argument("--out", required=True)
     p.set_defaults(func=_cmd_extra_pay_seeds)
+
+    p = sub.add_parser("nurse-crawl", help="Tải hợp đồng y tá từ trang công đoàn (PLAN 11, D-128)")
+    p.add_argument("--out", required=True)
+    p.add_argument("--limit", type=int, help="Số đơn vị tối đa mỗi công đoàn (thử)")
+    p.set_defaults(func=_cmd_nurse_crawl)
 
     p = sub.add_parser("extra-pay-build", help="Chọn bảng phụ cấp, SQL cho D1 (PLAN 11)")
     p.add_argument("--readings", required=True, help="Thư mục các tệp JSONL của extra-pay-read")

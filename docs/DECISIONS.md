@@ -1494,3 +1494,12 @@ quyết định thay thế thì ghi mục mới và trỏ về mục cũ.
 - Chỉ đăng mức theo ngày ($40–$800); dòng theo giờ gần chữ substitute phần lớn là việc khác.
   Mỗi học khu một bảng (`substitute`, pay_basis `daily`), trang
   `/{state}/{district}/substitute-teacher-pay`, cùng sitemap `/sitemap-extra-pay.xml`.
+
+## D-128: Lương y tá bệnh viện bắt đầu từ trang hợp đồng của công đoàn y tá
+
+- Ngày: 2026-11-22. PLAN Công đoạn 11, đợt 2. Nguồn đầu tiên là trang của công đoàn y tá công
+  khai từng đơn vị (bệnh viện) cùng hợp đồng và thang lương, bắt đầu với Washington State Nurses
+  Association (`wsna.org/union/<đơn vị>/document-library`, khoảng 49 đơn vị). Crawler lịch sự
+  (robots.txt, giãn cách 2 giây mỗi host); không vượt trang đăng nhập.
+- Mỗi đơn vị tải tối đa 2 PDF điểm cao nhất (contract/agreement/wage scale, năm mới nhất; bỏ
+  summary, MOU, form...). Tài liệu ở Release `docs-nurse-<run>`; chưa ghi D1 ở bước này.
