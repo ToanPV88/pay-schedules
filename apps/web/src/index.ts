@@ -15,6 +15,7 @@ import {
   getDistrictById,
   getDistrictBySlug,
   getLatestSummary,
+  getNurseEmployer,
   getPayOverview,
   getPayTable,
   getPublishedScheduleDistrict,
@@ -29,6 +30,8 @@ import {
   listLargestDistricts,
   listMenuStates,
   listNeighbors,
+  listNurseEmployers,
+  listNurseTables,
   listPayTables,
   listPayTablesOfGroup,
   listPublishedSchedules,
@@ -133,6 +136,14 @@ import {
   vaStationPath,
 } from "./views/federal";
 import { type Html, type PageMeta, pageTitle, renderPage, type Site } from "./views/layout";
+import {
+  NURSE_PATH,
+  nurseDescription,
+  nurseEmployerPage,
+  nurseEmployerPath,
+  nurseIndexPage,
+  nurseTitle,
+} from "./views/nurses";
 import { RECENT_PAGE_SIZE, recentPage, recentPath } from "./views/overview";
 import {
   errorPage,
@@ -337,9 +348,15 @@ app.get("/sitemap-extra-pay.xml", async (c) => {
       const loc = escapeXml(`${origin}${path(r.stateSlug, r.districtSlug)}`);
       return `<url><loc>${loc}</loc>${lastmod}</url>`;
     };
+  const nurses = await listNurseEmployers(c.env.DB);
   const urls = [
     ...(await listExtraDutyDistricts(c.env.DB, "extra_duty")).map(entry(coachingPath)),
     ...(await listExtraDutyDistricts(c.env.DB, "substitute")).map(entry(substitutePath)),
+    ...(nurses.length ? [`<url><loc>${escapeXml(`${origin}${NURSE_PATH}`)}</loc></url>`] : []),
+    ...nurses.map(
+      (n) =>
+        `<url><loc>${escapeXml(`${origin}${nurseEmployerPath(n.stateSlug, n.slug)}`)}</loc><lastmod>${escapeXml(n.updatedAt)}</lastmod></url>`,
+    ),
   ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -859,6 +876,48 @@ app.get(`${VA_NURSE_PATH}/:station`, async (c) => {
     noindex: hasQuery(c),
   };
   return page(c, meta, vaStationPage(name, tables), { control: PAGE_CACHE, tags: [TAG_FEDERAL] });
+});
+
+// ---------------------------------------------------------------- y tá bệnh viện (D-128)
+
+const TAG_NURSES = "nurses";
+
+app.get(NURSE_PATH, async (c) => {
+  const employers = await listNurseEmployers(c.env.DB);
+  if (employers.length === 0) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle("Nurse pay scales by hospital: union contract wage scales"),
+    description: `Hourly nurse wage scales by step for ${employers.length} hospitals and employers, from union contracts.`,
+    canonicalPath: NURSE_PATH,
+    noindex: hasQuery(c),
+  };
+  return page(c, meta, nurseIndexPage(site(c), employers), {
+    control: PAGE_CACHE,
+    tags: [TAG_NURSES],
+  });
+});
+
+app.get(`${NURSE_PATH}/:state/:employer`, async (c) => {
+  const e = await getNurseEmployer(c.env.DB, c.req.param("state"), c.req.param("employer"));
+  if (!e) {
+    return notFound(c);
+  }
+  const tables = await listNurseTables(c.env.DB, e.id);
+  if (tables.length === 0) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle(nurseTitle(e, tables)),
+    description: nurseDescription(e, tables),
+    canonicalPath: nurseEmployerPath(e.stateSlug, e.slug),
+    noindex: hasQuery(c),
+  };
+  return page(c, meta, nurseEmployerPage(site(c), e, tables), {
+    control: PAGE_CACHE,
+    tags: [TAG_NURSES],
+  });
 });
 
 // ---------------------------------------------------------------- so sánh hai học khu (D-118)
