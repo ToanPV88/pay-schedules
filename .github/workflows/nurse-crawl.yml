@@ -1,0 +1,80 @@
+# Công đoạn 11, đợt 2 (PLAN.md), D-128: tải hợp đồng y tá bệnh viện từ trang công đoàn y tá
+# (robots.txt, giãn cách theo host). Tài liệu giữ trong Release docs-nurse-<run>. Bước này chưa
+# ghi gì vào D1. Không gọi API trả phí.
+name: Nurse crawl
+
+on:
+  push:
+    branches: ["run/nurse-crawl"]
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Số đơn vị tối đa mỗi công đoàn (để trống = tất cả)
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nurse-crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      LIMIT: ${{ inputs.limit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+      - run: cd pipeline && uv sync --locked --no-dev
+      - name: Crawl
+        working-directory: pipeline
+        run: |
+          set -euo pipefail
+          extra=()
+          if [ -n "${LIMIT:-}" ]; then
+            [[ "$LIMIT" =~ ^[0-9]+$ ]] || { echo "::error::limit sai"; exit 1; }
+            extra=(--limit "$LIMIT")
+          fi
+          uv run --no-dev pay-pipeline nurse-crawl --out "$RUNNER_TEMP/out" "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Pack
+        run: |
+          set -euo pipefail
+          docs="$RUNNER_TEMP/out/docs"; pack="$RUNNER_TEMP/pack"; mkdir -p "$pack"
+          if find "$docs" -maxdepth 1 -name '*.pdf' | grep -q .; then
+            (cd "$docs" && find . -maxdepth 1 -name '*.pdf' -printf '%f\n' | sort | tar -cf "$pack/docs.tar" -T -)
+          fi
+          cp "$docs/manifest.json" "$RUNNER_TEMP/out/units.json" "$pack/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nurse-docs
+          path: ${{ runner.temp }}/pack/
+          retention-days: 7
+
+  archive:
+    needs: crawl
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nurse-docs
+          path: pack
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: docs-nurse-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          files=(pack/manifest.json pack/units.json)
+          [ -f pack/docs.tar ] && files+=(pack/docs.tar)
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TAG" --prerelease \
+            --notes "Hợp đồng y tá từ trang công đoàn (PLAN 11, D-128)."
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "${files[@]}"
+          echo "Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
