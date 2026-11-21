@@ -351,10 +351,7 @@ export async function listExtraDutySchedules(
   districtId: number,
   type: ExtraPayType = "extra_duty",
 ): Promise<PublishedSchedule[]> {
-  const { results } = await db
-    .prepare(SQL_EXTRA_DUTY)
-    .bind(districtId, type)
-    .all<PublishedRow>();
+  const { results } = await db.prepare(SQL_EXTRA_DUTY).bind(districtId, type).all<PublishedRow>();
   return results.map((r) => ({
     id: r.id,
     schoolYear: r.school_year,
