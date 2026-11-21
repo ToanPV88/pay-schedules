@@ -14,6 +14,7 @@ import hashlib
 import html as htmllib
 import json
 import re
+import subprocess
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
@@ -23,7 +24,8 @@ import httpx
 
 from pay_pipeline.acquisition.http import FetchError, PoliteFetcher
 from pay_pipeline.acquisition.policy import CrawlPolicy
-from pay_pipeline.discover.crawl import Link, extract_links
+from pay_pipeline.catalog.slugs import slugify
+from pay_pipeline.discover.crawl import Link, extract_links, same_site
 from pay_pipeline.documents.classify import detect_kind
 
 MAX_DOC_BYTES = 40 * 1024 * 1024
@@ -41,6 +43,35 @@ class Union:
     unit_pages: tuple[str, ...] = ("{unit}",)
     """Pages of a unit to read for documents, from the unit URL."""
 
+
+@dataclass(frozen=True)
+class Site:
+    """A union site without one page per unit: the crawler walks the site (pages whose link text
+    or URL has contract or unit words first) and names each contract's employer from its cover."""
+
+    code: str
+    name: str
+    state: str
+    seeds: tuple[str, ...]
+    max_pages: int = 300
+    max_docs: int = 80
+
+
+SITES = (
+    Site("mna-ma", "Massachusetts Nurses Association", "MA",
+         ("https://www.massnurses.org/", "https://www.massnurses.org/contracts/")),
+    Site("mna-mn", "Minnesota Nurses Association", "MN",
+         ("https://mnnurses.org/", "https://mnnurses.org/contracts/")),
+    Site("ona", "Oregon Nurses Association", "OR", ("https://www.oregonrn.org/",)),
+    Site("nysna", "New York State Nurses Association", "NY", ("https://www.nysna.org/",)),
+    Site("hpae", "Health Professionals and Allied Employees", "NJ", ("https://www.hpae.org/",)),
+    Site("pasnap", "Pennsylvania Association of Staff Nurses and Allied Professionals", "PA",
+         ("https://www.pasnap.org/",)),
+    Site("mna-mi", "Michigan Nurses Association", "MI", ("https://www.minurses.org/",)),
+)  # fmt: skip
+
+PAGE_WORDS = ("contract", "agreement", "bargaining", "unit", "local", "hospital", "medical",
+              "health", "wage", "chapter", "facility", "facilities", "members")  # fmt: skip
 
 UNIONS = (
     Union(
@@ -154,11 +185,151 @@ def crawl_union(
     return out
 
 
+_BETWEEN = re.compile(
+    r"(?:by\s+and\s+)?between\s+(?:the\s+)?(.{3,140}?)\s*(?:,?\s*\(?(?:hereinafter|the\s+\"?"
+    r"(?:hospital|employer|medical center)).{0,80}?\)?)?\s+(?:and|&)\s+(?:the\s+)?(.{3,140}?)"
+    r"(?:\s*(?:,|\(|hereinafter|effective|for the period|\d{4}|$))",
+    re.I | re.S,
+)
+_NURSE_UNION = re.compile(r"nurses|association|union|seiu|afl|federation|professionals|\bpasnap\b|"
+                          r"\bhpae\b|nysna|local\s+\d", re.I)  # fmt: skip
+
+
+_KIND = r"hospital|medical cent(?:er|re)|health(?:care)?|health system|clinic|cent(?:er|re)"
+_SMALL = {"of", "and", "the", "at", "for", "in", "on"}
+
+
+def _tidy(name: str) -> str | None:
+    name = re.sub(r"^.*?\bbetween\s+(?:the\s+)?", "", name, flags=re.I)
+    name = re.sub(r"^(?:nursing contract|collective bargaining agreement|agreement|contract)\s+",
+                  "", name, flags=re.I)  # fmt: skip
+    name = re.sub(r"\s*\(.*$|,?\s*(inc|llc)\.?$", "", name, flags=re.I).strip(" ,.")
+    # "Pullman Regional Hospital Pullman": the town after the name goes.
+    m = re.match(rf"(.*\b(?:{_KIND}))\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)$", name, re.I)
+    if m and not re.search(_KIND, m.group(2), re.I):
+        name = m.group(1)
+    if not (3 <= len(name) <= 90) or not re.search(_KIND, name, re.I):
+        return None
+    if _NURSE_UNION.search(name):
+        return None
+    if name.isupper() or name.islower():
+        words = name.lower().split(" ")
+        name = " ".join(
+            w if i and w in _SMALL else re.sub(r"(^|-)[a-z]", lambda c: c.group(0).upper(), w)
+            for i, w in enumerate(words)
+        )
+    return name
+
+
+def employer_from_cover(text: str) -> str | None:
+    """The employer named on a contract's cover: "Agreement between Baystate Franklin Medical
+    Center and Massachusetts Nurses Association" gives "Baystate Franklin Medical Center". Only
+    names of hospitals, health systems, clinics and centers are kept."""
+    flat = re.sub(r"\s+", " ", text)[:4000]
+    for m in _BETWEEN.finditer(flat):
+        a, b = m.group(1).strip(" ,.:"), m.group(2).strip(" ,.:")
+        name = _tidy(b if _NURSE_UNION.search(a) and not _NURSE_UNION.search(b) else a)
+        if name:
+            return name
+    m = _BEFORE_UNION.search(flat)
+    return _tidy(m.group(1)) if m else None
+
+
+_BEFORE_UNION = re.compile(
+    r"([A-Z][A-Za-z.&'’ -]{3,90}?(?:hospital|medical center|health(?:care)?|center|clinic))\s+"
+    r"(?:and|&)\s+(?:the\s+)?[A-Za-z ]{0,40}nurses association",
+    re.I,
+)
+
+
+def _cover_text(path: Path) -> str:
+    try:
+        out = subprocess.run(  # noqa: S603
+            ["pdftotext", "-l", "3", "-enc", "UTF-8", str(path), "-"],  # noqa: S607
+            capture_output=True, timeout=60, check=False,
+        )  # fmt: skip
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return out.stdout.decode("utf-8", "replace")
+
+
+def page_score(link: Link) -> float:
+    t = _text(link)
+    return 2.0 * any(w in t for w in PAGE_WORDS) - 3.0 * any(
+        w in t for w in ("news", "event", "press", "blog", "donate", "store", "login", "calendar")
+    )
+
+
+def crawl_site(site: Site, fetcher: PoliteFetcher, docs: Path) -> list[UnitResult]:
+    """Walk a union site, download contract PDFs, name each one's employer from its cover."""
+    frontier: list[tuple[float, str]] = [(10.0, u) for u in site.seeds]
+    seen = set(site.seeds)
+    pdfs: dict[str, Link] = {}
+    pages = 0
+    home = site.seeds[0]
+    while frontier and pages < site.max_pages:
+        frontier.sort(key=lambda x: -x[0])
+        _, url = frontier.pop(0)
+        try:
+            page = fetcher.get(url)
+        except FetchError:
+            continue
+        pages += 1
+        if "html" not in page.headers.get("content-type", "html"):
+            continue
+        for link in extract_links(page.content.decode("utf-8", "replace"), page.final_url):
+            if _is_pdf_link(link.url):
+                pdfs.setdefault(link.url, link)
+            elif same_site(link.url, home) and link.url not in seen:
+                seen.add(link.url)
+                frontier.append((page_score(link), link.url))
+    ranked = sorted((c for c in pdfs.values() if score_doc(c) >= 3), key=score_doc, reverse=True)
+    by_employer: dict[str, UnitResult] = {}
+    for link in ranked[: site.max_docs]:
+        try:
+            response = fetcher.get(link.url)
+        except FetchError:
+            continue
+        data = response.content
+        if detect_kind(data) != "pdf":
+            continue
+        sha = hashlib.sha256(data).hexdigest()
+        tmp = docs / f"tmp-{sha[:12]}.pdf"
+        tmp.write_bytes(data)
+        employer = employer_from_cover(_cover_text(tmp))
+        if not employer:
+            tmp.unlink()
+            continue
+        slug = slugify(employer)[:80]
+        unit = by_employer.setdefault(
+            slug, UnitResult(site.code, site.state, slug, employer, link.url)
+        )
+        if len(unit.files) >= DOCS_PER_UNIT:
+            tmp.unlink()
+            continue
+        name = f"{site.code}-{slug}-{sha[:12]}.pdf"[:120]
+        tmp.rename(docs / name)
+        unit.files.append({
+            "name": name, "url": link.url, "final_url": response.final_url, "sha256": sha,
+            "bytes": len(data), "anchor": link.text[:200],
+            "fetched_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "content_type": response.headers.get("content-type"),
+            "unit": {"union": site.code, "state": site.state, "slug": slug, "name": employer,
+                     "url": link.url, "union_name": site.name},
+        })  # fmt: skip
+    results = list(by_employer.values())
+    if not results:
+        results.append(UnitResult(site.code, site.state, "", "", home, "no_documents",
+                                  [f"{pages} trang, {len(pdfs)} PDF"]))  # fmt: skip
+    return results
+
+
 def crawl(
     out: Path,
     user_agent: str,
     *,
     unions: tuple[Union, ...] = UNIONS,
+    sites: tuple[Site, ...] = SITES,
     limit: int | None = None,
     transport: httpx.BaseTransport | None = None,
     sleep: Callable[[float], None] = time.sleep,
@@ -169,6 +340,15 @@ def crawl(
         user_agent=user_agent, min_delay_seconds=2.0, max_requests_per_host_per_run=800
     )
     results: list[UnitResult] = []
+    for site in sites:
+        with PoliteFetcher(
+            policy, transport=transport, sleep=sleep, max_bytes=MAX_DOC_BYTES, max_retries=1
+        ) as fetcher:
+            try:
+                results += crawl_site(site, fetcher, docs)
+            except FetchError as exc:
+                results.append(UnitResult(site.code, site.state, "", "", site.seeds[0],
+                                          "error", [str(exc)[:200]]))  # fmt: skip
     for union in unions:
         with PoliteFetcher(
             policy, transport=transport, sleep=sleep, max_bytes=MAX_DOC_BYTES, max_retries=1

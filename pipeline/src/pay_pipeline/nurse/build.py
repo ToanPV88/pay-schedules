@@ -113,11 +113,12 @@ def employers_sql(readings: list[dict[str, Any]]) -> tuple[list[str], list[str]]
         if not tables:
             continue
         state, slug = quote(unit["state"]), quote(unit["slug"])
+        union_name = unit.get("union_name") or UNION_NAMES.get(unit["union"], unit["union"])
         employer = f"(SELECT id FROM nurse_employers WHERE state = {state} AND slug = {slug})"
         sql.append(
             "INSERT INTO nurse_employers (state, slug, name, union_code, union_name, unit_url)"
             f" VALUES ({state}, {slug}, {quote(unit_name(unit['name']))}, {quote(unit['union'])},"
-            f" {quote(UNION_NAMES.get(unit['union'], unit['union']))}, {quote(unit['url'])})"
+            f" {quote(union_name)}, {quote(unit['url'])})"
             " ON CONFLICT (state, slug) DO UPDATE SET name = excluded.name,"
             " unit_url = excluded.unit_url,"
             " updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')"
