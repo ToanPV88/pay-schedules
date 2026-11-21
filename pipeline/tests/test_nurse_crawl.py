@@ -38,10 +38,31 @@ def test_crawl_downloads_unit_contracts(tmp_path: Path) -> None:
         f"{SITE}/f/Contract-2025-2028.pdf": httpx.Response(200, content=pdf),
     }  # fmt: skip
     transport = httpx.MockTransport(lambda r: routes.get(str(r.url), httpx.Response(404)))
-    results = crawl(tmp_path, "ua", unions=(UNION,), transport=transport, sleep=lambda _: None)
+    results = crawl(
+        tmp_path, "ua", unions=(UNION,), sites=(), transport=transport, sleep=lambda _: None
+    )
     assert [(r.slug, r.name, r.status) for r in results] == [
         ("st-elsewhere", "St. Elsewhere Hospital", "ok")
     ]
     manifest = json.loads((tmp_path / "docs" / "manifest.json").read_text())
     assert [f["url"] for f in manifest["files"]] == [f"{SITE}/f/Contract-2025-2028.pdf"]
     assert manifest["files"][0]["unit"]["state"] == "ZZ"
+
+
+def test_employer_from_cover() -> None:
+    from pay_pipeline.nurse.crawl import employer_from_cover
+
+    assert (
+        employer_from_cover(
+            "COLLECTIVE BARGAINING AGREEMENT By and Between ASTRIA SUNNYSIDE HOSPITAL and "
+            "WASHINGTON STATE NURSES ASSOCIATION 2025-2028"
+        )
+        == "Astria Sunnyside Hospital"
+    )
+    assert (
+        employer_from_cover(
+            "NURSING CONTRACT BRIGHAM & WOMEN'S HOSPITAL AND MASSACHUSETTS NURSES ASSOCIATION"
+        )
+        == "Brigham & Women's Hospital"
+    )
+    assert employer_from_cover("Agreement between the Union and the Members, 2024") is None
