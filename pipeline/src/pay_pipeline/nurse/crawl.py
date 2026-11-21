@@ -231,8 +231,8 @@ def employer_from_cover(text: str) -> str | None:
         name = _tidy(b if _NURSE_UNION.search(a) and not _NURSE_UNION.search(b) else a)
         if name:
             return name
-    m = _BEFORE_UNION.search(flat)
-    return _tidy(m.group(1)) if m else None
+    before = _BEFORE_UNION.search(flat)
+    return _tidy(before.group(1)) if before else None
 
 
 _BEFORE_UNION = re.compile(
