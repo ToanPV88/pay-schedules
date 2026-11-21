@@ -1503,3 +1503,10 @@ quyết định thay thế thì ghi mục mới và trỏ về mục cũ.
   (robots.txt, giãn cách 2 giây mỗi host); không vượt trang đăng nhập.
 - Mỗi đơn vị tải tối đa 2 PDF điểm cao nhất (contract/agreement/wage scale, năm mới nhất; bỏ
   summary, MOU, form...). Tài liệu ở Release `docs-nurse-<run>`; chưa ghi D1 ở bước này.
+- Bổ sung 2026-11-22: thang lương đọc bằng hai bộ đọc PDF (`nurse-layout@1`, `nurse-plumber@1`),
+  phải khớp; hàng là bậc (Base, Step N, N years), cột là ngày hiệu lực ("Effective 7/1/2026",
+  "Upon ratification", "Current") hoặc bậc y tá; mức $20–$200/giờ, không giảm khi bậc tăng; cột
+  có ngày muộn nhất từ 2025 trở đi. Bảng lưu ở `nurse_employers`/`nurse_tables`/`nurse_cells`
+  (migration 0014), mỗi lần nhập thay toàn bộ bảng của đơn vị. Trang `/nurse-pay` và
+  `/nurse-pay/{state}/{đơn vị}` (khác `/nurses/...` trong PLAN, cho thống nhất với
+  `/va-nurse-pay`), hiện lương theo giờ như hợp đồng, tô cột đang áp dụng; không quy đổi ra năm.

@@ -337,6 +337,27 @@ def _cmd_nurse_crawl(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_nurse_build(args: argparse.Namespace) -> int:
+    from pay_pipeline.nurse import build
+
+    readings = build.read_dir(Path(args.docs), Path(args.manifest), args.tag)
+    sql, report = build.employers_sql(readings)
+    Path(args.sql).write_text(";\n".join(sql) + (";\n" if sql else ""), encoding="utf-8")
+    Path(args.readings).write_text(
+        "\n".join(json.dumps(r) for r in readings) + "\n", encoding="utf-8"
+    )
+    published = [line for line in report if not line.endswith(": 0 bảng")]
+    lines = [
+        "# Lương y tá (PLAN 11, D-128)",
+        "",
+        f"- Đơn vị có bảng: {len(published)}/{len(report)}",
+    ]
+    lines += ["", *[f"- {line}" for line in report]]
+    Path(args.report).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines[:4]))
+    return 0
+
+
 def _cmd_extra_pay_build(args: argparse.Namespace) -> int:
     from dataclasses import replace
 
@@ -522,6 +543,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True)
     p.add_argument("--limit", type=int, help="Số đơn vị tối đa mỗi công đoàn (thử)")
     p.set_defaults(func=_cmd_nurse_crawl)
+
+    p = sub.add_parser("nurse-build", help="Đọc thang lương y tá, SQL cho D1 (PLAN 11, D-128)")
+    p.add_argument("--docs", required=True)
+    p.add_argument("--manifest", required=True)
+    p.add_argument("--tag", required=True)
+    p.add_argument("--sql", required=True)
+    p.add_argument("--readings", required=True, help="Tệp JSONL ghi kết quả đọc")
+    p.add_argument("--report", required=True)
+    p.set_defaults(func=_cmd_nurse_build)
 
     p = sub.add_parser("extra-pay-build", help="Chọn bảng phụ cấp, SQL cho D1 (PLAN 11)")
     p.add_argument("--readings", required=True, help="Thư mục các tệp JSONL của extra-pay-read")

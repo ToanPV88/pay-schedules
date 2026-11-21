@@ -142,3 +142,62 @@ describe("lương dạy thay", () => {
     expect((await request(`${A}/coaching-stipends`)).status).toBe(404);
   });
 });
+
+describe("lương y tá", () => {
+  beforeEach(async () => {
+    await reset();
+    await seed();
+    await db
+      .prepare(
+        "INSERT OR IGNORE INTO states (code, name, slug) VALUES ('WA', 'Washington', 'washington')",
+      )
+      .run();
+    const e = await db
+      .prepare(
+        `INSERT INTO nurse_employers (state, slug, name, union_code, union_name, unit_url)
+         VALUES ('WA', 'test-general', 'Test General Hospital', 'wsna',
+                 'Washington State Nurses Association', 'https://example.invalid/union/test')`,
+      )
+      .run();
+    const t = await db
+      .prepare(
+        `INSERT INTO nurse_tables (employer_id, position, title, latest_effective, source_url,
+                                   source_page, source_sha256, fetched_at)
+         VALUES (?, 1, 'RN hourly wage scale', '2099-01-01', 'https://example.invalid/c.pdf', 30,
+                 '${"a".repeat(64)}', '2026-11-22T00:00:00Z')`,
+      )
+      .bind(Number(e.meta.last_row_id))
+      .run();
+    const id = Number(t.meta.last_row_id);
+    const cols = ["Effective 1/1/2020", "Effective 1/1/2099"];
+    for (const [i, label] of ["Base", "Step 1"].entries()) {
+      for (const [j, col] of cols.entries()) {
+        await db
+          .prepare(
+            "INSERT INTO nurse_cells (table_id, row_pos, row_label, col_pos, col_label, amount_cents) VALUES (?, ?, ?, ?, ?, ?)",
+          )
+          .bind(id, i + 1, label, j + 1, col, 5000 + 100 * i + 1000 * j)
+          .run();
+      }
+    }
+  });
+
+  it("trang đơn vị, trang danh sách, sitemap", async () => {
+    const res = await request("/nurse-pay/washington/test-general", {}, { INDEXABLE: "true" });
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("Test General Hospital Nurse Pay Scale");
+    expect(html).toContain("$50 an hour");
+    expect(html).toContain(
+      `<link rel="canonical" href="${BASE}/nurse-pay/washington/test-general">`,
+    );
+    expect(tableRows(html, html.match(/id="(nurse-\d+)"/)?.[1] ?? "")[1]).toEqual([
+      "Step 1",
+      "$51",
+      "$61",
+    ]);
+    expect(await page("/nurse-pay")).toContain("/nurse-pay/washington/test-general");
+    expect(await page("/sitemap-extra-pay.xml")).toContain("/nurse-pay/washington/test-general");
+    expect((await request("/nurse-pay/washington/nope")).status).toBe(404);
+  });
+});
