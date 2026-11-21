@@ -1483,3 +1483,14 @@ quyết định thay thế thì ghi mục mới và trỏ về mục cũ.
   agreement, trên học khu còn website mà chưa có bảng phụ cấp.
 - Tối đa 20 trang và 4 tài liệu mỗi học khu; bỏ URL đã có trong `source_documents`. Chỉ giữ PDF có
   chữ và có trang phụ cấp; lưu ở Release `docs-stipend-<run>-s<lô>`. Đọc và nạp theo D-125.
+
+## D-127: Lương dạy thay đọc theo dòng, chỉ đăng mức theo ngày
+
+- Ngày: 2026-11-22. PLAN Công đoạn 11. Tài liệu học khu hiếm khi in lương dạy thay thành bảng;
+  thường là vài dòng ("Certified substitute $120 per day"). Bộ đọc `substitute-lines@1` lấy dòng
+  có số tiền, có chữ substitute (ở dòng hoặc đề mục ngay trên) và chữ về giáo viên/bằng cấp, nói
+  rõ theo ngày; bỏ dòng về việc khác (tài xế, căng tin, trợ giảng, y tá, dạy hè, gia sư, dạy thay
+  trong giờ chuẩn bị, trả phép tồn). Hai bộ đọc PDF phải ra cùng các dòng.
+- Chỉ đăng mức theo ngày ($40–$800); dòng theo giờ gần chữ substitute phần lớn là việc khác.
+  Mỗi học khu một bảng (`substitute`, pay_basis `daily`), trang
+  `/{state}/{district}/substitute-teacher-pay`, cùng sitemap `/sitemap-extra-pay.xml`.

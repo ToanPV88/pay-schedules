@@ -116,6 +116,11 @@ import {
   coachingPage,
   coachingPath,
   coachingTitle,
+  SUBSTITUTE_SLUG,
+  substituteDescription,
+  substitutePage,
+  substitutePath,
+  substituteTitle,
 } from "./views/extra";
 import {
   FEDERAL_PATH,
@@ -325,11 +330,17 @@ ${urls.join("\n")}
  */
 app.get("/sitemap-extra-pay.xml", async (c) => {
   const origin = new URL(c.req.url).origin;
-  const urls = (await listExtraDutyDistricts(c.env.DB)).map((r) => {
-    const lastmod = r.publishedAt ? `<lastmod>${escapeXml(r.publishedAt)}</lastmod>` : "";
-    const loc = escapeXml(`${origin}${coachingPath(r.stateSlug, r.districtSlug)}`);
-    return `<url><loc>${loc}</loc>${lastmod}</url>`;
-  });
+  const entry =
+    (path: (stateSlug: string, districtSlug: string) => string) =>
+    (r: { stateSlug: string; districtSlug: string; publishedAt: string | null }) => {
+      const lastmod = r.publishedAt ? `<lastmod>${escapeXml(r.publishedAt)}</lastmod>` : "";
+      const loc = escapeXml(`${origin}${path(r.stateSlug, r.districtSlug)}`);
+      return `<url><loc>${loc}</loc>${lastmod}</url>`;
+    };
+  const urls = [
+    ...(await listExtraDutyDistricts(c.env.DB, "extra_duty")).map(entry(coachingPath)),
+    ...(await listExtraDutyDistricts(c.env.DB, "substitute")).map(entry(substitutePath)),
+  ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.join("\n")}
@@ -1148,14 +1159,24 @@ async function districtRoute(c: Context<AppEnv>, yearParam: string | null) {
     statePay,
     ranks,
     pairs: await districtPairs(c.env.DB, district.id),
-    morePay: (await listExtraDutySchedules(c.env.DB, district.id)).length
-      ? [
-          {
-            href: coachingPath(district.state.slug, district.slug),
-            label: `Coaching and extra-duty stipends at ${district.name}`,
-          },
-        ]
-      : [],
+    morePay: [
+      ...((await listExtraDutySchedules(c.env.DB, district.id, "extra_duty")).length
+        ? [
+            {
+              href: coachingPath(district.state.slug, district.slug),
+              label: `Coaching and extra-duty stipends at ${district.name}`,
+            },
+          ]
+        : []),
+      ...((await listExtraDutySchedules(c.env.DB, district.id, "substitute")).length
+        ? [
+            {
+              href: substitutePath(district.state.slug, district.slug),
+              label: `Substitute teacher pay at ${district.name}`,
+            },
+          ]
+        : []),
+    ],
     sameNameInState: sameName > 1,
   };
   const meta = {
@@ -1220,6 +1241,36 @@ app.get(`/:state/:district/${COACHING_SLUG}`, async (c) => {
   };
   const tags = [districtTag(district.id), stateTag(district.state.code)];
   return page(c, meta, coachingPage(site(c), district, schedules), { control: PAGE_CACHE, tags });
+});
+
+/** Lương dạy thay (PLAN Công đoạn 11, D-127); khai báo trước route `:year`. */
+app.get(`/:state/:district/${SUBSTITUTE_SLUG}`, async (c) => {
+  const district = await getDistrictBySlug(
+    c.env.DB,
+    c.req.param("state") ?? "",
+    c.req.param("district") ?? "",
+  );
+  if (!district) {
+    return notFound(c);
+  }
+  const list = await listExtraDutySchedules(c.env.DB, district.id, "substitute");
+  const schedules = (await Promise.all(list.map((s) => getSchedule(c.env.DB, s.id)))).filter(
+    (s): s is Schedule => s !== null,
+  );
+  if (schedules.length === 0) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle(substituteTitle(district, schedules[0]?.schoolYear ?? "")),
+    description: substituteDescription(district, schedules),
+    canonicalPath: substitutePath(district.state.slug, district.slug),
+    noindex: hasQuery(c),
+  };
+  const tags = [districtTag(district.id), stateTag(district.state.code)];
+  return page(c, meta, substitutePage(site(c), district, schedules), {
+    control: PAGE_CACHE,
+    tags,
+  });
 });
 
 app.get("/:state/:district/:year", (c) => {

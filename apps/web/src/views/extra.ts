@@ -24,10 +24,15 @@ function amountCell(cell: Cell | null): Html {
 }
 
 /** Bảng phụ cấp bằng thẻ table thật, đọc được khi tắt JavaScript. */
-export function stipendTable(schedule: Schedule, caption: string): Html {
+export function stipendTable(
+  schedule: Schedule,
+  caption: string,
+  rowHeader = "Position",
+  amountHeader = "Amount",
+): Html {
   const head =
     schedule.lanes.length === 0
-      ? [html`<th scope="col">Amount</th>`]
+      ? [html`<th scope="col">${amountHeader}</th>`]
       : schedule.lanes.map((lane) => html`<th scope="col">${lane.labelRaw}</th>`);
   const rows = schedule.steps.map(
     (step, i) =>
@@ -37,7 +42,7 @@ export function stipendTable(schedule: Schedule, caption: string): Html {
   return html`<div class="${scroll}" role="region" aria-label="${caption}" tabindex="0">
 <table class="schedule" id="stipends-${schedule.id}">
 <caption>${caption}</caption>
-<thead><tr><th scope="col">Position</th>${head}</tr></thead>
+<thead><tr><th scope="col">${rowHeader}</th>${head}</tr></thead>
 <tbody>
 ${rows}</tbody>
 </table>
@@ -102,6 +107,59 @@ ${tables}
 <section aria-labelledby="source-heading">
 <h2 id="source-heading">Source</h2>
 ${sources}
+</section>
+${adSlot(site, "page-end")}`;
+}
+
+export const SUBSTITUTE_SLUG = "substitute-teacher-pay";
+
+export function substitutePath(stateSlug: string, districtSlug: string): string {
+  return `${districtPath(stateSlug, districtSlug)}/${SUBSTITUTE_SLUG}`;
+}
+
+export function substituteTitle(district: District, year: string): string {
+  return `${district.name} Substitute Teacher Pay ${schoolYearLabel(year)}`;
+}
+
+export function substituteDescription(district: District, schedules: Schedule[]): string {
+  const year = schedules[0]?.schoolYear ?? "";
+  const range = stipendRange(schedules);
+  const span = range
+    ? range.min === range.max
+      ? `: ${formatCents(range.min)} a day`
+      : `: ${formatCents(range.min)} to ${formatCents(range.max)} a day`
+    : "";
+  return `${district.name} (${district.state.code}) substitute teacher daily pay for ${schoolYearLabel(year)}${span}, from the district's published document.`;
+}
+
+/** Trang lương dạy thay (PLAN Công đoạn 11, D-127): mức theo ngày, một bảng mỗi học khu. */
+export function substitutePage(site: Site, district: District, schedules: Schedule[]): Html {
+  const base = districtPath(district.state.slug, district.slug);
+  const year = schedules[0]?.schoolYear ?? "";
+  const crumbs = breadcrumbs([
+    { label: "Home", href: "/" },
+    { label: district.state.name, href: `/${district.state.slug}` },
+    { label: district.name, href: base },
+    { label: "Substitute teacher pay" },
+  ]);
+  const range = stipendRange(schedules);
+  const lede = range
+    ? html`<p>Daily pay for substitute teachers, as printed by the district. Rates run from <strong>${formatCents(range.min)}</strong> to <strong>${formatCents(range.max)}</strong> a day.</p>`
+    : html``;
+  const tables = schedules.map(
+    (s) =>
+      html`<section>${stipendTable(s, `${s.title}, ${schoolYearLabel(s.schoolYear)}`, "Substitute", "Per day")}</section>`,
+  );
+  return html`${crumbs}
+<h1>${substituteTitle(district, year)}</h1>
+<p class="lede">${placeLine(district.city, district.county, district.state.name)}</p>
+${lede}
+<p><a href="${base}">Teacher salary schedule for ${district.name}</a></p>
+${adSlot(site, "below-summary")}
+${tables}
+<section aria-labelledby="source-heading">
+<h2 id="source-heading">Source</h2>
+${schedules.map((s) => sourceBlock(s, null))}
 </section>
 ${adSlot(site, "page-end")}`;
 }

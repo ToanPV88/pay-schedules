@@ -94,3 +94,51 @@ describe("phụ cấp HLV", () => {
     }
   });
 });
+
+describe("lương dạy thay", () => {
+  beforeEach(async () => {
+    await reset();
+    const { a } = await seed();
+    const res = await db
+      .prepare(
+        `INSERT INTO schedules (district_id, school_year, schedule_type, title, pay_basis,
+                                source_document_id, source_page, status, published_at)
+         VALUES (?, '2025-26', 'substitute', 'Substitute teacher pay (per day)', 'daily', ?, 3,
+                 'published', '2026-11-22T00:00:00Z')`,
+      )
+      .bind(a.districtId, a.documentId)
+      .run();
+    const id = Number(res.meta.last_row_id);
+    for (const [i, [label, cents]] of (
+      [
+        ["Certified substitute", 12_500],
+        ["Non-degreed substitute", 10_000],
+      ] as const
+    ).entries()) {
+      const step = await db
+        .prepare("INSERT INTO steps (schedule_id, position, label_raw) VALUES (?, ?, ?)")
+        .bind(id, i + 1, label)
+        .run();
+      await db
+        .prepare(
+          "INSERT INTO cells (schedule_id, step_id, lane_id, amount_cents) VALUES (?, ?, NULL, ?)",
+        )
+        .bind(id, Number(step.meta.last_row_id), cents)
+        .run();
+    }
+  });
+
+  it("trang substitute-teacher-pay, liên kết và sitemap", async () => {
+    const res = await request(`${A}/substitute-teacher-pay`, {}, { INDEXABLE: "true" });
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("Substitute Teacher Pay 2025");
+    expect(html).toContain(`<link rel="canonical" href="${BASE}${A}/substitute-teacher-pay">`);
+    const id = html.match(/id="(stipends-\d+)"/)?.[1] ?? "";
+    expect(tableRows(html, id)[0]).toEqual(["Certified substitute", "$125"]);
+    expect(await page(A)).toContain(`href="${A}/substitute-teacher-pay"`);
+    expect(await page("/sitemap-extra-pay.xml")).toContain(`${A}/substitute-teacher-pay`);
+    expect((await request(`${B}/substitute-teacher-pay`)).status).toBe(404);
+    expect((await request(`${A}/coaching-stipends`)).status).toBe(404);
+  });
+});

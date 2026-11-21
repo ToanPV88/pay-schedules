@@ -114,7 +114,7 @@ def _amounts_only(line: Line) -> bool:
     )
 
 
-def find_tables(lines: list[Line], page: int) -> list[StipendTable]:
+def find_tables(lines: list[Line], page: int, min_rows: int = MIN_ROWS) -> list[StipendTable]:
     """Runs of stipend rows on a page; a run may skip up to two non-row lines (section titles).
     A short heading line ("Football") names the rows under it that only give a role ("Head",
     "Asst."): those become "Football Head", "Football Asst."."""
@@ -148,7 +148,7 @@ def find_tables(lines: list[Line], page: int) -> list[StipendTable]:
             run, gap = [], 0
     if run:
         tables.append(StipendTable(page, run))
-    return [t for t in tables if len(t.rows) >= MIN_ROWS]
+    return [t for t in tables if len(t.rows) >= min_rows]
 
 
 def build(table: StipendTable, lines: list[Line], reader: str) -> StipendTable | None:
@@ -215,6 +215,7 @@ def to_answer(
     )
     return {
         "title": title_of(table.context),
+        "context": re.sub(r"\s+", " ", table.context)[-300:],
         "reader": reader,
         "page": table.page,
         "school_year": years[0] if years else None,
@@ -225,7 +226,9 @@ def to_answer(
     }
 
 
-def read_pages(pages: list[list[Line]], wanted: list[int], reader: str) -> list[dict[str, Any]]:
+def read_pages(
+    pages: list[list[Line]], wanted: list[int], reader: str, min_rows: int = MIN_ROWS
+) -> list[dict[str, Any]]:
     out = []
     doc_year = document_year(pages)
     headers: dict[int, list[str]] = {}  # column headers last seen, by number of columns
@@ -234,7 +237,7 @@ def read_pages(pages: list[list[Line]], wanted: list[int], reader: str) -> list[
             continue
         lines = pages[p - 1]
         text = "\n".join(ln.text for ln in lines)
-        for t in find_tables(lines, p):
+        for t in find_tables(lines, p, min_rows):
             built = build(t, lines, reader)
             if built is None:
                 continue
@@ -268,12 +271,12 @@ def document_year(pages: list[list[Line]]) -> str | None:
 
 
 def read_document(
-    path: Path, pages: list[int]
+    path: Path, pages: list[int], min_rows: int = MIN_ROWS
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Both readers' tables on the given pages of a text PDF."""
     return (
-        read_pages(layout_lines(path), pages, READERS[0]),
-        read_pages(plumber_lines(path), pages, READERS[1]),
+        read_pages(layout_lines(path), pages, READERS[0], min_rows),
+        read_pages(plumber_lines(path), pages, READERS[1], min_rows),
     )
 
 
@@ -337,7 +340,9 @@ def year_columns(answer: dict[str, Any], today: dt.date) -> dict[str, Any]:
     return {**answer, "columns": ["Amount"], "rows": rows, "school_year": years[j][0]}
 
 
-def clean(answer: dict[str, Any], today: dt.date | None = None) -> dict[str, Any]:
+def clean(
+    answer: dict[str, Any], today: dt.date | None = None, low: float = STIPEND_RANGE[0]
+) -> dict[str, Any]:
     """Tidy one agreed table before the checks: columns no row fills are dropped (a stray "$" or
     a percentage printed apart), a lone column is "Amount", labels lose a trailing "$", and a
     column header or title line that holds an amount (a data row read as a header) is dropped."""
@@ -351,7 +356,7 @@ def clean(answer: dict[str, Any], today: dt.date | None = None) -> dict[str, Any
     fragments = [r for r in rows if _FRAGMENT.search(r["label"]) or not r["label"][:1].isalnum()
                  or r["label"][:1].islower()]  # fmt: skip
     rows = [r for r in rows if r not in fragments]
-    lo = STIPEND_RANGE[0]
+    lo = low
     small = [r for r in rows if any(v is not None and v < lo for v in r["amounts"])]
     if small and len(small) <= 0.25 * len(rows):
         # Per-game or hourly rates printed among season stipends: left out, the rest kept.
