@@ -54,7 +54,8 @@ GOOD = ("contract", "agreement", "cba", "wage", "scale", "salary", "salaries", "
 WAGE = ("wage", "scale", "salary", "salaries", "pay rates", "rates")
 BAD = ("summary", "explainer", "mou", "lou", "letter of", "proposal", "nomination", "form",
        "rules", "staffing", "minutes", "flyer", "newsletter", "bylaws", "consent", "survey",
-       "ballot", "update", "presentation", "faq", "petition", "encrypted")  # fmt: skip
+       "ballot", "presentation", "faq", "petition", "encrypted", "redline", "highlights",
+       "handbook", "pledge", "complaint")  # fmt: skip
 YEAR = re.compile(r"(20[1-3]\d)")
 
 
@@ -66,7 +67,7 @@ def _text(link: Link) -> str:
 def score_doc(link: Link) -> float:
     t = _text(link)
     score = 3.0 * any(w in t for w in GOOD) + 2.0 * any(w in t for w in WAGE)
-    score -= 5.0 * sum(1 for w in BAD if w in t)
+    score -= 5.0 * sum(1 for w in BAD if re.search(rf"\b{re.escape(w)}", t))
     years = [int(y) for y in YEAR.findall(t)]
     return score + (max(years) - 2020) * 0.2 if years else score
 
