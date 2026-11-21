@@ -1,6 +1,7 @@
 # Công đoạn 11, đợt 1 (PLAN.md): đọc bảng phụ cấp HLV/việc ngoài giờ trong các tài liệu đã tải
 # (Release docs-*) bằng hai bộ đọc, chỉ giữ bảng hai bộ đọc khớp và qua mọi kiểm tra, rồi nạp vào
-# D1 dưới dạng bảng `extra_duty` published. Không tải gì từ website học khu, không gọi API trả phí.
+# D1 dưới dạng bảng `extra_duty` published; cùng lượt đọc lương dạy thay (`substitute`, D-127).
+# Không tải gì từ website học khu, không gọi API trả phí.
 # CLOUDFLARE_API_TOKEN chỉ ở bước gọi wrangler. Production chỉ chạy commit đã có trên main.
 name: Extra pay import
 
@@ -74,15 +75,17 @@ jobs:
             fi
             [ -f "$d/docs.tar" ] || continue
             tar -xf "$d/docs.tar" -C "$d/docs" --no-same-owner --no-same-permissions
-            (cd pipeline && uv run --no-dev pay-pipeline extra-pay-read --docs "$d/docs" \
-              --manifest "$d/manifest.json" --tag "$tag" --seen "$out/seen.txt" \
-              --out "$out/read-$SHARD.jsonl") || echo "::warning::lỗi khi đọc $tag"
+            for kind in stipend substitute; do
+              (cd pipeline && uv run --no-dev pay-pipeline extra-pay-read --kind "$kind" --docs "$d/docs" \
+                --manifest "$d/manifest.json" --tag "$tag" --seen "$out/seen-$kind.txt" \
+                --out "$out/read-$kind-$SHARD.jsonl") || echo "::warning::lỗi khi đọc $tag ($kind)"
+            done
           done < "$RUNNER_TEMP/mine.txt"
-          touch "$out/read-$SHARD.jsonl"
+          touch "$out/read-stipend-$SHARD.jsonl" "$out/read-substitute-$SHARD.jsonl"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: read-${{ matrix.shard }}
-          path: ${{ runner.temp }}/out/read-${{ matrix.shard }}.jsonl
+          path: ${{ runner.temp }}/out/read-*-${{ matrix.shard }}.jsonl
           retention-days: 30
 
   build:
@@ -119,14 +122,17 @@ jobs:
             > "$GITHUB_WORKSPACE/catalog.json"
       - name: Build
         run: |
-          (cd pipeline && uv run --no-dev pay-pipeline extra-pay-build --readings "$GITHUB_WORKSPACE/readings" \
-            --catalog "$GITHUB_WORKSPACE/catalog.json" --sql-dir "$GITHUB_WORKSPACE/sql" \
-            --report "$GITHUB_WORKSPACE/extra-pay-report.md") | tee -a "$GITHUB_STEP_SUMMARY"
+          for kind in stipend substitute; do
+            (cd pipeline && uv run --no-dev pay-pipeline extra-pay-build --kind "$kind" \
+              --readings "$GITHUB_WORKSPACE/readings" --catalog "$GITHUB_WORKSPACE/catalog.json" \
+              --sql-dir "$GITHUB_WORKSPACE/sql" --report "$GITHUB_WORKSPACE/extra-pay-report-$kind.md") \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: extra-pay-import
           path: |
-            extra-pay-report.md
+            extra-pay-report-*.md
             sql/
           retention-days: 90
       - name: Load into D1
@@ -143,6 +149,6 @@ jobs:
             npx wrangler d1 execute "$db" $flag --remote --file "$sql"
           done
           npx wrangler d1 execute "$db" $flag --remote --json --command \
-            "SELECT COUNT(DISTINCT district_id) AS districts, COUNT(*) AS schedules FROM schedules WHERE schedule_type = 'extra_duty' AND status = 'published'" \
+            "SELECT schedule_type, COUNT(DISTINCT district_id) AS districts, COUNT(*) AS schedules FROM schedules WHERE schedule_type IN ('extra_duty', 'substitute') AND status = 'published' GROUP BY schedule_type" \
             > "$GITHUB_WORKSPACE/after.json"
           { echo '## Sau khi nạp'; echo '```json'; cat "$GITHUB_WORKSPACE/after.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

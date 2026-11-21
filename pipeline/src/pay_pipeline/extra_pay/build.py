@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from pay_pipeline.extra_pay import read as sr
+from pay_pipeline.extra_pay import substitute as sub
 from pay_pipeline.extra_pay.survey import survey_file
 from pay_pipeline.pdf_pipeline.read import year_in_force
 from pay_pipeline.schedules.model import Cell, Lane, ScheduleDraft, Step, school_year_start
@@ -31,6 +32,9 @@ from pay_pipeline.schedules.state_import import (
 from pay_pipeline.schedules.validate import current_school_year_start
 
 SCHEDULE_TYPE = "extra_duty"
+KINDS = {"stipend": SCHEDULE_TYPE, "substitute": sub.SCHEDULE_TYPE}
+IMPORTER = {"stipend": sr.READERS[0], "substitute": "substitute-lines@1"}
+DEFAULT_TITLE = {"stipend": "Coaching and extra-duty stipends", "substitute": sub.DEFAULT_TITLE}
 MAX_AGE_YEARS = 2
 """Oldest school year published, counted back from the current one (2024-25 in 2026-27)."""
 EMPTY_NOTE = "Not printed in the document (N/A)"
@@ -49,9 +53,13 @@ class DocReading:
     tables: list[dict[str, Any]] = field(default_factory=list)
     """Tables both readers agree on, each with ``problems`` (empty when it passes)."""
     disagreed: int = 0
+    kind: str = "stipend"
+    """stipend (coaching / extra duty) or substitute (substitute teacher pay)."""
 
 
-def read_dir(docs: Path, manifest: Path, release_tag: str, seen: set[str]) -> list[DocReading]:
+def read_dir(
+    docs: Path, manifest: Path, release_tag: str, seen: set[str], kind: str = "stipend"
+) -> list[DocReading]:
     files = {f["name"]: f for f in json.loads(manifest.read_text()).get("files", [])}
     out = []
     for path in sorted(docs.iterdir()):
@@ -59,16 +67,24 @@ def read_dir(docs: Path, manifest: Path, release_tag: str, seen: set[str]) -> li
             continue
         seen.add(path.name)
         s = survey_file(path)
-        if s is None or s.scanned or not s.stipend_pages:
+        pages = (s.substitute_pages if kind == "substitute" else s.stipend_pages) if s else []
+        if s is None or s.scanned or not pages:
             continue
         meta = files.get(path.name, {})
         try:
-            a, b = sr.read_document(path, s.stipend_pages)
+            if kind == "substitute":
+                a, b = sub.read_document(path, pages)
+            else:
+                a, b = sr.read_document(path, pages)
         except Exception as exc:  # a broken file is skipped, not fatal
             print(f"bỏ qua {path.name}: {type(exc).__name__}: {exc}"[:300])
             continue
-        agreed = [sr.clean(t) for t in sr.agreed(a, b)]
-        tables = [{**t, "problems": sr.check(t)} for t in agreed]
+        if kind == "substitute":
+            agreed = sr.agreed(a, b)
+            tables = [{**t, "title": sub.title(t), "problems": sub.check(t)} for t in agreed]
+        else:
+            agreed = [sr.clean(t) for t in sr.agreed(a, b)]
+            tables = [{**t, "problems": sr.check(t)} for t in agreed]
         out.append(
             DocReading(
                 nces_id=s.nces_id,
@@ -78,7 +94,8 @@ def read_dir(docs: Path, manifest: Path, release_tag: str, seen: set[str]) -> li
                 fetched_at=meta.get("fetched_at", ""),
                 content_type=meta.get("content_type"),
                 release_tag=release_tag,
-                stipend_pages=s.stipend_pages,
+                stipend_pages=pages,
+                kind=kind,
                 tables=tables,
                 disagreed=max(len(a), len(b)) - len(agreed),
             )
@@ -101,7 +118,7 @@ def load_readings(paths: Iterable[Path]) -> list[DocReading]:
         for line in p.read_text().splitlines():
             if line.strip():
                 r = DocReading(**json.loads(line))
-                seen.setdefault(r.asset_name, r)
+                seen.setdefault(f"{r.kind}/{r.asset_name}", r)
     return list(seen.values())
 
 
@@ -121,10 +138,15 @@ def _good(r: DocReading, today: dt.date) -> list[dict[str, Any]]:
         if t["school_year"] == year and k not in keys:
             keys.add(k)
             out.append(t)
+    if r.kind == "substitute" and out:
+        # One substitute pay table per document: the fullest, then the first printed.
+        out = [max(out, key=lambda t: (len(t["rows"]), -t["page"]))]
     return out
 
 
-def to_draft(t: dict[str, Any], state: str, nces_id: str, name: str) -> ScheduleDraft:
+def to_draft(
+    t: dict[str, Any], state: str, nces_id: str, name: str, kind: str = "stipend"
+) -> ScheduleDraft:
     single = len(t["columns"]) == 1
     lanes = [] if single else [Lane(c) for c in t["columns"]]
     steps = [Step(r["label"]) for r in t["rows"]]
@@ -133,11 +155,12 @@ def to_draft(t: dict[str, Any], state: str, nces_id: str, name: str) -> Schedule
         for j, v in enumerate(r["amounts"]):
             lane = None if single else j
             cells[(i, lane)] = Cell(round(v * 100)) if v is not None else Cell(None, EMPTY_NOTE)
-    title = t["title"] or "Coaching and extra-duty stipends"
+    title = t["title"] or DEFAULT_TITLE[kind]
     return ScheduleDraft(
         state=state, state_district_id=nces_id, district_name=name,
         school_year=t["school_year"], lanes=lanes, steps=steps, cells=cells,
-        schedule_type=SCHEDULE_TYPE, title=title, source_page=t["page"],
+        schedule_type=KINDS[kind], title=title, source_page=t["page"],
+        pay_basis=t.get("pay_basis") or "annual",
     )  # fmt: skip
 
 
@@ -149,10 +172,15 @@ class Outcome:
 
 
 def prepare(
-    readings: list[DocReading], catalog: dict[str, CatalogDistrict], today: dt.date
+    readings: list[DocReading],
+    catalog: dict[str, CatalogDistrict],
+    today: dt.date,
+    kind: str = "stipend",
 ) -> tuple[ImportResult, list[Outcome]]:
     by_district: dict[str, list[DocReading]] = {}
     for r in readings:
+        if r.kind != kind:
+            continue
         by_district.setdefault(r.nces_id, []).append(r)
     sources: list[SourceDocument] = []
     runs: list[RunRecord] = []
@@ -185,12 +213,12 @@ def prepare(
         )  # fmt: skip
         sources.append(source)
         runs.append(
-            RunRecord(doc.url, doc.sha256, sr.READERS[0], None,
+            RunRecord(doc.url, doc.sha256, IMPORTER[kind], None,
                       json.dumps({"tables": tables})[:20000], 0)
         )  # fmt: skip
         titles: set[str] = set()
         for t in tables:
-            draft = to_draft(t, cat.state, nces, cat.name)
+            draft = to_draft(t, cat.state, nces, cat.name, kind)
             base, n = draft.title, 1
             while draft.title in titles:  # two tables, one title: tell them apart by page
                 n += 1
@@ -200,7 +228,7 @@ def prepare(
             prepared.append(
                 Prepared(
                     key=len(prepared) + 1, draft=draft, nces_id=nces, catalog_name=cat.name,
-                    source=source, importer=sr.READERS[0], issues=[], confidence=None,
+                    source=source, importer=IMPORTER[kind], issues=[], confidence=None,
                 )
             )  # fmt: skip
         outcomes.append(
@@ -213,7 +241,7 @@ def prepare(
     return result, outcomes
 
 
-def with_retire(sql: list[str]) -> list[str]:
+def with_retire(sql: list[str], schedule_type: str = SCHEDULE_TYPE) -> list[str]:
     """A new reading replaces the district's earlier stipend tables, even those under a title no
     longer read: they are retired just before the staging tables are dropped."""
     newer = (
@@ -222,7 +250,7 @@ def with_retire(sql: list[str]) -> list[str]:
     )
     retire = (
         f"UPDATE schedules SET status = 'superseded', superseded_by = ({newer})"
-        f" WHERE schedule_type = '{SCHEDULE_TYPE}' AND status = 'published'"
+        f" WHERE schedule_type = '{schedule_type}' AND status = 'published'"
         f" AND id NOT IN (SELECT schedule_id FROM _imp_map) AND ({newer}) IS NOT NULL"
     )
     at = next(i for i, q in enumerate(sql) if q.startswith("DROP TABLE _imp"))

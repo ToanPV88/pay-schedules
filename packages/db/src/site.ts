@@ -337,18 +337,21 @@ interface PublishedRow {
 const SQL_EXTRA_DUTY = `
   SELECT id, school_year, title, published_at
     FROM schedules
-   WHERE district_id = ?1 AND status = 'published' AND schedule_type = 'extra_duty'
+   WHERE district_id = ?1 AND status = 'published' AND schedule_type = ?2
      AND school_year = (SELECT MAX(school_year) FROM schedules
                          WHERE district_id = ?1 AND status = 'published'
-                           AND schedule_type = 'extra_duty')
+                           AND schedule_type = ?2)
    ORDER BY title, id`;
 
 /** Bảng phụ cấp HLV và việc ngoài giờ published của năm mới nhất (PLAN Công đoạn 11). */
+export type ExtraPayType = "extra_duty" | "substitute";
+
 export async function listExtraDutySchedules(
   db: D1Database,
   districtId: number,
+  type: ExtraPayType = "extra_duty",
 ): Promise<PublishedSchedule[]> {
-  const { results } = await db.prepare(SQL_EXTRA_DUTY).bind(districtId).all<PublishedRow>();
+  const { results } = await db.prepare(SQL_EXTRA_DUTY).bind(districtId, type).all<PublishedRow>();
   return results.map((r) => ({
     id: r.id,
     schoolYear: r.school_year,
@@ -360,6 +363,7 @@ export async function listExtraDutySchedules(
 /** Học khu có bảng phụ cấp published: cho sitemap riêng (PLAN Công đoạn 11). */
 export async function listExtraDutyDistricts(
   db: D1Database,
+  type: ExtraPayType = "extra_duty",
 ): Promise<{ stateSlug: string; districtSlug: string; publishedAt: string | null }[]> {
   const { results } = await db
     .prepare(
@@ -367,10 +371,11 @@ export async function listExtraDutyDistricts(
          FROM schedules s
          JOIN districts d ON d.id = s.district_id AND d.active = 1
          JOIN states st ON st.code = d.state
-        WHERE s.status = 'published' AND s.schedule_type = 'extra_duty'
+        WHERE s.status = 'published' AND s.schedule_type = ?1
         GROUP BY d.id
         ORDER BY st.slug, d.slug`,
     )
+    .bind(type)
     .all<{ stateSlug: string; districtSlug: string; publishedAt: string | null }>();
   return results;
 }
