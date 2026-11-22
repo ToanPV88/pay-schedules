@@ -211,3 +211,49 @@ describe("lương y tá", () => {
     expect((await request("/nurse-pay/washington/nope")).status).toBe(404);
   });
 });
+
+describe("y tá của chính quyền bang", () => {
+  beforeEach(async () => {
+    await reset();
+    await seed();
+    await db
+      .prepare("INSERT OR IGNORE INTO states (code, name, slug) VALUES ('TX', 'Texas', 'texas')")
+      .run();
+    for (const [i, [title, lo, hi]] of (
+      [
+        ["Nurse I", 5_115_800, 8_135_100],
+        ["Nurse II", 5_797_600, 9_519_700],
+      ] as const
+    ).entries()) {
+      await db
+        .prepare(
+          `INSERT INTO state_nurse_classes (state, employer, position, class_title, pay_basis,
+             min_cents, max_cents, effective, source_url, source_sha256, fetched_at)
+           VALUES ('TX', 'State of Texas', ?, ?, 'annual', ?, ?, '2025-09-01',
+                   'https://example.invalid/1752.pdf', '${"b".repeat(64)}', '2026-11-22T00:00:00Z')`,
+        )
+        .bind(i + 1, title, lo, hi)
+        .run();
+    }
+  });
+
+  it("trang bang, trang tổng hợp, /nurse-pay, sitemap", async () => {
+    const res = await request("/nurse-pay/texas/state-government", {}, { INDEXABLE: "true" });
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("State of Texas nurse pay");
+    expect(html).toContain("not included");
+    expect(html).toContain(
+      `<link rel="canonical" href="${BASE}/nurse-pay/texas/state-government">`,
+    );
+    expect(tableRows(html, "state-nurse-tx")[1]).toEqual(["Nurse II", "$57,976", "$95,197"]);
+    expect(await page("/nurse-pay/state-government")).toContain(
+      "/nurse-pay/texas/state-government",
+    );
+    expect(await page("/nurse-pay")).toContain("/nurse-pay/texas/state-government");
+    const sitemap = await page("/sitemap-extra-pay.xml");
+    expect(sitemap).toContain("/nurse-pay/state-government");
+    expect(sitemap).toContain("/nurse-pay/texas/state-government");
+    expect((await request("/nurse-pay/ohio/state-government")).status).toBe(404);
+  });
+});

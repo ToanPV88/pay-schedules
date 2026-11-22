@@ -108,6 +108,10 @@ export async function insertFixture(
 export async function resetData(db: D1Database): Promise<void> {
   await db.batch(
     [
+      "state_nurse_classes",
+      "nurse_cells",
+      "nurse_tables",
+      "nurse_employers",
       "pay_cells",
       "pay_tables",
       "district_summary",

@@ -42,7 +42,7 @@ SOURCES = (
         "https://dbm.maryland.gov/employees/Documents/SalaryPlan/"
         "Title_Rate_July_1_2026_Accessible.pdf",), "annual"),
     StateSource("ca", "CA", "State of California", (
-        "https://www.calhr.ca.gov/wp-content/uploads/sites/361/2026/08/PS_Sec_15.pdf",),
+        "https://www.calhr.ca.gov/ps_sec_15/",),
         "monthly"),
     StateSource("tx", "TX", "State of Texas", (
         "https://hr.sao.texas.gov/Compensation/JobDescriptions/1752.pdf",
@@ -50,15 +50,14 @@ SOURCES = (
         "https://hr.sao.texas.gov/Compensation/JobDescriptions/1773.pdf"), "annual"),
     StateSource("ne", "NE", "State of Nebraska", (
         "https://das.nebraska.gov/personnel/docs/NE_DAS_Personnel_Classification_and_"
-        "Compensation-Classification_and_Pay_Plan_07_01_2026.pdf",), "annual"),
-    StateSource("co", "CO", "State of Colorado", (
-        "https://dhr.colorado.gov/state-hr-professionals/state-of-colorado-pay-plans",),
-        "monthly"),
+        "Compensation-Classification_and_Pay_Plan_07_01_2026.pdf",), "hourly", (0, -1)),
     StateSource("de", "DE", "State of Delaware", (
-        "https://dhr.delaware.gov/classcomp/pay-tables/fy27/071226/smv-rn.shtml",), "annual"),
+        "https://dhr.delaware.gov/classcomp/pay-tables/fy27/071226/smv-rn.shtml",
+        "https://dhr.delaware.gov/classcomp/pay-tables/fy27/071226/AnnualSMV37.5.json"),
+        "annual", (0, 2)),
     StateSource("wa", "WA", "State of Washington", tuple(
         "https://ofm.wa.gov/state-human-resources/compensation-job-classes/ClassifiedJobListing/"
-        f"SalaryRange/{n}" for n in (727, 157, 156)), "annual"),
+        f"SalaryRange/{n}" for n in (727, 157, 156)), "annual", (0, -1)),
 )  # fmt: skip
 
 
@@ -78,7 +77,12 @@ def fetch(
                 continue
             data = response.content
             ctype = response.headers.get("content-type") or ""
-            ext = "pdf" if detect_kind(data) == "pdf" else "html"
+            if detect_kind(data) == "pdf":
+                ext = "pdf"
+            elif url.endswith(".json") or "json" in ctype:
+                ext = "json"
+            else:
+                ext = "html"
             name = f"state-{s.code}-{i}.{ext}"
             (docs / name).write_bytes(data)
             files.append({
@@ -94,6 +98,8 @@ def text_lines(path: Path) -> list[str]:
     """The text of a document, one printed line per item (PDF: pdftotext -layout)."""
     if path.suffix == ".pdf":
         return [line.text for page in layout_lines(path) for line in page]
+    if path.suffix == ".json":
+        return json_lines(path.read_text(encoding="utf-8", errors="replace"))
     from pay_pipeline.extra_pay.substitute import html_lines
 
     html = path.read_text(encoding="utf-8", errors="replace")
@@ -101,3 +107,240 @@ def text_lines(path: Path) -> list[str]:
 
 
 _AMOUNT = re.compile(r"\$?\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,6})?|\d+\.\d{2,6}|\d{4,6})(?![\d,])")
+
+
+def json_lines(text: str) -> list[str]:
+    """A JSON table (Delaware): one line per record, numbers written as dollar amounts."""
+    import json
+
+    def cell(v: Any) -> str:
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return f"${v:,.2f}" if isinstance(v, float) and v != int(v) else f"${int(v):,}"
+        return str(v)
+
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return []
+    if isinstance(data, dict):
+        data = next((v for v in data.values() if isinstance(v, list)), [])
+    out = []
+    for rec in data if isinstance(data, list) else []:
+        values = rec.values() if isinstance(rec, dict) else rec if isinstance(rec, list) else [rec]
+        out.append(" ".join(cell(v) for v in values))
+    return out
+
+
+_RN = re.compile(
+    r"registered nurse|\bnurse\s+(?:[1-6]|I{1,3}|IV|V|VI)\b|public health nurse|psychiatric nurse|"
+    r"\bnurse (?:practitioner|consultant|supervisor|manager|educator|clinician|specialist|"
+    r"surveyor|evaluator|anesthetist|administrator|coordinator|epidemiologist)|"
+    r"\bnursing (?:supervisor|director|administrator|manager|coordinator|consultant)|"
+    r"^nurse$|^nurse (?:senior|sr|lead|staff)\b|\bnurse(?:\s+(?:[1-6]|I{1,3}|IV|V|VI))?$",
+    re.I,
+)
+_NOT_RN = re.compile(
+    r"practical|vocational|\blpn|\blvn|\baides?\b|assistant\b|technician|\btechs?\b|attendant|"
+    r"board of nursing|student|trainee\b|\bcna\b",
+    re.I,
+)
+_MONEY = re.compile(r"\$\s?\d[\d,]*(?:\.\d+)?|\b\d{1,3}(?:,\d{3})+(?:\.\d+)?|\b\d+\.\d{2,6}\b")
+_ROMAN = re.compile(r"^(?:I{1,3}|IV|V|VI{0,3}|IX|X)$")
+_STOP_WORDS = {"exempt", "nonexempt", "non-exempt", "-", "–", "|"}
+_LIMITS = {"annual": (25_000, 450_000), "monthly": (2_000, 40_000), "hourly": (12, 220)}
+MIN_CLASSES = 2
+
+
+def amounts(text: str) -> list[float]:
+    return [
+        float(m.group().replace("$", "").replace(",", "").strip()) for m in _MONEY.finditer(text)
+    ]
+
+
+def class_title(prefix: str) -> str:
+    """The class title of a pay plan line, without its code, grade and other columns."""
+    text = re.sub(r"-\d{3,}\b.*$", "", prefix)  # "REGISTERED NURSE-6017 G SS STD" (Maryland)
+    words = text.replace("|", " ").split()
+    while words and re.search(r"\d", words[0]):
+        words.pop(0)  # the class code before the title
+    title: list[str] = []
+    for w in words:
+        plain = w.strip(",;:")
+        short_code = plain.isupper() and plain.isalpha() and len(plain) <= 3
+        if (re.search(r"\d", plain) and not re.fullmatch(r"\(?[1-6]\)?", plain)) or (
+            plain.lower() in _STOP_WORDS
+            or (short_code and not _ROMAN.match(plain) and plain not in {"RN", "SR"} and title)
+        ):
+            break
+        title.append(w)
+    return tidy(" ".join(title).strip(" ,-–"))
+
+
+def tidy(title: str) -> str:
+    if title != title.upper():
+        return title
+    out = []
+    for w in title.split():
+        core = w.strip("(),")
+        if _ROMAN.match(core) or core in {"RN", "APRN", "DHS", "DOC"}:
+            out.append(w)
+        else:
+            out.append(w.lower().title() if not w.startswith("(") else "(" + w[1:].lower().title())
+    return " ".join(out).replace(" Of ", " of ").replace(" And ", " and ")
+
+
+def is_rn_class(title: str) -> bool:
+    return bool(_RN.search(title)) and not _NOT_RN.search(title)
+
+
+_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august",
+           "september", "october", "november", "december")  # fmt: skip
+_DATE_NEAR = re.compile(
+    r"(?:effective|as of|revised|updated|rev\.?)\s*:?\s*(?:date\s*:?\s*)?"
+    r"(?:(\d{1,2})[/-](\d{1,2})[/-](\d{4})|(\d{4})-(\d{2})-(\d{2})|"
+    r"(" + "|".join(_MONTHS) + r")\s+(\d{1,2}),?\s+(\d{4}))",
+    re.I,
+)
+
+
+def effective_date(lines: list[str], url: str) -> str | None:
+    """The latest effective / as-of / revised date printed near the top of the document."""
+    found: list[str] = []
+    for text in [*lines[:400], url.replace("_", " ")]:
+        for m in _DATE_NEAR.finditer(text):
+            g = m.groups()
+            if g[2]:
+                y, mo, d = int(g[2]), int(g[0]), int(g[1])
+            elif g[3]:
+                y, mo, d = int(g[3]), int(g[4]), int(g[5])
+            else:
+                y, mo, d = int(g[8]), _MONTHS.index(g[6].lower()) + 1, int(g[7])
+            if 1 <= mo <= 12 and 1 <= d <= 31 and 2000 <= y <= 2100:
+                found.append(f"{y:04d}-{mo:02d}-{d:02d}")
+    if not found:  # "July 1 2026" in a file name
+        named = re.search(r"(" + "|".join(_MONTHS) + r")[ _-]+(\d{1,2})[ _,-]+(20\d\d)", url, re.I)
+        if named:
+            month = _MONTHS.index(named[1].lower()) + 1
+            found.append(f"{named[3]}-{month:02d}-{int(named[2]):02d}")
+    return max(found) if found else None
+
+
+def read_lines(lines: list[str], source: StateSource) -> list[dict[str, Any]]:
+    """RN classes of one document: title, minimum and maximum (in the source's basis)."""
+    out: list[dict[str, Any]] = []
+    i = 0
+    while i < len(lines):
+        text = lines[i]
+        first = _MONEY.search(text)
+        prefix = text[: first.start()] if first else text
+        title = class_title(prefix)
+        if not title or not is_rn_class(title):
+            i += 1
+            continue
+        values = amounts(text[first.start() :]) if first else []
+        if len(values) >= 2:
+            out.append(_row(title, values, source))
+            i += 1
+            continue
+        # The amounts on the next lines (California: one line per alternate range, "A $..").
+        j = i + 1
+        ranges: list[tuple[str, list[float]]] = []
+        while j < len(lines) and j <= i + 8:
+            nxt = lines[j].strip()
+            m = re.match(r"^(?:Annual\s+|([A-Z])\s+)?(\$?[\d,]+(?:\.\d+)?\s.*)$", nxt)
+            if not m or len(amounts(m[2])) < 2:
+                if ranges or not nxt:
+                    break
+                j += 1
+                continue
+            ranges.append((m[1] or "", amounts(m[2])))
+            j += 1
+        for letter, vals in ranges:
+            label = f"{title}, range {letter}" if letter and len(ranges) > 1 else title
+            out.append(_row(label, vals, source))
+        i = j if ranges else i + 1
+    return out
+
+
+def _row(title: str, values: list[float], source: StateSource) -> dict[str, Any]:
+    lo, hi = source.pick
+    low = values[lo] if -len(values) <= lo < len(values) else 0.0
+    high = values[hi] if -len(values) <= hi < len(values) else 0.0
+    return {"title": title, "min": low, "max": high}
+
+
+def check(rows: list[dict[str, Any]], basis: str) -> list[str]:
+    low, high = _LIMITS[basis]
+    problems = []
+    for r in rows:
+        if not (low <= r["min"] <= high and low <= r["max"] <= high):
+            problems.append(f"{r['title']}: {r['min']}–{r['max']} ngoài khoảng {basis}")
+        elif r["max"] < r["min"] or r["max"] > r["min"] * 3.5:
+            problems.append(f"{r['title']}: tối thiểu {r['min']} / tối đa {r['max']} lạ")
+    return problems
+
+
+def read_source(source: StateSource, docs: Path, entries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Every class of one state's documents, with the checks that decide whether it is shown."""
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    dates: list[str] = []
+    used: list[dict[str, Any]] = []
+    for e in entries:
+        lines = text_lines(docs / e["name"])
+        date = effective_date(lines, e["url"])
+        if date:
+            dates.append(date)
+        for r in read_lines(lines, source):
+            key = r["title"].lower()
+            if key in seen:
+                continue  # the same class again (an hourly copy of the table, another unit)
+            seen.add(key)
+            rows.append({**r, "entry": e})
+        used.append(e)
+    problems = check(rows, source.basis)
+    effective = max(dates) if dates else None
+    if effective is None:
+        problems.append("không thấy ngày hiệu lực")
+    elif effective < "2025-01-01":
+        problems.append(f"ngày hiệu lực cũ: {effective}")
+    if len(rows) < MIN_CLASSES:
+        problems.append(f"chỉ {len(rows)} ngạch y tá")
+    return {"source": source, "rows": rows, "effective": effective, "problems": problems}
+
+
+def build(
+    docs: Path, manifest: Path, release_tag: str, sources: tuple[StateSource, ...] = SOURCES
+) -> tuple[list[str], list[str]]:
+    """SQL for the states whose documents pass every check, and a report line per state. A state
+    that fails keeps whatever it had before (nothing is deleted for it)."""
+    import json
+
+    from pay_pipeline.catalog.d1sql import batched_insert
+
+    files = [f for f in json.loads(manifest.read_text()).get("files", []) if "state_source" in f]
+    sql: list[str] = []
+    report: list[str] = []
+    for s in sources:
+        entries = [f for f in files if f["state_source"] == s.code and (docs / f["name"]).exists()]
+        if not entries:
+            continue
+        result = read_source(s, docs, entries)
+        names = ", ".join(r["title"] for r in result["rows"])
+        if result["problems"]:
+            report.append(f"- {s.state}: bỏ — {'; '.join(result['problems'][:4])} ({names})")
+            continue
+        report.append(f"- {s.state}: {len(result['rows'])} ngạch, {result['effective']}: {names}")
+        sql.append(f"DELETE FROM state_nurse_classes WHERE state = '{s.state}'")
+        sql += batched_insert(
+            "INSERT INTO state_nurse_classes (state, employer, position, class_title, pay_basis,"
+            " min_cents, max_cents, effective, source_url, source_sha256, release_tag,"
+            " asset_name, fetched_at)",
+            [
+                (s.state, s.name, k, r["title"], s.basis, round(r["min"] * 100),
+                 round(r["max"] * 100), result["effective"], r["entry"]["url"],
+                 r["entry"]["sha256"], release_tag, r["entry"]["name"], r["entry"]["fetched_at"])
+                for k, r in enumerate(result["rows"], 1)
+            ],
+        )  # fmt: skip
+    return sql, report
