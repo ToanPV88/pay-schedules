@@ -136,6 +136,14 @@ ${rankTable(rows.slice(0, OVERVIEW_LIMIT), `Top ${OVERVIEW_LIMIT} districts by $
 <h1>Teacher salary rankings</h1>
 <p class="lede">School districts ranked at three points of the salary schedule: starting pay, mid-career pay with a master’s degree, and the top of the scale.</p>
 ${sections}
+<section aria-labelledby="rank-more">
+<h2 id="rank-more">More pay rankings</h2>
+<ul>
+<li><a href="/coaching-stipends">High school coaching stipends by state and sport</a></li>
+<li><a href="/substitute-teacher-pay">Substitute teacher pay by state and district</a></li>
+<li><a href="/nurse-pay">Nurse pay scales by hospital</a></li>
+</ul>
+</section>
 ${NOTE}`;
 }
 
