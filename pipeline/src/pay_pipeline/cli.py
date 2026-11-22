@@ -303,7 +303,7 @@ def _cmd_extra_pay_crawl(args: argparse.Namespace) -> int:
     known = {str(r["url"]) for r in _wrangler_rows(Path(args.known))} if args.known else set()
     seeds = json.loads(Path(args.seeds).read_text()) if args.seeds else {}
     results = crawl.crawl(
-        shard, Path(args.out), known, user_agent(), seeds=seeds,
+        shard, Path(args.out), known, user_agent(), seeds=seeds, kind=args.kind,
         deadline_seconds=args.deadline_minutes * 60,
     )  # fmt: skip
     counts: dict[str, int] = {}
@@ -539,6 +539,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True)
     p.add_argument("--deadline-minutes", type=float, default=300)
     p.add_argument("--seeds", help="JSON {nces_id: [trang]} từ extra-pay-seeds")
+    p.add_argument("--kind", choices=["stipend", "substitute"], default="stipend")
     p.set_defaults(func=_cmd_extra_pay_crawl)
 
     p = sub.add_parser("extra-pay-seeds", help="Trang lương đã biết từ work.json (PLAN 11)")

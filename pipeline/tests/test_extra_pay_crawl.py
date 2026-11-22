@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 from pathlib import Path
 
@@ -97,3 +98,32 @@ def test_seed_page_is_crawled_and_seeds_from_work(tmp_path: Path) -> None:
                     transport=httpx.MockTransport(handler), sleep=lambda _: None)  # fmt: skip
     assert results[0].status == "ok"
     assert results[0].outcomes == [f"kept: {SITE}/files/stipends.pdf"]
+
+
+def test_substitute_crawl_keeps_the_rates_page_and_reads_it(tmp_path: Path) -> None:
+    from pay_pipeline.extra_pay.build import prepare, read_dir
+    from pay_pipeline.schedules.state_import import CatalogDistrict
+
+    pages = {
+        f"{SITE}/robots.txt": httpx.Response(200, text="User-agent: *\nAllow: /\n"),
+        f"{SITE}/": httpx.Response(200, headers=HTML,
+                                   html=f'<a href="{SITE}/hr">Human Resources</a>'),
+        f"{SITE}/hr": httpx.Response(200, headers=HTML,
+                                     html=f'<a href="{SITE}/hr/subs">Substitute Teachers</a>'),
+        f"{SITE}/hr/subs": httpx.Response(200, headers=HTML, html=(
+            "<h2>Substitute Teacher Pay</h2><table>"
+            "<tr><td>Certified Substitute</td><td>$125.00 per day</td></tr>"
+            "<tr><td>Long-term substitute</td><td>$180.00 per day</td></tr></table>")),
+    }  # fmt: skip
+    transport = httpx.MockTransport(lambda r: pages.get(str(r.url), httpx.Response(404)))
+    queue = [{"nces_id": "9900001", "website": f"{SITE}/"}]
+    results = crawl(queue, tmp_path, set(), "ua", kind="substitute", workers=1,
+                    transport=transport, sleep=lambda _: None)  # fmt: skip
+    assert results[0].status == "ok"
+    docs = tmp_path / "docs"
+    readings = read_dir(docs, docs / "manifest.json", "docs-stipend-1", set(), "substitute")
+    catalog = {"9900001": CatalogDistrict("9900001", "ZZ", "Test ISD", True)}
+    result, _ = prepare(readings, catalog, dt.date(2026, 11, 22), "substitute")
+    draft = result.prepared[0].draft
+    assert draft.schedule_type == "substitute" and draft.school_year == "2026-27"
+    assert [s.label_raw for s in draft.steps] == ["Certified Substitute", "Long-term substitute"]

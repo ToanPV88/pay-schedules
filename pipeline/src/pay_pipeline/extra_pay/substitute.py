@@ -13,15 +13,17 @@ lines. Rates per day and per hour become two tables.
 from __future__ import annotations
 
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
 from pay_pipeline.documents.classify import school_years
 from pay_pipeline.extra_pay import read as sr
-from pay_pipeline.pdf_pipeline.read import Line, layout_lines, plumber_lines
+from pay_pipeline.pdf_pipeline.read import Line, Word, layout_lines, plumber_lines
 
 SCHEDULE_TYPE = "substitute"
 DEFAULT_TITLE = "Substitute teacher pay"
+READER_HTML = "substitute-html@1"
 DAILY_RANGE = (40.0, 800.0)
 HOURLY_RANGE = (10.0, 100.0)
 
@@ -159,3 +161,67 @@ def check(answer: dict[str, Any]) -> list[str]:
 
 def title(answer: dict[str, Any]) -> str:
     return f"{DEFAULT_TITLE} (per {'hour' if answer['pay_basis'] == 'hourly' else 'day'})"
+
+
+_BLOCK = {"p", "br", "li", "tr", "div", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article",
+          "header", "footer", "ul", "ol", "table", "dt", "dd", "blockquote", "hr"}  # fmt: skip
+_SKIP = {"script", "style", "noscript", "svg", "template", "head", "nav"}
+
+
+class _Text(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.lines: list[str] = [""]
+        self.skip = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in _SKIP:
+            self.skip += 1
+        elif tag in _BLOCK:
+            self.lines.append("")
+        elif tag in {"td", "th"}:
+            self.lines[-1] += "   "  # cells of one row stay on one line
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in _SKIP:
+            self.skip = max(0, self.skip - 1)
+        elif tag in _BLOCK:
+            self.lines.append("")
+
+    def handle_data(self, data: str) -> None:
+        if not self.skip:
+            self.lines[-1] += data
+
+
+def html_lines(html: str) -> list[Line]:
+    """The visible text of a web page as lines: one per paragraph, list item or table row."""
+    parser = _Text()
+    parser.feed(html)
+    out = []
+    for text in parser.lines:
+        words = text.split()
+        if words:
+            out.append(Line([Word(w, float(i), float(i + 1)) for i, w in enumerate(words)]))
+    return out
+
+
+def read_html(html: str, fetched_year: str) -> list[dict[str, Any]]:
+    """Rate tables of a district web page. A page without a school year printed on it is taken
+    as the rates in force on the day it was read (the page says what the district pays now)."""
+    out = []
+    for t in read_rates([html_lines(html)], [1], READER_HTML, fetched_year):
+        # Only a year printed with the rates counts: a web page carries dates of all kinds.
+        near = " ".join([t["context"], *(r["label"] for r in t["rows"])])
+        out.append({**t, "school_year": (school_years(near) or [fetched_year])[0]})
+    return out
+
+
+def mentions_rates(html: str) -> bool:
+    lines = html_lines(html)
+    heading = ""
+    for ln in lines:
+        if _SUB.search(ln.text) and not _MONEY.search(ln.text):
+            heading = ln.text
+        if rate_line(ln.text, heading) is not None:
+            return True
+    return False

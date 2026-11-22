@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -63,7 +64,15 @@ def read_dir(
     files = {f["name"]: f for f in json.loads(manifest.read_text()).get("files", [])}
     out = []
     for path in sorted(docs.iterdir()):
-        if path.name in seen or path.suffix.lower() != ".pdf":
+        if path.name in seen:
+            continue
+        if kind == "substitute" and path.suffix.lower() in {".html", ".htm"}:
+            seen.add(path.name)
+            reading = _read_html(path, files.get(path.name), release_tag)
+            if reading is not None:
+                out.append(reading)
+            continue
+        if path.suffix.lower() != ".pdf":
             continue
         seen.add(path.name)
         s = survey_file(path)
@@ -101,6 +110,31 @@ def read_dir(
             )
         )
     return out
+
+
+def _read_html(path: Path, meta: dict[str, Any] | None, release_tag: str) -> DocReading | None:
+    """A district web page with substitute rates (D-129): one reading of its text."""
+    if meta is None or not re.match(r"^\d{7}-", path.name):
+        return None
+    fetched = meta.get("fetched_at", "")
+    try:
+        day = dt.date.fromisoformat(fetched[:10])
+    except ValueError:
+        return None
+    start = current_school_year_start(day)
+    year = f"{start}-{(start + 1) % 100:02d}"
+    html = path.read_bytes().decode("utf-8", "replace")
+    tables = [
+        {**t, "title": sub.title(t), "problems": sub.check(t)} for t in sub.read_html(html, year)
+    ]
+    if not tables:
+        return None
+    return DocReading(
+        nces_id=path.name[:7], asset_name=path.name,
+        url=meta.get("final_url") or meta.get("url", ""), sha256=meta.get("sha256", ""),
+        fetched_at=fetched, content_type=meta.get("content_type"), release_tag=release_tag,
+        stipend_pages=[1], tables=tables, kind="substitute",
+    )  # fmt: skip
 
 
 def write_readings(rows: Iterable[DocReading], out: Path) -> int:
@@ -219,6 +253,8 @@ def prepare(
         titles: set[str] = set()
         for t in tables:
             draft = to_draft(t, cat.state, nces, cat.name, kind)
+            if doc.asset_name.endswith((".html", ".htm")):
+                draft.source_page = None  # a web page has no page number
             base, n = draft.title, 1
             while draft.title in titles:  # two tables, one title: tell them apart by page
                 n += 1
