@@ -23,7 +23,7 @@ from pay_pipeline.documents.classify import school_years
 from pay_pipeline.extra_pay.survey import _ACTIVITY_RE, STIPEND_RANGE
 from pay_pipeline.pdf_pipeline.read import Line, Word, _cluster, layout_lines, plumber_lines
 
-READERS = ("stipend-layout@3", "stipend-plumber@3")
+READERS = ("stipend-layout@4", "stipend-plumber@4")
 
 _NUM = re.compile(
     r"^\(?(\$)?\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?\)?\**"
@@ -35,7 +35,7 @@ _LETTER = re.compile(r"[A-Za-z]")
 _NOT_A_ROW = re.compile(r"^(total|subtotal|page \d|step|years?|column|level)\b", re.I)
 MIN_ROWS = 5
 HEADER_REACH = 4  # lines above the first row searched for column headers
-COLUMN_GAP = {"stipend-layout@3": 3.0, "stipend-plumber@3": 9.0}
+COLUMN_GAP = {"stipend-layout@4": 3.0, "stipend-plumber@4": 9.0}
 
 
 @dataclass
@@ -76,6 +76,13 @@ def _cell_follows(words: list[Word], k: int) -> bool:
     return not rest or _number(rest[0].text) is not None or rest[0].text.lower() in _EMPTY
 
 
+# A level letter under a sport heading: "A", "B Girls", "A Middle School" under "BASKETBALL".
+_LEVEL_LETTER = re.compile(
+    r"^[A-E](?:\s+(?:girls|boys|men|women|middle school|elementary|high school|varsity|jv))?$",
+    re.I,
+)
+_LEVEL_END = re.compile(r"\blevel\s+(?:[ivx]{1,4}|\d{1,2})$", re.I)
+_LEVEL_ROW = re.compile(r"^level\s+(?:[ivx]{1,4}|\d{1,2})$", re.I)
 _STEP_LABEL = re.compile(r"^(?:step|level|lane|year|yr)\s*[\w.]{1,4}$", re.I)
 
 
@@ -83,29 +90,50 @@ def parse_row(line: Line, index: int, heading: str = "") -> StipendRow | None:
     words = line.words
     label: list[Word] = []
     nums: list[tuple[Word, bool, float | None]] = []
+    split_sign = False
     for k, w in enumerate(words):
         if nums:
             n = _number(w.text)
+            if n is not None and split_sign and not n[0] and words[k - 1].text != "$":
+                break  # "$ 500 $ 1,000 2": with every amount after a "$", a bare number is a count
             if n is not None:
                 nums.append((w, n[0], n[1]))
             elif w.text.lower() in _EMPTY:
                 nums.append((w, False, None))
+            elif (
+                split_sign
+                and w.text == "$"
+                and _number(words[k + 1].text if k + 1 < len(words) else "")
+            ):
+                continue  # "$ 4,528 $ 3,280": the sign printed apart from every amount
             else:
                 break  # notes after the amounts
             continue
         n = _number(w.text)
         if n is not None and label and (n[0] or "," in w.text or n[1] >= STIPEND_RANGE[0]):
             nums.append((w, n[0], n[1]))
+            split_sign = label[-1].text.endswith("$")
         elif n is not None and label and n[1] < STIPEND_RANGE[0] and not n[0]:
             continue  # a count of positions before the first amount
         elif w.text.lower() in _EMPTY and label and _cell_follows(words, k):
             nums.append((w, False, None))
         else:
             label.append(w)
+    if len(nums) >= 2 and not nums[0][1] and "," not in nums[0][0].text and nums[1][1]:
+        nums = nums[1:]  # "64 $2,230": a line number or count before a dollar amount
     text = " ".join(w.text for w in label).strip(" :.-–")
-    if heading and _STEP_LABEL.match(text):
+    if heading and _LEVEL_LETTER.match(text):
+        sport = heading.title() if heading.isupper() else heading
+        text = f"{sport} {text}"  # "A Girls" under "BASKETBALL": "Basketball A Girls"
+    one_dollar_amount = len(nums) == 1 and nums[0][1]
+    if heading and _STEP_LABEL.match(text) and not (_LEVEL_ROW.match(text) and one_dollar_amount):
         text = f"{heading} {text}"  # "Step 2" under "Head Varsity Football"
-    if len(_LETTER.findall(text)) < 3 or _NOT_A_ROW.match(text) or _FOOTER.search(text):
+    # "LEVEL II  $4,136" heads a list of positions paid that amount: a row, unlike a "Level"
+    # header line over several columns.
+    level_row = bool(_LEVEL_ROW.match(text)) and one_dollar_amount
+    if len(_LETTER.findall(text)) < 3 or _FOOTER.search(text):
+        return None
+    if _NOT_A_ROW.match(text) and not level_row:
         return None
     if any(dollar for _, dollar, _ in nums):
         nums = [(w, d, v) for w, d, v in nums if d or v is None]
@@ -130,7 +158,38 @@ def _amounts_only(line: Line) -> bool:
     )
 
 
+def column_split(lines: list[Line]) -> float | None:
+    """Where the second of two side-by-side lists starts ("Baseball - Head Coach 7,215" then
+    "Softball - Head Coach - Girls 7,215" on the same line): the left edge of the label that
+    follows a row's amounts, when at least three lines have one at about the same place."""
+    starts: list[float] = []
+    for i, line in enumerate(lines):
+        row = parse_row(line, i) if line.words else None
+        if row is None:
+            continue
+        end = row.amounts[-1].x1
+        rest = [w for w in line.words if w.x0 > end]
+        if rest and parse_row(Line(rest), i) is not None:
+            starts.append(rest[0].x0)
+    if len(starts) < 3:
+        return None
+    starts.sort()
+    mid = starts[len(starts) // 2]
+    near = [x for x in starts if abs(x - mid) <= 0.05 * max(mid, 1.0)]
+    return min(near) if len(near) * 2 >= len(starts) else None
+
+
 def find_tables(lines: list[Line], page: int, min_rows: int = MIN_ROWS) -> list[StipendTable]:
+    """Stipend tables of a page; two lists printed side by side are read one after the other."""
+    split = column_split(lines)
+    if split is None:
+        return _find_runs(lines, page, min_rows)
+    left = [Line([w for w in ln.words if w.x0 < split]) for ln in lines]
+    right = [Line([w for w in ln.words if w.x0 >= split]) for ln in lines]
+    return _find_runs(left, page, min_rows) + _find_runs(right, page, min_rows)
+
+
+def _find_runs(lines: list[Line], page: int, min_rows: int = MIN_ROWS) -> list[StipendTable]:
     """Runs of stipend rows on a page; a run may skip up to two non-row lines (section titles).
     A short heading line ("Football") names the rows under it that only give a role ("Head",
     "Asst."): those become "Football Head", "Football Asst."."""
@@ -139,14 +198,24 @@ def find_tables(lines: list[Line], page: int, min_rows: int = MIN_ROWS) -> list[
     gap = 0
     heading = ""
     label_line: Line | None = None
+    level: str | None = None
     for i, line in enumerate(lines):
         row = parse_row(line, i, heading) if line.words else None
-        if row is None and label_line is not None and _amounts_only(line):
+        if (
+            row is None
+            and label_line is not None
+            and _amounts_only(line)
+            and any("$" in w.text or "," in w.text for w in line.words)
+        ):
             # A label wrapped onto its own line above its amounts: "Head Baseball / Softball (1"
             # then "$6,500 $6,550 $6,600".
             row = parse_row(Line(label_line.words + line.words), i)
             if row is not None:
                 gap = max(0, gap - 1)
+        if row is not None and level is not None and len(row.amounts) == 1:
+            # "LEVEL VIII" on its own line, its amount printed beside the first position under it.
+            row.label = level
+        level = line.text.strip() if row is None and _LEVEL_ROW.match(line.text.strip()) else None
         label_line = line if row is None and line.words and not _amounts_only(line) else None
         if row is not None:
             if heading and _ROLE_ONLY.match(row.label):
@@ -164,7 +233,43 @@ def find_tables(lines: list[Line], page: int, min_rows: int = MIN_ROWS) -> list[
             run, gap = [], 0
     if run:
         tables.append(StipendTable(page, run))
-    return [t for t in tables if len(t.rows) >= min_rows]
+    return [t for t in _join_runs(tables, lines, min_rows) if len(t.rows) >= min_rows]
+
+
+def _prose(line: Line) -> bool:
+    words = [w.text for w in line.words]
+    lower = sum(w[:1].islower() for w in words) * 2 >= len(words)
+    return lower and (len(words) >= 5 or line.text.rstrip().endswith("."))
+
+
+def _join_runs(
+    tables: list[StipendTable], lines: list[Line], min_rows: int, reach: int = 7
+) -> list[StipendTable]:
+    """The last rows of a table cut off by a long wrapped description (three to six lines of
+    prose in a middle column): a run too short to be a table that starts within ``reach`` lines,
+    after prose only, with its amounts ending where the table's do, continues the table."""
+    out: list[StipendTable] = []
+    for t in tables:
+        prev = out[-1] if out else None
+        start, end = (prev.rows[-1].line_index, t.rows[0].line_index) if prev else (0, 0)
+        between = [ln for ln in lines[start + 1 : end] if ln.words]
+        # A list by level ("LEVEL II $4,136" over the positions paid that) runs on one row
+        # per level, each after its list of positions.
+        levels = (
+            prev is not None
+            and _LEVEL_END.search(prev.rows[-1].label) is not None
+            and all(_LEVEL_END.search(r.label) for r in t.rows)
+            and end - start <= 3 * reach
+        )
+        prose = end - start <= reach and bool(between) and all(_prose(ln) for ln in between)
+        if prev is not None and len(t.rows) < min_rows and (levels or prose):
+            a, b = prev.rows[-1].amounts, t.rows[0].amounts
+            width = max(a[-1].x1 - a[-1].x0, 1.0)
+            if len(a) == len(b) and abs(a[-1].x1 - b[-1].x1) <= max(1.0, width):
+                prev.rows.extend(t.rows)
+                continue
+        out.append(t)
+    return out
 
 
 def build(table: StipendTable, lines: list[Line], reader: str) -> StipendTable | None:
@@ -221,6 +326,19 @@ def title_of(context: str) -> str:
     return " — ".join(lines)[:200]
 
 
+_EFFECTIVE = re.compile(r"\beffective:?\s+(\d{1,2})/(\d{1,2})/(20\d\d)\b", re.I)
+
+
+def _effective_year(text: str) -> str | None:
+    found = []
+    for m in _EFFECTIVE.finditer(text):
+        month, year = int(m.group(1)), int(m.group(3))
+        if 1 <= month <= 12:
+            start = year if month >= 7 else year - 1
+            found.append(f"{start}-{(start + 1) % 100:02d}")
+    return max(found) if found else None
+
+
 def to_answer(
     table: StipendTable | None, page_text: str, reader: str, doc_year: str | None = None
 ) -> dict[str, Any]:
@@ -229,6 +347,11 @@ def to_answer(
     years = (
         school_years(table.context) or school_years(page_text) or ([doc_year] if doc_year else [])
     )
+    effective = _effective_year(page_text)
+    if effective and (not years or effective > years[0]):
+        # "Effective 7/1/2026" over a list revised from "2025/2026": the schedule in force from
+        # that date is for the school year starting then.
+        years = [effective]
     return {
         "title": title_of(table.context),
         "context": re.sub(r"\s+", " ", table.context)[-300:],
@@ -315,7 +438,7 @@ _MONEY_IN = re.compile(r"\$\s*\d|\d[\d,]*\.\d\d\b")
 
 
 _FOOTER = re.compile(
-    r"\b(board approved|approved|revised|effective|adopted|updated)\b|^page\b|"
+    r"\b(board approved|approved (?:by|on)|revised|effective|adopted|updated)\b|^page\b|"
     r"\b(january|february|march|april|may|june|july|august|september|october|november|"
     r"december)\s+\d{1,2},?$",
     re.I,
@@ -358,6 +481,17 @@ def year_columns(answer: dict[str, Any], today: dt.date) -> dict[str, Any]:
     return {**answer, "columns": ["Amount"], "rows": rows, "school_year": years[j][0]}
 
 
+_MINOR_WORD = re.compile(r"^(?:and|or|of|the|for|per|in|at|to|&)$")
+
+
+def _footnote(label: str) -> bool:
+    """A starred line that reads as a sentence, not a starred position title."""
+    if not re.match(r"^[*†‡]", label):
+        return False
+    words = re.sub(r"^[*†‡]+\s*", "", label).split()
+    return len(words) >= 6 or any(w[:1].islower() and not _MINOR_WORD.match(w) for w in words)
+
+
 def clean(
     answer: dict[str, Any], today: dt.date | None = None, low: float = STIPEND_RANGE[0]
 ) -> dict[str, Any]:
@@ -366,9 +500,11 @@ def clean(
     column header or title line that holds an amount (a data row read as a header) is dropped."""
     answer = year_columns(answer, today or dt.datetime.now(dt.UTC).date())
     rows = [
-        {**r, "label": re.sub(r"[\s$]+$", "", r["label"])}
+        # A footnote mark before the label ("*Bus Duty") is not part of it; a footnote
+        # ("* Secondary Combo receives 1/5 of") is no row.
+        {**r, "label": re.sub(r"[\s$]+$", "", re.sub(r"^[*†‡]+\s*", "", r["label"]))}
         for r in answer["rows"]
-        if not _FOOTER.search(r["label"])
+        if not _FOOTER.search(r["label"]) and not _footnote(r["label"])
     ]
     # Sentences and the wrapped tail of a label read as rows: "Teachers are compensated 187".
     fragments = [r for r in rows if _FRAGMENT.search(r["label"]) or not r["label"][:1].isalnum()
@@ -474,7 +610,10 @@ def check(answer: dict[str, Any]) -> list[str]:
     if any(all(v is None for v in r["amounts"]) for r in rows):
         problems.append("có hàng không có số tiền")
     cells = [v for r in rows for v in r["amounts"]]
-    if cells and sum(v is not None for v in cells) < 0.9 * len(cells):
+    # A named second column that only some positions have ("Head" for all, "Assistant" for the
+    # sports) is not a misread: every row still has its first amount.
+    first_full = len(cols) > 1 and all(r["amounts"][0] is not None for r in rows)
+    if cells and sum(v is not None for v in cells) < 0.9 * len(cells) and not first_full:
         problems.append("bảng nhiều cột thiếu quá 10% ô")
     named = [r for r in rows if _PERSON.match(r["label"]) and not _not_person(r["label"])]
     if named:

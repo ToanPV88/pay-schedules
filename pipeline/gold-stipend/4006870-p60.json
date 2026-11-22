@@ -1,0 +1,229 @@
+{
+ "id": "4006870-p60",
+ "nces_id": "4006870",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s1",
+  "asset": "4006870-27a729b8c938.pdf",
+  "url": "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/2977/Cps/8b1b05e1-8329-47b2-8956-829b7baa0f2f/ACCT_Negotiated_Agreement_2024-2025.docx.pdf?disposition=inline",
+  "sha256": "27a729b8c9380380e652cfb6185d952e2d285d82faf7da809b7bd4fdb25e1fc9"
+ },
+ "page": 60,
+ "school_year": "2024-25",
+ "columns": [
+  "Stipend"
+ ],
+ "rows": [
+  {
+   "label": "Academic Team 7th / 8th",
+   "amounts": [
+    1100.0
+   ]
+  },
+  {
+   "label": "Academic Team 9th",
+   "amounts": [
+    1100.0
+   ]
+  },
+  {
+   "label": "Academic Team H.S",
+   "amounts": [
+    1100.0
+   ]
+  },
+  {
+   "label": "American Field Service H.S",
+   "amounts": [
+    800.0
+   ]
+  },
+  {
+   "label": "Archery M.S",
+   "amounts": [
+    500.0
+   ]
+  },
+  {
+   "label": "Archery H.S",
+   "amounts": [
+    500.0
+   ]
+  },
+  {
+   "label": "Art Club H.S",
+   "amounts": [
+    700.0
+   ]
+  },
+  {
+   "label": "BPA H.S",
+   "amounts": [
+    700.0
+   ]
+  },
+  {
+   "label": "Bus Duty M.S./H.S.",
+   "amounts": [
+    1100
+   ]
+  },
+  {
+   "label": "Cafeteria Supervisor M.S./H.S.",
+   "amounts": [
+    1100
+   ]
+  },
+  {
+   "label": "Class Sponsor – 9th grade H.S",
+   "amounts": [
+    500.0
+   ]
+  },
+  {
+   "label": "Class Sponsor – 10th grade H.S",
+   "amounts": [
+    500.0
+   ]
+  },
+  {
+   "label": "Class Sponsor – 11th grade H.S",
+   "amounts": [
+    900.0
+   ]
+  },
+  {
+   "label": "Class Sponsor – 12th grade H.S",
+   "amounts": [
+    1500.0
+   ]
+  },
+  {
+   "label": "Credit Recovery Supervisor H.S",
+   "amounts": [
+    1650.0
+   ]
+  },
+  {
+   "label": "Duty Morning Elementary",
+   "amounts": [
+    1100.0
+   ]
+  },
+  {
+   "label": "Duty Afternoon Elementary",
+   "amounts": [
+    1100.0
+   ]
+  },
+  {
+   "label": "FCCLA (ADD) H.S",
+   "amounts": [
+    700.0
+   ]
+  },
+  {
+   "label": "Field Maintenance X2 M.S./H.S",
+   "amounts": [
+    4000.0
+   ]
+  },
+  {
+   "label": "French Club H.S",
+   "amounts": [
+    700.0
+   ]
+  },
+  {
+   "label": "Hall Supervisor M.S.",
+   "amounts": [
+    1100
+   ]
+  },
+  {
+   "label": "Hall Supervisor H.S.",
+   "amounts": [
+    1100
+   ]
+  },
+  {
+   "label": "High Schools That Work Coordinator H.S",
+   "amounts": [
+    1100.0
+   ]
+  },
+  {
+   "label": "Jr. Safety Patrol Sponsor) C.E",
+   "amounts": [
+    550.0
+   ]
+  },
+  {
+   "label": "Math Counts 7th and 8th",
+   "amounts": [
+    1100.0
+   ]
+  },
+  {
+   "label": "National Honor Society H.S",
+   "amounts": [
+    1400.0
+   ]
+  },
+  {
+   "label": "National Honor Society M.S",
+   "amounts": [
+    1000.0
+   ]
+  },
+  {
+   "label": "Outside Supervisor M.S.",
+   "amounts": [
+    1100
+   ]
+  },
+  {
+   "label": "Robotics H.S",
+   "amounts": [
+    1000.0
+   ]
+  },
+  {
+   "label": "Robotics M.S",
+   "amounts": [
+    1000.0
+   ]
+  },
+  {
+   "label": "Spanish Club H.S",
+   "amounts": [
+    700.0
+   ]
+  },
+  {
+   "label": "Speech, Drama, and Debate H.S",
+   "amounts": [
+    1100.0
+   ]
+  },
+  {
+   "label": "Speech and Drama Club H.S",
+   "amounts": [
+    700.0
+   ]
+  },
+  {
+   "label": "Student Council H.S",
+   "amounts": [
+    1400.0
+   ]
+  },
+  {
+   "label": "Student Council M.S",
+   "amounts": [
+    1250.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

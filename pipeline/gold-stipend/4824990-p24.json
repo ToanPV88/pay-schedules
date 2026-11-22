@@ -1,0 +1,145 @@
+{
+ "id": "4824990-p24",
+ "nces_id": "4824990",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44908089442-s17",
+  "asset": "4824990-e2e5f37d02d8.pdf",
+  "url": "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/5591/Jisd/167eb7b8-4b5f-4406-b945-8f183741206e/Compensation-Plan--25-26-09.18.25-Board-Adopted.pdf?disposition=inline",
+  "sha256": "e2e5f37d02d8d55254727223aaa8d2525ed979caadc938d7d1322edef20f84b0"
+ },
+ "page": 24,
+ "school_year": "2026-27",
+ "columns": [
+  "Stipend"
+ ],
+ "rows": [
+  {
+   "label": "Band Director",
+   "amounts": [
+    14500.0
+   ]
+  },
+  {
+   "label": "Band Director - Assistant",
+   "amounts": [
+    9480.0
+   ]
+  },
+  {
+   "label": "Choir Director",
+   "amounts": [
+    5500.0
+   ]
+  },
+  {
+   "label": "Choir Director - Assistant",
+   "amounts": [
+    3560.0
+   ]
+  },
+  {
+   "label": "Color Guard",
+   "amounts": [
+    1500.0
+   ]
+  },
+  {
+   "label": "Fine Arts Facilitator",
+   "amounts": [
+    3500.0
+   ]
+  },
+  {
+   "label": "Mariachi Director",
+   "amounts": [
+    6500.0
+   ]
+  },
+  {
+   "label": "Orchestra Director",
+   "amounts": [
+    5500.0
+   ]
+  },
+  {
+   "label": "Orchestra Director - Assistant",
+   "amounts": [
+    3500.0
+   ]
+  },
+  {
+   "label": "One Act Play Sponsor",
+   "amounts": [
+    1500.0
+   ]
+  },
+  {
+   "label": "Theatre Director",
+   "amounts": [
+    5500.0
+   ]
+  },
+  {
+   "label": "Theatre Director - Assistant",
+   "amounts": [
+    3500.0
+   ]
+  },
+  {
+   "label": "Agriculture Teacher",
+   "amounts": [
+    6700.0
+   ]
+  },
+  {
+   "label": "Agriculture Teacher - Lead",
+   "amounts": [
+    11640.0
+   ]
+  },
+  {
+   "label": "Automotive Lab",
+   "amounts": [
+    780.0
+   ]
+  },
+  {
+   "label": "Career Prep",
+   "amounts": [
+    2600.0
+   ]
+  },
+  {
+   "label": "Computer Lab",
+   "amounts": [
+    780.0
+   ]
+  },
+  {
+   "label": "CTSO",
+   "amounts": [
+    500.0
+   ]
+  },
+  {
+   "label": "Art Program (1/campus)",
+   "amounts": [
+    500.0
+   ]
+  },
+  {
+   "label": "Non-UIL Approved After School Club (5/campus)",
+   "amounts": [
+    500
+   ]
+  },
+  {
+   "label": "Honor Choir (1/campus)",
+   "amounts": [
+    500.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

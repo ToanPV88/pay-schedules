@@ -1,0 +1,91 @@
+{
+ "id": "1730840-p2",
+ "nces_id": "1730840",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s11",
+  "asset": "1730840-12b6ee983be3.pdf",
+  "url": "https://campussuite-storage.s3.amazonaws.com/prod/15657/1240bd87-2879-11e6-b537-22000bd8490f/3001886/f935717e-8807-11f0-bfc5-029f65b6582b/file/PREA Stipends for 2025-2026.pdf",
+  "sha256": "12b6ee983be3d947b7baefc519f4a38ea9b7864ef0abe427c9fa2ae9255e3065"
+ },
+ "page": 2,
+ "school_year": "2025-26",
+ "columns": [
+  "Amount"
+ ],
+ "rows": [
+  {
+   "label": "EL/MS National Board Certification Variable",
+   "amounts": [
+    800.0
+   ]
+  },
+  {
+   "label": "EL Camp Duncan - All In (for planning, supervision, instruction, etc. Variable a,b",
+   "amounts": [
+    200.0
+   ]
+  },
+  {
+   "label": "EL/MS Mentor Facilitator",
+   "amounts": [
+    2401.0
+   ]
+  },
+  {
+   "label": "EL/MS Mentor - 1st Year Based on Need",
+   "amounts": [
+    2158.0
+   ]
+  },
+  {
+   "label": "EL/MS Mentor - 2nd Year Based on Need",
+   "amounts": [
+    1074.0
+   ]
+  },
+  {
+   "label": "EL/MS Non-Voluntary Classroom Move (per/move) Variable",
+   "amounts": [
+    273.0
+   ]
+  },
+  {
+   "label": "MS Department Chairperson - 6-8 Social Studies",
+   "amounts": [
+    2881.0
+   ]
+  },
+  {
+   "label": "MS Department Chairperson - 6-8 ELA",
+   "amounts": [
+    2881.0
+   ]
+  },
+  {
+   "label": "MS Department Chairperson - 6-8 Math",
+   "amounts": [
+    2881.0
+   ]
+  },
+  {
+   "label": "MS Department Chairperson - 6-8 Science",
+   "amounts": [
+    2881.0
+   ]
+  },
+  {
+   "label": "MS Department Liaison - 6-8 Social Studies",
+   "amounts": [
+    920.0
+   ]
+  },
+  {
+   "label": "MS Department Liaison - 6-8 ELA",
+   "amounts": [
+    920.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

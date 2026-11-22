@@ -1,0 +1,56 @@
+{
+ "id": "0400450-p1",
+ "nces_id": "0400450",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s11",
+  "asset": "0400450-9947fc95416c.pdf",
+  "url": "https://resources.finalsite.net/images/v1786394383/aguafriaorg/phf0kzrebygbjqrev6ht/ExtraDutyCompensationGuide2026-2027.pdf",
+  "sha256": "9947fc95416c2e402f8248c5676dc517e6ed07b9a3e9b6d9780c33d485e984dd"
+ },
+ "page": 1,
+ "school_year": "2026-27",
+ "columns": [
+  "Amount"
+ ],
+ "rows": [
+  {
+   "label": "Auditorium Manager",
+   "amounts": [
+    3653.0
+   ]
+  },
+  {
+   "label": "Chemical Applicator",
+   "amounts": [
+    2402.0
+   ]
+  },
+  {
+   "label": "Chemical Hygiene Officer",
+   "amounts": [
+    471.0
+   ]
+  },
+  {
+   "label": "Choir Club",
+   "amounts": [
+    2535.0
+   ]
+  },
+  {
+   "label": "CTSO Advisor Stipend up to",
+   "amounts": [
+    4620.0
+   ]
+  },
+  {
+   "label": "Student Intern Teacher",
+   "amounts": [
+    440.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133",
+ "label_defects": "chỉ là một đoạn của danh sách dài, tiêu đề bảng sai (Athletic Trainer — Split Options)"
+}

@@ -1,0 +1,68 @@
+{
+ "id": "5305910-p20",
+ "nces_id": "5305910",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44906708853-s10",
+  "asset": "5305910-29bbea4257de.pdf",
+  "url": "https://resources.finalsite.net/images/v1718214665/nsdorg/nne2vbei4kyukymchluk/AAACBA2024-2027-FINAL-signed.pdf",
+  "sha256": "29bbea4257defeb0cc6600cf874f045d2d30cc1699f15fd4fd725c80887ed5b4"
+ },
+ "page": 20,
+ "school_year": "2024-25",
+ "columns": [
+  "Amount"
+ ],
+ "rows": [
+  {
+   "label": "5. Cross Country",
+   "amounts": [
+    1168.0
+   ]
+  },
+  {
+   "label": "6. Head Track and Field",
+   "amounts": [
+    1461.0
+   ]
+  },
+  {
+   "label": "7. Assistant Track and Field",
+   "amounts": [
+    911.0
+   ]
+  },
+  {
+   "label": "8. Track and Field Program Coordinator",
+   "amounts": [
+    759.0
+   ]
+  },
+  {
+   "label": "9. Cross Country Program Coordinator",
+   "amounts": [
+    759.0
+   ]
+  },
+  {
+   "label": "Head Track Coach",
+   "amounts": [
+    1495.0
+   ]
+  },
+  {
+   "label": "Cross Country Coach",
+   "amounts": [
+    1224.0
+   ]
+  },
+  {
+   "label": "Assistant Track Coach",
+   "amounts": [
+    678.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133",
+ "label_defects": "3 dòng cuối là mức cho người vào làm trước 1997-98, bảng gộp mất ghi chú này"
+}

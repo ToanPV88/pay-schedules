@@ -297,3 +297,63 @@ def test_district_without_passing_table_is_unpublished() -> None:
     db.executescript(";\n".join(sql) + ";")  # type: ignore[attr-defined]
     q = "SELECT status FROM schedules WHERE schedule_type = 'extra_duty'"
     assert db.execute(q).fetchall() == [("draft",)]  # type: ignore[attr-defined]
+
+
+def _words(*parts: tuple[str, float]) -> object:
+    from pay_pipeline.pdf_pipeline.read import Line, Word
+
+    words = []
+    for text, x in parts:
+        for k, t in enumerate(text.split()):
+            words.append(Word(t, x + 40 * k, x + 40 * k + 30))
+    return Line(words)
+
+
+def test_two_lists_side_by_side_are_both_read() -> None:
+    from pay_pipeline.extra_pay.read import find_tables
+
+    left = ["Baseball Head", "Baseball Asst", "Golf Head", "Golf Asst", "Track Head"]
+    right = ["Softball Head", "Softball Asst", "Tennis Head", "Tennis Asst", "Swim Head"]
+    lines = [
+        _words((a, 10), ("$5,000", 200), (b, 300), ("$4,000", 500))
+        for a, b in zip(left, right, strict=True)
+    ]
+    tables = find_tables(lines, 1)  # type: ignore[arg-type]
+    assert [[r.label for r in t.rows] for t in tables] == [left, right]
+
+
+def test_level_list_and_split_dollar_sign() -> None:
+    from pay_pipeline.extra_pay.read import find_tables, parse_row
+
+    lines = [_line("LEVEL I", "$5,405"), _line("ATHLETIC DIRECTOR"), _line("HEAD TEACHER"),
+             _line("LEVEL II", "$4,136"), _line("HEAD COACH FOOTBALL"), _line("HEAD COACH SOCCER"),
+             _line("LEVEL III", "$3,982"), _line("YEARBOOK"), _line("LEVEL IV"),
+             _line("TENNIS COACH", "$3,103"), _line("LEVEL V", "$2,224")]  # fmt: skip
+    rows = [(r.label, r.amounts[0].value) for r in find_tables(lines, 1)[0].rows]  # type: ignore[arg-type]
+    assert rows == [("LEVEL I", 5405), ("LEVEL II", 4136), ("LEVEL III", 3982),
+                    ("LEVEL IV", 3103), ("LEVEL V", 2224)]  # fmt: skip
+    row = parse_row(_words(("Basketball $", 10), ("4,528", 200), ("$", 300), ("3,280", 340)), 0)  # type: ignore[arg-type]
+    assert row is not None and [a.value for a in row.amounts] == [4528, 3280]
+
+
+def test_footnote_mark_and_effective_date() -> None:
+    from pay_pipeline.extra_pay.read import _effective_year, clean
+
+    good = [(f"Head {s} Coach", [1000.0]) for s in ["Football", "Track", "Golf", "Tennis"]]
+    t = clean(_raw(["Amount"], [*good, ("*Bus Duty M.S./H.S", [1100.0])]))
+    assert t["rows"][-1]["label"] == "Bus Duty M.S./H.S"
+    assert _effective_year("APPENDIX A-2 Effective 7/1/2026 ... 2025/2026 schedule") == "2026-27"
+
+
+def test_count_after_split_dollar_amounts_and_line_number() -> None:
+    from pay_pipeline.extra_pay import read as sr
+
+    row = sr.parse_row(
+        _words(("Football Head $", 10), ("10,000", 200), ("$", 300), ("30,000", 340), ("37", 450)),
+        0,
+    )  # type: ignore[arg-type]
+    assert row is not None and [a.value for a in row.amounts] == [10000.0, 30000.0]
+    row = sr.parse_row(_words(("Discretionary Funds", 10), ("64", 150), ("$2,230", 300)), 0)  # type: ignore[arg-type]
+    assert row is not None and [a.value for a in row.amounts] == [2230.0]
+    assert sr._footnote("* Secondary Combo receives 1/5 of")
+    assert not sr._footnote("*Bus Duty")

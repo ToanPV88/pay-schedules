@@ -1,0 +1,170 @@
+{
+ "id": "2010650-p30",
+ "nces_id": "2010650",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s4",
+  "asset": "2010650-dd60cdb16fc3.pdf",
+  "url": "https://www.usd325.com/vimages/shared/vnews/stories/53d2d8455c07d/MasterContract2026-27.pdf",
+  "sha256": "dd60cdb16fc3ab240e64fa0e887ff682a16bf85433ce667c3457da9798582d04"
+ },
+ "page": 30,
+ "school_year": "2026-27",
+ "columns": [
+  "Amount"
+ ],
+ "rows": [
+  {
+   "label": "Concessions Manager",
+   "amounts": [
+    5104.0
+   ]
+  },
+  {
+   "label": "Debate and Forensics",
+   "amounts": [
+    3502.0
+   ]
+  },
+  {
+   "label": "Drama and Plays",
+   "amounts": [
+    2987.0
+   ]
+  },
+  {
+   "label": "Pep Club and Cheerleaders",
+   "amounts": [
+    5104.0
+   ]
+  },
+  {
+   "label": "Student Council",
+   "amounts": [
+    2081.0
+   ]
+  },
+  {
+   "label": "Senior Class Sponsor",
+   "amounts": [
+    970.0
+   ]
+  },
+  {
+   "label": "Junior Class Sponsors",
+   "amounts": [
+    3521.0
+   ]
+  },
+  {
+   "label": "Job Shadowing Coordinator",
+   "amounts": [
+    970.0
+   ]
+  },
+  {
+   "label": "Journalism Newspaper",
+   "amounts": [
+    970.0
+   ]
+  },
+  {
+   "label": "Yearbook",
+   "amounts": [
+    970.0
+   ]
+  },
+  {
+   "label": "Panther TV",
+   "amounts": [
+    970.0
+   ]
+  },
+  {
+   "label": "Panther Print",
+   "amounts": [
+    970.0
+   ]
+  },
+  {
+   "label": "Pacer sponsor",
+   "amounts": [
+    4080.0
+   ]
+  },
+  {
+   "label": "KAYS",
+   "amounts": [
+    2081.0
+   ]
+  },
+  {
+   "label": "HOSA",
+   "amounts": [
+    1000.0
+   ]
+  },
+  {
+   "label": "Scholars Bowl",
+   "amounts": [
+    1411.0
+   ]
+  },
+  {
+   "label": "Future Business Leaders of America (FBLA)",
+   "amounts": [
+    357.0
+   ]
+  },
+  {
+   "label": "FCCLA",
+   "amounts": [
+    2081.0
+   ]
+  },
+  {
+   "label": "Pep Club and Cheerleaders",
+   "amounts": [
+    2552.0
+   ]
+  },
+  {
+   "label": "Student Council",
+   "amounts": [
+    714.0
+   ]
+  },
+  {
+   "label": "Yearbook",
+   "amounts": [
+    714.0
+   ]
+  },
+  {
+   "label": "Scholars Bowl",
+   "amounts": [
+    1411.0
+   ]
+  },
+  {
+   "label": "District Testing Coordinator/QPA Coordinating Chair",
+   "amounts": [
+    3846.0
+   ]
+  },
+  {
+   "label": "PDC Chair/VE-2",
+   "amounts": [
+    1051.0
+   ]
+  },
+  {
+   "label": "PDC Points Manager",
+   "amounts": [
+    1046.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133",
+ "label_defects": "ba mục HS/MS/District gộp, mất tên mục"
+}

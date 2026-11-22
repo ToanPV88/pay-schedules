@@ -1,0 +1,97 @@
+{
+ "id": "0622440-p1",
+ "nces_id": "0622440",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s9",
+  "asset": "0622440-f83009422403.pdf",
+  "url": "https://www.googleapis.com/drive/v3/files/1WC1xhRKJr4KXKNaczNwdvqtOofkw0WCn?alt=media&supportsAllDrives=true",
+  "sha256": "f83009422403cb0dc928b6646ae9efab7075da8fcdebc46bf0a6033835c04ff3"
+ },
+ "page": 1,
+ "school_year": "2026-27",
+ "columns": [
+  "Amount"
+ ],
+ "rows": [
+  {
+   "label": "HEAD TEACHER LO-INYO ELEMENTARY SCHOOL",
+   "amounts": [
+    17761
+   ]
+  },
+  {
+   "label": "AGRICULTURE ADVISOR",
+   "amounts": [
+    6987
+   ]
+  },
+  {
+   "label": "TEACHER/ATHLETIC DIRECTOR",
+   "amounts": [
+    5947
+   ]
+  },
+  {
+   "label": "ACTIVITIES DIRECTOR (LPHS)",
+   "amounts": [
+    5500
+   ]
+  },
+  {
+   "label": "LEVEL I",
+   "amounts": [
+    5405
+   ]
+  },
+  {
+   "label": "LEVEL II",
+   "amounts": [
+    4136
+   ]
+  },
+  {
+   "label": "LEVEL III",
+   "amounts": [
+    3982
+   ]
+  },
+  {
+   "label": "LEVEL IV",
+   "amounts": [
+    3103
+   ]
+  },
+  {
+   "label": "LEVEL V",
+   "amounts": [
+    2224
+   ]
+  },
+  {
+   "label": "LEVEL VI",
+   "amounts": [
+    1499
+   ]
+  },
+  {
+   "label": "LEVEL VII",
+   "amounts": [
+    775
+   ]
+  },
+  {
+   "label": "LEVEL VIII",
+   "amounts": [
+    311
+   ]
+  },
+  {
+   "label": "LEVEL IX",
+   "amounts": [
+    153
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

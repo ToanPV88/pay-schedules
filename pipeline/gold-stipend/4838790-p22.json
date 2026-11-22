@@ -1,0 +1,182 @@
+{
+ "id": "4838790-p22",
+ "nces_id": "4838790",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s7",
+  "asset": "4838790-08a2c58ca99a.pdf",
+  "url": "https://resources.finalsite.net/images/v1794588144/sbcisdnet/xanbaflez5iim1japwqk/2026-2027SanBenitoCISDCompensationPlan11112026.pdf",
+  "sha256": "08a2c58ca99ad8cc1130379514ad1edcd876490d73a5947ef4b41b2b86de8b8f"
+ },
+ "page": 22,
+ "school_year": "2026-27",
+ "columns": [
+  "Amount"
+ ],
+ "rows": [
+  {
+   "label": "Baseball",
+   "amounts": [
+    3500.0
+   ]
+  },
+  {
+   "label": "Basketball",
+   "amounts": [
+    3500.0
+   ]
+  },
+  {
+   "label": "Football",
+   "amounts": [
+    7000.0
+   ]
+  },
+  {
+   "label": "Softball",
+   "amounts": [
+    3500.0
+   ]
+  },
+  {
+   "label": "Volleyball",
+   "amounts": [
+    5500.0
+   ]
+  },
+  {
+   "label": "Basketball",
+   "amounts": [
+    2000.0
+   ]
+  },
+  {
+   "label": "Baseball",
+   "amounts": [
+    2000.0
+   ]
+  },
+  {
+   "label": "Cross Country",
+   "amounts": [
+    2000.0
+   ]
+  },
+  {
+   "label": "Football Assistant",
+   "amounts": [
+    2500.0
+   ]
+  },
+  {
+   "label": "Football Head",
+   "amounts": [
+    4500.0
+   ]
+  },
+  {
+   "label": "Golf",
+   "amounts": [
+    2000.0
+   ]
+  },
+  {
+   "label": "Soccer",
+   "amounts": [
+    2000.0
+   ]
+  },
+  {
+   "label": "Softball",
+   "amounts": [
+    2000.0
+   ]
+  },
+  {
+   "label": "Tennis",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Track",
+   "amounts": [
+    2000.0
+   ]
+  },
+  {
+   "label": "Volleyball",
+   "amounts": [
+    2000.0
+   ]
+  },
+  {
+   "label": "Associate Head Coach",
+   "amounts": [
+    2125.0
+   ]
+  },
+  {
+   "label": "Athletic Coordinator (MS)",
+   "amounts": [
+    2500.0
+   ]
+  },
+  {
+   "label": "Athletic Coordinator (VMA)",
+   "amounts": [
+    5000.0
+   ]
+  },
+  {
+   "label": "Athletic Trainer",
+   "amounts": [
+    5000.0
+   ]
+  },
+  {
+   "label": "Coordinator - Equipment (Football)",
+   "amounts": [
+    1500.0
+   ]
+  },
+  {
+   "label": "Coordinator - Offensive/Defensive (Football)",
+   "amounts": [
+    13500.0
+   ]
+  },
+  {
+   "label": "Coordinator - Special Teams (Football)",
+   "amounts": [
+    13500.0
+   ]
+  },
+  {
+   "label": "Director of Academic Performance",
+   "amounts": [
+    2125.0
+   ]
+  },
+  {
+   "label": "Head Trainer",
+   "amounts": [
+    7000.0
+   ]
+  },
+  {
+   "label": "Physical Education",
+   "amounts": [
+    4500.0
+   ]
+  },
+  {
+   "label": "Strength & Conditioning",
+   "amounts": [
+    5000.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133",
+ "label_defects": "ba mục Freshman/Middle School/Other gộp một bảng, mất tên mục"
+}
