@@ -34,7 +34,7 @@ from pay_pipeline.schedules.validate import current_school_year_start
 
 SCHEDULE_TYPE = "extra_duty"
 KINDS = {"stipend": SCHEDULE_TYPE, "substitute": sub.SCHEDULE_TYPE}
-IMPORTER = {"stipend": sr.READERS[0], "substitute": "substitute-lines@1"}
+IMPORTER = {"stipend": sr.READERS[0], "substitute": "substitute-lines@2"}
 DEFAULT_TITLE = {"stipend": "Coaching and extra-duty stipends", "substitute": sub.DEFAULT_TITLE}
 MAX_AGE_YEARS = 2
 """Oldest school year published, counted back from the current one (2024-25 in 2026-27)."""

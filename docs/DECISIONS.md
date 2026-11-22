@@ -1539,3 +1539,8 @@ quyết định thay thế thì ghi mục mới và trỏ về mục cũ.
 - Bổ sung 2026-11-22: bang có bảng lương theo bậc (Kansas) dùng hai tài liệu: bảng bậc lương
   (dòng "bậc + các mức") và danh sách ngạch có bậc ở cuối dòng; tối thiểu, tối đa là mức đầu và
   cuối của bậc. Nguồn hiển thị là bảng bậc lương. Colorado bị bỏ vì site chặn máy tải (403).
+- Bổ sung 2026-11-22 (soát 517 học khu mới): mức lương in trong câu văn ("Substitutes earn $140",
+  "The daily rate for substitute teachers is $155") có nhãn ngắn thay cho cả câu ("Substitute
+  teacher", "Long-term substitute teacher"…). Bỏ phí (fee, course, fingerprint), biên bản họp
+  (motion, seconded) và mức của hiệu trưởng, y tá, nhân viên classified. Bộ nhập lên
+  `substitute-lines@2` để đọc lại.

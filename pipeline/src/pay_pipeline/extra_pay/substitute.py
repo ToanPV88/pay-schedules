@@ -38,13 +38,13 @@ _OTHER_JOB = re.compile(
     r"aide|attendant|nurse|lpn|\brn\b|interpreter|monitor|crossing|grounds|warehouse|"
     r"technician|office|health|summer|tutor|homebound|hospital|mentor|after[\s-]?school|"
     r"suspension|technology|administrat|counsel|instructor|adult|coach|athletic|event|"
-    r"assistant|cdl|transportation|support|jobs",
+    r"assistant|cdl|transportation|support|jobs|nurs|principal|classified",
     re.I,
 )
 _NOT_RATE = re.compile(
     r"internal|plan(ning)? (period|time)|\bprep\b|period|coverage|\bcover|unused|sick|"
     r"\bleave\b|severance|tuition|mileage|minute|increment|per student|stipend|bonus|incentive|"
-    r"reimburse",
+    r"reimburse|\bmotion\b|seconded|\bfees?\b|fingerprint|\bcosts?\b|\bcharged?\b|\bcourse\b|\btuition\b",
     re.I,
 )
 _HOURLY = re.compile(r"\bhour|hourly|/\s*hr\b|\bhr\b", re.I)
@@ -60,6 +60,35 @@ _PROSE = re.compile(
     r"employed|individuals|have|has|when|if|compensated|paid|bonus)\b",
     re.I,
 )
+# A sentence on a web page ("The daily rate for substitute teachers is $155", "Substitutes earn
+# $140"): the amount is a rate, but the words before it are not a label to print (D-129).
+_SENTENCE = re.compile(
+    r"\b(click|link|please|interested|note|current(ly)?|yes|earns?|starting|starts?|"
+    r"description|welcome|apply|our|we|you|the|this|eligible|pays|work)\b|rate for|pay rate|"
+    r"rates? of pay|"
+    r"compensation for|^for\b",
+    re.I,
+)
+
+
+def plain_label(label: str) -> str:
+    """A short label for a rate printed inside a sentence."""
+    label = re.sub(r"\s+(earn|earns|make|makes|start|starts|starting|starting at)$", "", label)
+    if not _SENTENCE.search(label):
+        return label
+    if re.search(r"long[\s-]?term", label, re.I):
+        return "Long-term substitute teacher"
+    if re.search(r"retire", label, re.I):
+        return "Retired teacher substitute"
+    if re.search(r"half[\s-]?day", label, re.I):
+        return "Substitute teacher, half day"
+    if re.search(r"\bnon[\s-]?certi|\buncerti", label, re.I):
+        return "Non-certified substitute teacher"
+    if re.search(r"\bcertifi|licensed", label, re.I):
+        return "Certified substitute teacher"
+    return "Substitute teacher"
+
+
 _LEADER = re.compile(r"[.…_·]{3,}")
 _NUMBERING = re.compile(r"^\s*(\(?[0-9a-zA-Z]{1,3}[.)]|[-•*])\s+")
 
@@ -99,6 +128,7 @@ def rate_line(text: str, heading: str) -> tuple[str, float, str] | None:
     lo, hi = HOURLY_RANGE if basis == "hourly" else DAILY_RANGE
     if not lo <= amount <= hi or len(sr._LETTER.findall(label)) < 3:
         return None
+    label = plain_label(label)
     if not _SUB.search(label):
         label = f"Substitute: {label}"
     return label[:120], amount, basis

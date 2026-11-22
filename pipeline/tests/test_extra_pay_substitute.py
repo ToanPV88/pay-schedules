@@ -64,3 +64,30 @@ def test_only_daily_tables_are_published() -> None:
     assert check(daily) == []
     assert check({**daily, "pay_basis": "hourly"}) != []
     assert check({**daily, "school_year": None}) != []
+
+
+def test_rate_in_a_sentence_gets_a_short_label() -> None:
+    from pay_pipeline.extra_pay.substitute import rate_line
+
+    assert rate_line("The daily rate for substitute teachers is $155.", "") == (
+        "Substitute teacher",
+        155.0,
+        "daily",
+    )
+    assert rate_line("For long-term substitute teacher assignments: $140 per day", "")[0] == (
+        "Long-term substitute teacher"
+    )
+    assert rate_line("Substitute teachers earn $150 per day", "")[0] == "Substitute teachers"
+
+
+def test_fees_minutes_and_other_jobs_are_not_rates() -> None:
+    from pay_pipeline.extra_pay.substitute import rate_line
+
+    assert (
+        rate_line("The application fee is $102.65 for the substitute permit, per day", "") is None
+    )
+    assert (
+        rate_line("Motion Smith, seconded Jones to approve substitute pay of $180/day", "") is None
+    )
+    assert rate_line("Substitute Principal: $175 per day", "") is None
+    assert rate_line("Substitute: Active NJ school nursing license $325 per day", "") is None
