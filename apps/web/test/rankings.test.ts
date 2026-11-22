@@ -40,5 +40,6 @@ describe("trang xếp hạng (D-116)", () => {
     const xml = await (await request("/sitemap.xml")).text();
     expect(xml).not.toContain("/rankings");
     expect(await page("/about")).toContain('<a href="/rankings">Rankings</a>');
+    expect(await page("/about")).toContain('<a href="/nurse-pay">Nurse pay</a>');
   });
 });

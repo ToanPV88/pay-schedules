@@ -161,6 +161,9 @@ ${statesMenu(site.menuStates)}
 <a href="/compare">Compare</a>
 <a href="/calculator">Calculator</a>
 <a href="/rankings">Rankings</a>
+<a href="/coaching-stipends">Coaching stipends</a>
+<a href="/substitute-teacher-pay">Substitute pay</a>
+<a href="/nurse-pay">Nurse pay</a>
 <a href="/federal-pay">Federal pay</a>
 <a href="/methodology">Methodology</a>
 </nav>
