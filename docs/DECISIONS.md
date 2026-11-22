@@ -1536,3 +1536,6 @@ quyết định thay thế thì ghi mục mới và trỏ về mục cũ.
 - Trang `/nurse-pay/{bang}/state-government` và `/nurse-pay/state-government` ghi rõ đây là y tá
   do chính quyền bang tuyển, không phải bệnh viện tư; không quy đổi đơn vị; phụ cấp ca, vùng
   không tính. Sitemap: `sitemap-extra-pay.xml`.
+- Bổ sung 2026-11-22: bang có bảng lương theo bậc (Kansas) dùng hai tài liệu: bảng bậc lương
+  (dòng "bậc + các mức") và danh sách ngạch có bậc ở cuối dòng; tối thiểu, tối đa là mức đầu và
+  cuối của bậc. Nguồn hiển thị là bảng bậc lương. Colorado bị bỏ vì site chặn máy tải (403).

@@ -107,5 +107,29 @@ def test_washington_annual_steps_after_the_title() -> None:
 
 
 def test_json_table_lines() -> None:
-    text = '[{"title": "Registered Nurse II", "code": "MDGB02", "low": 53012, "high": 88353}]'
+    text = (
+        '[{"Market": "Nursing", "title": "Registered Nurse II", "code": "MDGB02",'
+        ' "low": 53012, "high": "$88,353 "}]'
+    )
     assert st.json_lines(text) == ["Registered Nurse II MDGB02 $53,012 $88,353"]
+
+
+def test_graded_plan_reads_the_class_grade() -> None:
+    ks = st.StateSource("ks", "KS", "State of Kansas", ("g", "c"), "hourly", (0, -1), grades=0)
+    grades = st.grade_table(
+        ["Kansas Civil Service Basic Pay Plan (effective June 07, 2026)",
+         "36 30.10 30.85 31.62 52.40", "37 31.50 32.29 54.90"], ks)  # fmt: skip
+    assert grades == {"36": (30.10, 52.40), "37": (31.50, 54.90)}
+    rows = st.read_graded(
+        [
+            "Job Code Job Title Pay Grade",
+            "7113F2 Registered Nurse 36",
+            "7114F2 Registered Nurse Senior 37",
+            "7110F2 Licensed Practical Nurse 36",
+        ],
+        grades,
+    )
+    assert [(r["title"], r["min"], r["max"]) for r in rows] == [
+        ("Registered Nurse", 30.10, 52.40),
+        ("Registered Nurse Senior", 31.50, 54.90),
+    ]
