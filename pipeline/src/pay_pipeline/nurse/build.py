@@ -28,7 +28,7 @@ def read_dir(docs: Path, manifest: Path, release_tag: str) -> list[dict[str, Any
     out = []
     for path in sorted(docs.glob("*.pdf")):
         meta = files.get(path.name)
-        if meta is None:
+        if meta is None or "state_source" in meta:  # state pay plans: nurse.state (D-130)
             continue
         try:
             tables = nr.read_document(path)

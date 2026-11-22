@@ -19,6 +19,7 @@ import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Any
 
 import httpx
 
@@ -381,6 +382,16 @@ def crawl(
             except FetchError as exc:
                 results.append(UnitResult(site.code, site.state, "", "", site.seeds[0],
                                           "error", [str(exc)[:200]]))  # fmt: skip
+    state_files: list[dict[str, Any]] = []
+    if only and "state" in only:  # state pay plans (D-130): only when asked for
+        from pay_pipeline.nurse import state
+
+        with PoliteFetcher(
+            policy, transport=transport, sleep=sleep, max_bytes=MAX_DOC_BYTES, max_retries=1
+        ) as fetcher:
+            state_files = state.fetch(state.SOURCES, fetcher, docs)
+        for f in state_files:
+            print(f"{f['state_source']}: {f.get('name') or f.get('error')} {f['url']}")
     for union in unions:
         if only and union.code not in only:
             continue
@@ -392,7 +403,7 @@ def crawl(
             except FetchError as exc:
                 results.append(UnitResult(union.code, union.state, "", "", union.index_url,
                                           "error", [str(exc)[:200]]))  # fmt: skip
-    files = [f for r in results for f in r.files]
+    files = [f for r in results for f in r.files] + [f for f in state_files if "name" in f]
     manifest = {"release_prefix": "docs-nurse", "description": "Hợp đồng y tá (PLAN 11, D-128)",
                 "files": files, "failed": []}  # fmt: skip
     (docs / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
