@@ -35,6 +35,8 @@ class StateSource:
     grades: int | None = None
     """Graded plans: the index in `urls` of the pay grade table. The other documents then list
     classes with their grade at the end of the line ("Registered Nurse 36")."""
+    grade_first: bool = False
+    """The class list prints code, grade, title, unit ("02020 30 Registered Nurse 011")."""
 
 
 SOURCES = (
@@ -65,6 +67,10 @@ SOURCES = (
         "https://admin.ks.gov/media/cms/ED_26606_0fad50b870d14.pdf",
         "https://admin.ks.gov/media/cms/Registered_Nurse_591857c82ecda.pdf"),
         "hourly", (0, -1), grades=0),
+    StateSource("ia", "IA", "State of Iowa", (
+        "https://das.iowa.gov/media/5720/download",
+        "https://das.iowa.gov/media/5575/download"),
+        "annual", (0, 1), grades=0, grade_first=True),
     StateSource("wa", "WA", "State of Washington", tuple(
         "https://ofm.wa.gov/state-human-resources/compensation-job-classes/ClassifiedJobListing/"
         f"SalaryRange/{n}" for n in (727, 157, 156)), "annual", (0, -1)),
@@ -210,7 +216,7 @@ def is_rn_class(title: str) -> bool:
 _MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august",
            "september", "october", "november", "december")  # fmt: skip
 _DATE_NEAR = re.compile(
-    r"(?:effective|as of|revised|updated|rev\.?)\s*:?\s*(?:date\s*:?\s*)?"
+    r"(?:effective|as of|revised|updated|rev\.?|pay plan\s*\()\s*:?\s*(?:date\s*:?\s*)?"
     r"(?:(\d{1,2})[/-](\d{1,2})[/-](\d{4}|\d{2}\b)|(\d{4})-(\d{2})-(\d{2})|"
     r"(" + "|".join(_MONTHS) + r")\s+(\d{1,2}),?\s+(\d{4}))",
     re.I,
@@ -307,7 +313,8 @@ def grade_table(lines: list[str], source: StateSource) -> dict[str, tuple[float,
     """Grade -> (minimum, maximum) of a pay grade table: lines "42 39.25 40.24 ... 74.46"."""
     out: dict[str, tuple[float, float]] = {}
     for text in lines:
-        m = re.match(r"^\s*([A-Z]?\d{1,3}[A-Z]?)\s+(\$?\d.*)$", text)
+        # "42 39.25 40.24 ..." or, with the pay plan first, "014 30 $61,256.00 $90,688.00 ...".
+        m = re.match(r"^\s*(?:\d{3}\s+(?=\d{1,3}\s+\$))?([A-Z]?\d{1,3}[A-Z]?)\s+(\$?\d.*)$", text)
         if not m or m[1] in out:
             continue
         values = amounts(m[2])
@@ -317,16 +324,24 @@ def grade_table(lines: list[str], source: StateSource) -> dict[str, tuple[float,
     return out
 
 
-def read_graded(lines: list[str], grades: dict[str, tuple[float, float]]) -> list[dict[str, Any]]:
-    """RN classes of a class list whose lines end with the pay grade."""
+def read_graded(
+    lines: list[str], grades: dict[str, tuple[float, float]], grade_first: bool = False
+) -> list[dict[str, Any]]:
+    """RN classes of a class list whose lines end with the pay grade (or, with ``grade_first``,
+    print code, grade, title and unit)."""
     out = []
     for text in lines:
-        m = re.match(r"^(.*\S)\s+([A-Z]?\d{1,3}[A-Z]?)\s*$", text)
-        if not m or m[2] not in grades:
+        if grade_first:
+            g = re.match(r"^\s*\d{4,5}\s+(\d{1,3})\s+([A-Za-z].*?)\s+\d{3}\s*$", text)
+            m = (g[2], g[1]) if g else None
+        else:
+            e = re.match(r"^(.*\S)\s+([A-Z]?\d{1,3}[A-Z]?)\s*$", text)
+            m = (e[1], e[2]) if e else None
+        if not m or m[1] not in grades:
             continue
-        title = class_title(m[1])
+        title = class_title(m[0])
         if title and is_rn_class(title):
-            low, high = grades[m[2]]
+            low, high = grades[m[1]]
             out.append({"title": title, "min": low, "max": high})
     return out
 
@@ -358,7 +373,11 @@ def read_source(source: StateSource, docs: Path, entries: list[dict[str, Any]]) 
             date = effective_date(lines, e["url"])
             if date:
                 dates.append(date)
-        found = read_graded(lines, grades) if grade_entry else read_lines(lines, source)
+        found = (
+            read_graded(lines, grades, source.grade_first)
+            if grade_entry
+            else read_lines(lines, source)
+        )
         for r in found:
             key = r["title"].lower()
             if key in seen:
