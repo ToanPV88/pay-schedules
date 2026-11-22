@@ -283,3 +283,17 @@ def test_names_after_a_dash_are_never_published() -> None:
         ["Amount"], [*rows, ("Baseball - Head", [900.0]), ("Basketball - Assistant", [800.0])]
     )
     assert check(ok) == []
+
+
+def test_district_without_passing_table_is_unpublished() -> None:
+    from pay_pipeline.extra_pay.build import unpublish_sql
+
+    db = _db()
+    _load(db, [_doc("d", [_table("2026-27", 3, "Athletics")])])
+    bad = _table("2026-27", 3, "Athletics")
+    bad["problems"] = ["có thể là tên người sau dấu gạch"]
+    _, outcomes = prepare([_doc("d", [bad])], CATALOG, TODAY)
+    sql = unpublish_sql(outcomes, "extra_duty", "2026-11-22T00:00:00Z")
+    db.executescript(";\n".join(sql) + ";")  # type: ignore[attr-defined]
+    q = "SELECT status FROM schedules WHERE schedule_type = 'extra_duty'"
+    assert db.execute(q).fetchall() == [("draft",)]  # type: ignore[attr-defined]

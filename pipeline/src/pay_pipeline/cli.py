@@ -389,6 +389,12 @@ def _cmd_extra_pay_build(args: argparse.Namespace) -> int:
         (out / f"extra-pay-{args.kind}-{n:03d}.sql").write_text(
             ";\n".join(sql) + ";\n", encoding="utf-8"
         )
+    stamp = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    retire = build.unpublish_sql(outcomes, build.KINDS[args.kind], stamp)
+    if retire:
+        (out / f"extra-pay-{args.kind}-zzz-unpublish.sql").write_text(
+            ";\n".join(retire) + ";\n", encoding="utf-8"
+        )
     counts: dict[str, int] = {}
     for o in outcomes:
         counts[o.status] = counts.get(o.status, 0) + 1
