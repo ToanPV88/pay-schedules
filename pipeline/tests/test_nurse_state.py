@@ -154,3 +154,31 @@ def test_georgia_catalog_amounts_after_a_blank_line() -> None:
         ("Registered Nurse 1", 41569.83, 67287.20)
     ]
     assert st.effective_date(lines, "u") == "2026-05-01"
+
+
+def test_iowa_class_list_with_grade_first() -> None:
+    ia = st.StateSource(
+        "ia", "IA", "State of Iowa", ("g", "c"), "annual", grades=0, grade_first=True
+    )
+    lines = [
+        "014 AFSCME FY27 Pay Plan (06/19/2026 - 06/17/2027)",
+        "014 30 $61,256.00 $90,688.00 $2,356.00 $3,488.00 $29.45 $43.60",
+        "014 31 $64,000.00 $95,000.00 $2,461.54 $3,653.85 $30.77 $45.67",
+    ]
+    grades = st.grade_table(lines, ia)
+    assert grades["30"] == (61256.0, 90688.0)
+    rows = st.read_graded(
+        [
+            "02002 26 Licensed Practical Nurse 002",
+            "02020 30 Registered Nurse 011",
+            "02021 31 Nurse Clinician 011",
+            "7210 615 Registered Nurse 400",
+        ],
+        grades,
+        grade_first=True,
+    )
+    assert [(r["title"], r["min"]) for r in rows] == [
+        ("Registered Nurse", 61256.0),
+        ("Nurse Clinician", 64000.0),
+    ]
+    assert st.effective_date(lines, "u") == "2026-06-19"
