@@ -4,7 +4,7 @@
   "state": "",
   "rerun": [],
   "shards": 10,
-  "deadline_minutes": 120,
+  "deadline_minutes": 60,
   "seeded_only": false,
   "ids_file": "",
   "manual_release": "",

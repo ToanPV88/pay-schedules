@@ -1555,3 +1555,11 @@ quyết định thay thế thì ghi mục mới và trỏ về mục cũ.
 - Hàng đợi chỉ gồm học khu chưa có bảng lương giáo viên đã publish, kể cả học khu đang có bảng
   nháp. Tài liệu đã đọc trước đây (cùng URL và sha256) không đọc lại. `extra_docs` không dùng cùng
   `manual_release` hoặc `ids_file`.
+
+## D-132: Năm học của bảng là nhãn năm gần nhất phía trên
+
+- Ngày: 2026-11-23. Hợp đồng Northborough/Southborough (MA) in danh sách ba năm học ở đầu trang
+  rồi ba lưới lương, mỗi lưới có nhãn "FY27", "FY28", "FY29". Bộ đọc lấy năm mới nhất của cả đoạn
+  phía trên nên mọi lưới đều thành 2028-29 và trượt kiểm tra `school_year`.
+- Năm học của một lưới nay là năm của dòng gần nhất phía trên (trong 12 dòng) chỉ ghi đúng một năm;
+  dòng ghi nhiều năm thì bỏ qua cách này và làm như cũ. Bộ đọc lên @20.
