@@ -177,13 +177,17 @@ export function nurseIndexPage(
 Rates are shown as printed in each contract. Federal VA nurse pay is on the
 <a href="/va-nurse-pay">VA nurse pay</a> page.</p>
 ${adSlot(site, "below-summary")}
-${employers.length ? html`<div class="table-scroll" role="region" aria-label="Employers" tabindex="0">
+${
+  employers.length
+    ? html`<div class="table-scroll" role="region" aria-label="Employers" tabindex="0">
 <table class="listing">
 <thead><tr><th scope="col">Employer</th><th scope="col">State</th>
 <th scope="col">Lowest hourly rate</th><th scope="col">Highest hourly rate</th></tr></thead>
 <tbody>
 ${rows}</tbody>
 </table>
-</div>` : ""}
+</div>`
+    : ""
+}
 ${stateSection ?? ""}`;
 }

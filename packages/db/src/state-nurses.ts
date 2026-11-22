@@ -74,9 +74,7 @@ function plans(rows: Row[]): StateNursePlan[] {
 
 /** Mọi bang có ngạch y tá, theo tên bang. */
 export async function listStateNursePlans(db: D1Database): Promise<StateNursePlan[]> {
-  const { results } = await db
-    .prepare(`${SELECT} ORDER BY st.name, c.position`)
-    .all<Row>();
+  const { results } = await db.prepare(`${SELECT} ORDER BY st.name, c.position`).all<Row>();
   return plans(results);
 }
 

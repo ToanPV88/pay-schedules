@@ -217,9 +217,7 @@ describe("y tá của chính quyền bang", () => {
     await reset();
     await seed();
     await db
-      .prepare(
-        "INSERT OR IGNORE INTO states (code, name, slug) VALUES ('TX', 'Texas', 'texas')",
-      )
+      .prepare("INSERT OR IGNORE INTO states (code, name, slug) VALUES ('TX', 'Texas', 'texas')")
       .run();
     for (const [i, [title, lo, hi]] of (
       [
