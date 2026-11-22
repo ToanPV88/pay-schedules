@@ -1,7 +1,7 @@
-# Bàn giao — 2026-11-15
+# Bàn giao — 2026-11-22
 
 Tệp này ghi trạng thái dự án để một phiên Claude khác làm tiếp. Đọc thêm `AGENTS.md`,
-`docs/PLAN.md` và `docs/DECISIONS.md` (mới nhất là D-058).
+`docs/PLAN.md` và `docs/DECISIONS.md` (mới nhất là D-131).
 
 ## 1. Ràng buộc chủ dự án đã đặt
 
@@ -12,24 +12,26 @@ Tệp này ghi trạng thái dự án để một phiên Claude khác làm tiế
 - **Nguồn:** repo travienphi chỉ được đọc. Tôn trọng robots.txt. Không dùng API AI trả phí (D-022).
 - **Cách làm:** không tự tạo subagent khi chưa được yêu cầu. Mỗi công đoạn kết thúc bằng PR, và
   chỉ squash-merge khi mọi check xanh. Production chỉ chạy commit đã có trên `main`.
-- **Phút GitHub Actions:** chủ dự án đã duyệt chạy không cần hỏi lại, với mục tiêu có càng nhiều
-  học khu càng tốt. Repo đang để public để có phút chạy; nhắc chủ dự án chuyển về private khi
-  xong.
+- **Phút GitHub Actions:** repo đang public nên không tính phút. Khi repo private, báo trước số
+  phút ước tính và chờ đồng ý nếu một việc dùng từ 15 phút trở lên. Nhắc chủ dự án chuyển về
+  private khi xong.
+- **SEO (Công đoạn 11):** chỉ thêm, không sửa URL, title của trang cũ; `/sitemap.xml` giữ nguyên,
+  trang mới vào `/sitemap-extra-pay.xml`; trang không có dữ liệu trả 404 hoặc noindex.
 - **Ngôn ngữ:** trả lời và viết tài liệu bằng tiếng Việt; giao diện site bằng tiếng Anh.
 
 ## 2. Số liệu hiện tại
 
-Thống kê lúc 2026-11-15 07:45 (giờ Việt Nam):
+Bảng lương giáo viên, theo trang chủ payschedules.org lúc 2026-11-22: **3.891 học khu** ở 51 bang,
+phủ **24,0 triệu học sinh** (khoảng 52%). Các mốc trước: 2.686 (15/11), 3.822 (17/11, D-074).
 
-| Chỉ số | Giá trị |
-|---|---|
-| Học khu có bảng đã publish | 2.686 |
-| Học sinh được phủ | 14,97 triệu / 46,07 triệu (32,5%) |
-| Bảng đang chờ duyệt tay | 385 |
-| Michigan / Ohio | 165 / 205 học khu |
+Các loại lương khác (Công đoạn 11), lúc 2026-11-22:
 
-Các mốc trước: 2.515 học khu (31,7%), rồi 2.651 (32,3%) sau khi thêm Michigan (D-056) và các
-học khu Ohio trùng tên (D-055).
+| Loại | Số đơn vị | Trang |
+|---|---|---|
+| Phụ cấp HLV | 433 học khu (797 bảng) | `/{state}/{district}/coaching-stipends`, `/coaching-stipends` |
+| Lương dạy thay | 663 học khu | `/{state}/{district}/substitute-teacher-pay`, `/substitute-teacher-pay` |
+| Y tá theo hợp đồng công đoàn | 16 đơn vị (WA, NJ) | `/nurse-pay/{state}/{employer}` |
+| Y tá công chức bang | 9 bang (CA, DE, GA, KS, MD, MN, NE, TX, WA) | `/nurse-pay/{state}/state-government` |
 
 ## 3. Cách chạy
 
@@ -42,11 +44,32 @@ học khu Ohio trùng tên (D-055).
    - `seeded_only`, `ids_file` (`pipeline/sources/*.csv`);
    - `manual_release`, `reread_drafts`.
 2. Đẩy commit trên main lên nhánh chạy:
-   `git push -f origin origin/main:run/pdf-pipeline-production`.
-   Nhánh này phải trỏ vào commit đã có trên main, nếu không lượt chạy hỏng.
+   `git push origin origin/main:refs/heads/run/pdf-pipeline-production` (fast-forward; phiên làm
+   việc không được force push). Nhánh này phải trỏ vào commit đã có trên main.
 3. Lượt chạy mới xếp hàng sau lượt đang chạy. Chỉ một lượt được chờ; lượt mới hơn thay thế nó.
 4. Kết quả của mỗi lô nằm ở Release `docs-production-<ngày>-<run id>-s<N>`, gồm `report.md`,
    `docs.tar`, `work.json` và `extractions.json`.
+
+### Phụ cấp HLV, lương dạy thay (D-125 đến D-129)
+
+- `Extra pay crawl` (workflow_dispatch): input `kind` = `stipend` hoặc `substitute`, `target`,
+  `load`, `limit`. Chỉ quét học khu chưa có loại đó. Tài liệu vào Release `docs-stipend-<run>-s<N>`.
+- `Extra pay import`: đọc lại mọi Release `docs-*` cho cả hai loại và nạp D1. Đổi tên bộ nhập
+  (`IMPORTER` trong `extra_pay/build.py`) để buộc đọc lại; học khu không còn qua thì bị gỡ
+  (`unpublish_sql`).
+
+### Y tá (D-128, D-130)
+
+- `Nurse crawl`: input `only` (mã công đoàn, hoặc `state` cho bảng lương bang), `target`, `load`.
+- Nguồn bảng lương bang khai trong `SOURCES` của `pipeline/src/pay_pipeline/nurse/state.py`: URL,
+  đơn vị (năm/tháng/giờ), cột tối thiểu/tối đa, hoặc `grades` cho bang tính theo bậc (Kansas).
+  Bang không qua kiểm tra thì giữ dữ liệu cũ. Colorado chặn máy tải (403). Georgia đọc từ Job Code Catalog Healthcare của DOAS.
+
+### Bảng lương giáo viên từ tài liệu crawl phụ cấp (D-131)
+
+- Đặt `extra_docs: true` trong `pdf-pipeline-run.json` rồi đẩy nhánh chạy như trên. Lượt chạy chỉ
+  đọc tài liệu trong Release `docs-stipend-*` của học khu chưa có bảng.
+- Lượt đầu: run 45039552278 (kết quả ở mục 5).
 
 ### Thống kê
 
@@ -61,7 +84,7 @@ in mọi học khu còn thiếu. **Không ghi đè nhánh này bằng main.**
 
 ### Merge PR trong phiên này
 
-- `gh pr create` từng lỗi. Dùng
+- `gh pr create` lỗi (GraphQL bị chặn). Dùng
   `gh api repos/ToanPV88/pay-schedules/pulls -f title=… -f head=… -f base=main -f body=…`.
 - Chờ `commits/<sha>/check-runs` có danh sách không rỗng và không còn kết quả `null`, rồi
   `gh api -X PUT …/pulls/<n>/merge -f merge_method=squash`.
@@ -69,6 +92,8 @@ in mọi học khu còn thiếu. **Không ghi đè nhánh này bằng main.**
 ### Kiểm tra trước khi merge
 
 - Từ thư mục `pipeline/`: `ruff format`, `ruff check`, `mypy src`, `pytest`.
+- Không có Node cục bộ: biome và tsc chỉ chạy trong CI. Biome xếp import theo từng ký tự, chữ hoa
+  đứng trước chữ thường của cùng chữ cái (`DISTRICT_SORTS` trước `deleteOldErrorReports`).
 - Bộ chuẩn: `python -m pay_pipeline.cli pdf-eval --gold gold --docs <thư mục tài liệu gold> --report …`
   phải giữ 24 publish, 2.560/2.560 ô đúng, 0 bảng sai.
 
@@ -102,22 +127,16 @@ Khi nhận một file .zip:
 4. Qua PR, đặt `manual_release` bằng `manual-<YYYYMMDD>-<tên>` (khớp
    `^manual-[0-9]{8}-[a-z0-9-]+$`), merge, rồi đẩy nhánh chạy.
 
-## 5. Việc vừa làm (2026-11-14 đến 15)
+## 5. Việc vừa làm (2026-11-21 đến 22)
 
-- **D-055, Ohio:** học khu trùng tên được khớp với hợp đồng SERB theo cột County (4 chữ đầu tên
-  quận).
-- **D-056, Michigan:** dùng kho hợp đồng Mackinac Center. 456 học khu được thêm vào
-  `schedule-urls.csv`; danh sách chạy là `pipeline/sources/michigan-mackinac-1.csv`.
-- **D-057, OCR:**
-  - dò tối đa 160 trang, gồm 40 trang đầu và các trang cuối;
-  - nhận số bậc in phía trên hàng số tiền;
-  - sửa số bậc đọc sai trong dãy tăng đều;
-  - bỏ phiếu từng ô giữa các lượt OCR;
-  - bộ đọc OCR lên @2.
-- **D-058:** hợp đồng nhiều năm lấy năm mới nhất nhưng không quá năm học kế tiếp. Bộ đọc văn bản
-  lên @10, và đã đọc lại các bảng nháp.
-- **Lượt chạy:** cả hai lượt D-057 (run 43652095086) và D-058 (run 43653695839) đều thành công.
-  Số liệu ở mục 2 đã gồm kết quả của chúng.
+- **Phụ cấp HLV:** bộ đọc hai bản phải khớp (D-125), crawl riêng tìm tài liệu phụ cấp (D-126),
+  chặn tên người trong nhãn.
+- **Lương dạy thay:** đọc theo dòng, chỉ mức theo ngày (D-127); đọc cả trang web nhân sự (D-129),
+  tăng từ 148 lên 665 học khu. Soát 517 học khu mới: nhãn câu văn được rút gọn; bỏ phí, biên
+  bản họp, mức của nghề khác (`substitute-lines@2`, đã nạp lại, còn 663 học khu).
+- **Y tá:** hợp đồng công đoàn (D-128); bảng lương công chức bang (D-130), 9 bang.
+- **Trang xếp hạng** phụ cấp và dạy thay theo bang; **menu chính** có 3 mục mới.
+- **D-131:** khóa `extra_docs` cho pipeline PDF (lượt đầu đang chạy lúc viết).
 
 ## 6. Nguồn đã xem nhưng chưa dùng
 
@@ -144,10 +163,16 @@ Khi nhận một file .zip:
 3. **OCR bản scan Michigan:** nhiều bảng vẫn chỉ có 1/3 lượt OCR khớp. Bảng lớn đọc ra các mảnh
    khác nhau ở mỗi lượt, ví dụ Swan Valley.
 4. **D-039:** bảng lương hiệu trưởng và quản lý (không lấy superintendent).
-5. **Bảng trải nhiều trang**, và bộ nhập Maryland (mục 6).
+5. **Bảng trải nhiều trang**, và bộ nhập Maryland (mục 6; cần chủ dự án quyết vì robots.txt).
+6. **Công đoạn 11:**
+   - bộ chuẩn 20 bảng cho phụ cấp và dạy thay;
+   - thêm bang cho y tá công chức. Ohio, Bắc Carolina, Iowa, Michigan, Oregon cần hai tài liệu
+     (danh sách ngạch kèm bậc và bảng bậc lương, như Kansas). Virginia chỉ có dải lương theo band,
+     rất rộng.
 
 ## 8. Dọn dẹp khi xong
 
-- **Xóa các nhánh tạm:** `manual-files/manual-20261114-tai-tay-1`, `tmp/coverage-compare`,
-  `stats-tmp` (giữ lại nếu còn cần thống kê), và các nhánh `run/*` cũ nếu muốn.
+- **Xóa các nhánh tạm** (cần chủ dự án đồng ý): `manual-files/*`, `tmp/coverage-compare`,
+  `stats-tmp` (giữ lại nếu còn cần thống kê), các nhánh `feat/*`, `fix/*` đã merge và `run/*` cũ.
+- **PR #170 (Pinterest):** chờ chủ dự án quyết.
 - **Chuyển repo về private.**
