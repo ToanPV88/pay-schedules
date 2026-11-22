@@ -255,3 +255,22 @@ def with_retire(sql: list[str], schedule_type: str = SCHEDULE_TYPE) -> list[str]
     )
     at = next(i for i, q in enumerate(sql) if q.startswith("DROP TABLE _imp"))
     return [*sql[:at], retire, *sql[at:]]
+
+
+def unpublish_sql(outcomes: list[Outcome], schedule_type: str, stamp: str) -> list[str]:
+    """Districts read again without any passing table lose the tables published before: a table
+    the checks now refuse (a name after a dash, say) does not stay on the site."""
+    ids = sorted({o.nces_id for o in outcomes if o.status == "no_table" and o.nces_id.isdigit()})
+    if not ids:
+        return []
+    inner = ", ".join(f"'{i}'" for i in ids)
+    target = (
+        f"SELECT id FROM schedules WHERE schedule_type = '{schedule_type}' AND status = 'published'"
+        f" AND district_id IN (SELECT id FROM districts WHERE nces_id IN ({inner}))"
+    )
+    return [
+        "INSERT INTO cache_purge_queue (district_id, queued_at) SELECT DISTINCT district_id,"
+        f" '{stamp}' FROM schedules WHERE id IN ({target}) AND true"
+        " ON CONFLICT (district_id) DO UPDATE SET queued_at = excluded.queued_at",
+        f"UPDATE schedules SET status = 'draft' WHERE id IN ({target})",
+    ]
