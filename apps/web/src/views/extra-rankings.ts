@@ -108,7 +108,9 @@ dash. Each district links to its full stipend table and source document.</p>`;
 function stipendTable(rows: DistrictStipends[], caption: string, showState: boolean): Html {
   const head = SPORTS.map((s) => html`<th scope="col">${s.label}</th>`);
   const body = rows.map(
-    (d) => html`<tr><th scope="row"><a href="${coachingPath(d.stateSlug, d.districtSlug)}">${d.districtName}</a></th>
+    (
+      d,
+    ) => html`<tr><th scope="row"><a href="${coachingPath(d.stateSlug, d.districtSlug)}">${d.districtName}</a></th>
 ${showState ? html`<td>${d.stateCode}</td>` : ""}${SPORTS.map((s) => cell(d, s.key))}</tr>\n`,
   );
   return html`<div class="table-scroll" role="region" aria-label="${caption}" tabindex="0">
@@ -163,7 +165,9 @@ function stateLink(base: string, g: StateGroup<unknown>): Html {
 export function coachingHubPage(site: Site, rows: DistrictStipends[]): Html {
   const groups = groupByState(rows);
   const stateRows = groups.map(
-    (g) => html`<tr><th scope="row">${stateLink(COACHING_RANKING_PATH, g)}</th><td>${g.rows.length}</td>
+    (
+      g,
+    ) => html`<tr><th scope="row">${stateLink(COACHING_RANKING_PATH, g)}</th><td>${g.rows.length}</td>
 <td>${money(sportMedian(g.rows, "football"))}</td>
 <td>${money(sportMedian(g.rows, "basketball"))}</td></tr>\n`,
   );
@@ -210,7 +214,9 @@ ${adSlot(site, "page-end")}`;
 
 function substituteTable(rows: SubstituteRate[], caption: string, showState: boolean): Html {
   const body = rows.map(
-    (r) => html`<tr><th scope="row"><a href="${substitutePath(r.stateSlug, r.districtSlug)}">${r.districtName}</a></th>
+    (
+      r,
+    ) => html`<tr><th scope="row"><a href="${substitutePath(r.stateSlug, r.districtSlug)}">${r.districtName}</a></th>
 ${showState ? html`<td>${r.stateCode}</td>` : ""}<td data-cents="${r.minCents}">${formatCents(r.minCents)}</td><td data-cents="${r.maxCents}">${formatCents(r.maxCents)}</td><td>${r.schoolYear}</td></tr>\n`,
   );
   return html`<div class="table-scroll" role="region" aria-label="${caption}" tabindex="0">
@@ -232,7 +238,9 @@ source document.</p>`;
 export function substituteHubPage(site: Site, rows: SubstituteRate[]): Html {
   const groups = groupByState(rows);
   const stateRows = groups.map(
-    (g) => html`<tr><th scope="row">${stateLink(SUBSTITUTE_RANKING_PATH, g)}</th><td>${g.rows.length}</td>
+    (
+      g,
+    ) => html`<tr><th scope="row">${stateLink(SUBSTITUTE_RANKING_PATH, g)}</th><td>${g.rows.length}</td>
 <td>${money(median(g.rows.map((r) => r.minCents)))}</td><td>${money(median(g.rows.map((r) => r.maxCents)))}</td></tr>\n`,
   );
   const top = [...rows].sort((a, b) => b.maxCents - a.maxCents).slice(0, 25);
