@@ -44,11 +44,11 @@ from pay_pipeline.documents.classify import NEGATIVE_RE, TEACHER_RE, school_year
 from pay_pipeline.schedules.model import school_year_start
 from pay_pipeline.schedules.validate import current_school_year_start
 
-LAYOUT = "layout-text@19"
-WORDS = "pdfplumber-words@19"
-XLSX = "xlsx-cells@19"
-DOCX = "docx-cells@19"
-HTML = "html-cells@19"
+LAYOUT = "layout-text@20"
+WORDS = "pdfplumber-words@20"
+XLSX = "xlsx-cells@20"
+DOCX = "docx-cells@20"
+HTML = "html-cells@20"
 # Đổi cách đọc thì tăng số phiên bản: tài liệu chỉ được coi là "đã xử lý" (bỏ qua khi sha256 không
 # đổi) nếu đã có lần đọc bằng một bộ đọc trong danh sách này.
 READERS = frozenset({LAYOUT, WORDS, XLSX, DOCX})
@@ -935,7 +935,7 @@ def pick_table(tables: list[Table]) -> Table | None:
     # latest year is the one in force, so only its grids stay in the running (D-052). A contract
     # running past next school year (Michigan: through 2029-30) gives the latest year no later
     # than next school year instead (D-058).
-    years = {id(t): (school_years(t.context) or [""])[-1] for t in good}
+    years = {id(t): nearest_year(t.context) or (school_years(t.context) or [""])[-1] for t in good}
     if len({y for y in years.values() if y}) > 1:
         good = [t for t in good if years[id(t)] == year_in_force(set(years.values()))]
     first_days = _table_days(good[0])
@@ -955,9 +955,24 @@ def _standard(days: int | None) -> bool:
     return days is not None and STANDARD_DAYS[0] <= days <= STANDARD_DAYS[1]
 
 
+def nearest_year(context: str) -> str | None:
+    """The school year on the closest line above a table that names exactly one ("FY28" over the
+    second of three grids, after a list of all three years at the top of the page)."""
+    for line in reversed(context.splitlines()[-12:]):
+        found = school_years(line)
+        if len(found) == 1:
+            return found[0]
+        if len(found) > 1:
+            return None
+    return None
+
+
 def _years(table: Table, page_text: str) -> str | None:
     if table.column_year:
         return table.column_year
+    near = nearest_year(table.context)
+    if near:
+        return near
     found = school_years(table.context) or school_years(page_text)
     return found[0] if found else None
 
