@@ -6,10 +6,10 @@ import {
   countDistrictRequests,
   countDistrictsOfState,
   countSameNameInState,
-  DISTRICT_SORTS,
-  type District,
-  type DistrictSort,
   deleteOldErrorReports,
+  type District,
+  DISTRICT_SORTS,
+  type DistrictSort,
   findPayTable,
   getCoverage,
   getDistrictById,
@@ -21,6 +21,7 @@ import {
   getPublishedScheduleDistrict,
   getSchedule,
   getStateBySlug,
+  getStateNursePlan,
   insertErrorReport,
   latestPayYear,
   listAsReportedChecks,
@@ -37,21 +38,22 @@ import {
   listPublishedSchedules,
   listRecentlyUpdated,
   listSitemapRows,
+  listStateNursePlans,
   listStates,
   listStipendLines,
   listSubstituteRates,
   listVaStations,
   listYearHistory,
   type PayOverview,
+  recordDistrictRequest,
   REPORT_MAX_LENGTH,
   REPORT_MIN_LENGTH,
   REPORT_RETENTION_DAYS,
-  recordDistrictRequest,
   type Schedule,
+  searchDistricts,
   type SearchHit,
   type SortDirection,
   type SummaryEntry,
-  searchDistricts,
 } from "@pay-schedules/db";
 import { type Context, Hono } from "hono";
 import { html } from "hono/html";
@@ -182,6 +184,15 @@ import {
   rankingPath,
   rankingsOverviewPage,
 } from "./views/rankings";
+import {
+  STATE_NURSE_PATH,
+  stateNurseDescription,
+  stateNurseIndexPage,
+  stateNurseListing,
+  stateNursePage,
+  stateNursePath,
+  stateNurseTitle,
+} from "./views/state-nurses";
 import { calculatorPage, comparePage, type ReportError, reportPage } from "./views/tools";
 import { scheduleXlsx, XLSX_TYPE, xlsxFileName } from "./xlsx";
 
@@ -362,6 +373,7 @@ app.get("/sitemap-extra-pay.xml", async (c) => {
       return `<url><loc>${loc}</loc>${lastmod}</url>`;
     };
   const nurses = await listNurseEmployers(c.env.DB);
+  const statePlans = await listStateNursePlans(c.env.DB);
   const stipendRows = byDistrict(await listStipendLines(c.env.DB));
   const substituteRows = await listSubstituteRates(c.env.DB);
   const rankingPaths = [
@@ -377,7 +389,14 @@ app.get("/sitemap-extra-pay.xml", async (c) => {
   const urls = [
     ...(await listExtraDutyDistricts(c.env.DB, "extra_duty")).map(entry(coachingPath)),
     ...(await listExtraDutyDistricts(c.env.DB, "substitute")).map(entry(substitutePath)),
-    ...(nurses.length ? [`<url><loc>${escapeXml(`${origin}${NURSE_PATH}`)}</loc></url>`] : []),
+    ...(nurses.length || statePlans.length
+      ? [`<url><loc>${escapeXml(`${origin}${NURSE_PATH}`)}</loc></url>`]
+      : []),
+    ...(statePlans.length
+      ? [STATE_NURSE_PATH, ...statePlans.map((p) => stateNursePath(p.stateSlug))].map(
+          (p) => `<url><loc>${escapeXml(`${origin}${p}`)}</loc></url>`,
+        )
+      : []),
     ...rankingPaths.map((p) => `<url><loc>${escapeXml(`${origin}${p}`)}</loc></url>`),
     ...nurses.map(
       (n) =>
@@ -990,16 +1009,57 @@ const TAG_NURSES = "nurses";
 
 app.get(NURSE_PATH, async (c) => {
   const employers = await listNurseEmployers(c.env.DB);
-  if (employers.length === 0) {
+  const plans = await listStateNursePlans(c.env.DB);
+  if (employers.length === 0 && plans.length === 0) {
     return notFound(c);
   }
+  const stateSection = plans.length
+    ? html`<h2>State government nurses</h2>
+<p>Salary ranges for registered nurses employed by state governments
+(<a href="${STATE_NURSE_PATH}">all states</a>).</p>
+${stateNurseListing(plans)}`
+    : null;
   const meta = {
     title: pageTitle("Nurse pay scales by hospital: union contract wage scales"),
     description: `Hourly nurse wage scales by step for ${employers.length} hospitals and employers, from union contracts.`,
     canonicalPath: NURSE_PATH,
     noindex: hasQuery(c),
   };
-  return page(c, meta, nurseIndexPage(site(c), employers), {
+  return page(c, meta, nurseIndexPage(site(c), employers, stateSection), {
+    control: PAGE_CACHE,
+    tags: [TAG_NURSES],
+  });
+});
+
+app.get(STATE_NURSE_PATH, async (c) => {
+  const plans = await listStateNursePlans(c.env.DB);
+  if (plans.length === 0) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle("State government nurse pay: RN salary ranges by state"),
+    description: `Salary ranges for registered nurses employed by ${plans.length} state governments, from each state's civil-service pay plan.`,
+    canonicalPath: STATE_NURSE_PATH,
+    noindex: hasQuery(c),
+  };
+  return page(c, meta, stateNurseIndexPage(site(c), plans), {
+    control: PAGE_CACHE,
+    tags: [TAG_NURSES],
+  });
+});
+
+app.get(`${NURSE_PATH}/:state/state-government`, async (c) => {
+  const p = await getStateNursePlan(c.env.DB, c.req.param("state"));
+  if (!p) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle(stateNurseTitle(p)),
+    description: stateNurseDescription(p),
+    canonicalPath: stateNursePath(p.stateSlug),
+    noindex: hasQuery(c),
+  };
+  return page(c, meta, stateNursePage(site(c), p), {
     control: PAGE_CACHE,
     tags: [TAG_NURSES],
   });

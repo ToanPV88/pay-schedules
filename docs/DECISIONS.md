@@ -1521,3 +1521,18 @@ quyết định thay thế thì ghi mục mới và trỏ về mục cũ.
 - Một trang web chỉ có một bản đọc (văn bản HTML không có lệch bố cục như PDF). Năm học: năm in
   cạnh mức lương nếu có; không có thì là năm học đang hiệu lực vào ngày đọc trang, vì trang web
   ghi mức đang trả. Trang nguồn không có số trang.
+
+## D-130: Lương y tá công chức của chính quyền bang
+
+- Ngày: 2026-11-22. Bang tuyển y tá cho bệnh viện tâm thần, nhà tù, nhà dưỡng lão cựu chiến
+  binh và sở y tế; bảng lương công chức của bang (thường một tài liệu cho cả bang) ghi khoảng
+  lương của từng ngạch. Danh sách nguồn cố định trong `nurse/state.py` (một hoặc vài URL mỗi
+  bang, cùng đơn vị năm/tháng/giờ và cột nào là tối thiểu, tối đa). `nurse-crawl --only state`
+  tải về Release; `nurse-state-build` đọc ngạch y tá đăng ký (bỏ LPN/LVN, trợ lý, kỹ thuật viên)
+  và nạp bảng `state_nurse_classes`.
+- Một bang chỉ được hiển thị khi mọi ngạch qua kiểm tra (số tiền trong khoảng hợp lý của đơn vị,
+  tối đa không quá 3,5 lần tối thiểu), có ngày hiệu lực từ 2025 trở đi và có ít nhất 2 ngạch. Bang
+  không qua giữ nguyên dữ liệu cũ (không xóa).
+- Trang `/nurse-pay/{bang}/state-government` và `/nurse-pay/state-government` ghi rõ đây là y tá
+  do chính quyền bang tuyển, không phải bệnh viện tư; không quy đổi đơn vị; phụ cấp ca, vùng
+  không tính. Sitemap: `sitemap-extra-pay.xml`.

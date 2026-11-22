@@ -1,0 +1,87 @@
+from pay_pipeline.nurse import state as st
+
+TX = st.StateSource("tx", "TX", "State of Texas", ("https://x/1752.pdf",), "annual")
+
+
+def test_texas_series_table() -> None:
+    lines = [
+        "Job Classification Series: Nurse",
+        "Occupational Category: Medical and Health           Revised 9-1-2025",
+        "CLASS TITLE CLASS CODE SALARY GROUP       SALARY RANGE",
+        "NURSE I 4411 B20 $51,158 - $81,351",
+        "NURSE II 4412 B22 $57,976 - $95,197",
+        "LICENSED VOCATIONAL NURSE I 4260 A16 $40,918 - $61,130",
+    ]
+    rows = st.read_lines(lines, TX)
+    assert [(r["title"], r["min"], r["max"]) for r in rows] == [
+        ("Nurse I", 51158.0, 81351.0),
+        ("Nurse II", 57976.0, 95197.0),
+    ]
+    assert st.effective_date(lines, TX.urls[0]) == "2025-09-01"
+    assert st.check(rows, "annual") == []
+
+
+def test_delaware_midpoint_columns_and_hourly_copy() -> None:
+    de = st.StateSource("de", "DE", "State of Delaware", ("u",), "annual", (0, 2))
+    lines = [
+        "Fiscal Year 2027",
+        "Effective 07/12/2026",
+        "Job Class Pay Grade 75% of Midpoint 100% of Midpoint 125% of Midpoint",
+        "Trainer Educator II MACE01 N13 $53,012 $70,682 $88,353",
+        "Registered Nurse II MDGB02 N13 $53,012 $70,682 $88,353",
+        "Nursing Supervisor MDGB04 N16 $63,839 $85,118 $106,398",
+        "Executive Director Board of Nursing MUDG02 N17 $67,885 $90,513 $113,141",
+        "Registered Nurse II MDGB02 N13 $27.185641 $36.247180 $45.309231",
+    ]
+    rows = st.read_lines(lines, de)
+    assert [(r["title"], r["min"], r["max"]) for r in rows][:2] == [
+        ("Registered Nurse II", 53012.0, 88353.0),
+        ("Nursing Supervisor", 63839.0, 106398.0),
+    ]
+    assert st.effective_date(lines, "u") == "2026-07-12"
+
+
+def test_minnesota_line_with_three_bases() -> None:
+    mn = st.StateSource("mn", "MN", "State of Minnesota", ("u",), "annual", (4, 5))
+    line = (
+        "001880 Registered Nurse Senior Nonexempt 14G 214 11L 41.47 61.41 7,216 10,686 "
+        "86,589 128,224 -"
+    )
+    rows = st.read_lines([line, "001068 Apprenticeship Trng Fld Rep Sr Nonexempt 26.14 38.38"], mn)
+    assert [(r["title"], r["min"], r["max"]) for r in rows] == [
+        ("Registered Nurse Senior", 86589.0, 128224.0)
+    ]
+
+
+def test_maryland_title_rate_line() -> None:
+    md = st.StateSource("md", "MD", "State of Maryland", ("u",), "annual")
+    rows = st.read_lines(
+        ["5110 REGISTERED NURSE-5110 L SS STD 0018 $75,475.00 $117,737.00 N 05 B N N"], md
+    )
+    assert [(r["title"], r["min"], r["max"]) for r in rows] == [
+        ("Registered Nurse", 75475.0, 117737.0)
+    ]
+
+
+def test_california_ranges_on_following_lines() -> None:
+    ca = st.StateSource("ca", "CA", "State of California", ("u",), "monthly")
+    lines = [
+        "8094 REGISTERED NURSE (SAFETY) TF20",
+        "A $9,510.00 $11,335.00 1 R17 01 19",
+        "8165 REGISTERED NURSE TF30",
+        "$9,110.00 $10,890.00 1 R17 01",
+        "1733 ACCOUNT CLERK II CU70",
+        "$3,611.00 $4,524.00 1 R2 04 SISA 6-",
+    ]
+    rows = st.read_lines(lines, ca)
+    assert [(r["title"], r["min"], r["max"]) for r in rows] == [
+        ("Registered Nurse (Safety)", 9510.0, 11335.0),
+        ("Registered Nurse", 9110.0, 10890.0),
+    ]
+
+
+def test_check_rejects_amounts_outside_the_basis() -> None:
+    rows = [{"title": "Nurse I", "min": 27.18, "max": 45.3}]
+    assert st.check(rows, "annual")
+    assert st.check(rows, "hourly") == []
+    assert st.check([{"title": "Nurse", "min": 50000, "max": 200000}], "annual")

@@ -338,6 +338,15 @@ def _cmd_nurse_crawl(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_nurse_state_build(args: argparse.Namespace) -> int:
+    from pay_pipeline.nurse import state
+
+    sql, report = state.build(Path(args.docs), Path(args.manifest), args.tag)
+    Path(args.sql).write_text("".join(f"{s};\n" for s in sql), encoding="utf-8")
+    print("\n".join(["Y tá của chính quyền bang (D-130):", *report]))
+    return 0
+
+
 def _cmd_nurse_build(args: argparse.Namespace) -> int:
     from pay_pipeline.nurse import build
 
@@ -552,6 +561,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, help="Số đơn vị tối đa mỗi công đoàn (thử)")
     p.add_argument("--only", help="Chỉ các công đoàn này, mã cách nhau dấu phẩy (wsna,mna-ma)")
     p.set_defaults(func=_cmd_nurse_crawl)
+
+    p = sub.add_parser("nurse-state-build", help="Đọc ngạch y tá trong bảng lương bang (D-130)")
+    p.add_argument("--docs", required=True)
+    p.add_argument("--manifest", required=True)
+    p.add_argument("--tag", required=True)
+    p.add_argument("--sql", required=True)
+    p.set_defaults(func=_cmd_nurse_state_build)
 
     p = sub.add_parser("nurse-build", help="Đọc thang lương y tá, SQL cho D1 (PLAN 11, D-128)")
     p.add_argument("--docs", required=True)

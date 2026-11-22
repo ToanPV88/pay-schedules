@@ -146,11 +146,15 @@ jobs:
             --manifest "$GITHUB_WORKSPACE/pack/manifest.json" --tag "$TAG" \
             --sql "$GITHUB_WORKSPACE/nurse.sql" --readings "$GITHUB_WORKSPACE/nurse-readings.jsonl" \
             --report "$GITHUB_WORKSPACE/nurse-report.md") | tee -a "$GITHUB_STEP_SUMMARY"
+          (cd pipeline && uv run --no-dev pay-pipeline nurse-state-build --docs "$RUNNER_TEMP/docs" \
+            --manifest "$GITHUB_WORKSPACE/pack/manifest.json" --tag "$TAG" \
+            --sql "$GITHUB_WORKSPACE/state-nurse.sql") | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nurse-import
           path: |
             nurse.sql
+            state-nurse.sql
             nurse-readings.jsonl
             nurse-report.md
           retention-days: 90
@@ -165,6 +169,9 @@ jobs:
           if [ -s "$GITHUB_WORKSPACE/nurse.sql" ]; then
             npx wrangler d1 execute "$db" $flag --remote --file "$GITHUB_WORKSPACE/nurse.sql"
           fi
+          if [ -s "$GITHUB_WORKSPACE/state-nurse.sql" ]; then
+            npx wrangler d1 execute "$db" $flag --remote --file "$GITHUB_WORKSPACE/state-nurse.sql"
+          fi
           npx wrangler d1 execute "$db" $flag --remote --json --command \
-            "SELECT COUNT(*) AS employers, (SELECT COUNT(*) FROM nurse_tables) AS tables FROM nurse_employers" \
+            "SELECT COUNT(*) AS employers, (SELECT COUNT(*) FROM nurse_tables) AS tables, (SELECT COUNT(DISTINCT state) FROM state_nurse_classes) AS states FROM nurse_employers" \
             | tee -a "$GITHUB_STEP_SUMMARY"

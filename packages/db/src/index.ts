@@ -7,3 +7,4 @@ export * from "./reports";
 export * from "./requests";
 export * from "./schedules";
 export * from "./site";
+export * from "./state-nurses";
