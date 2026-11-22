@@ -295,6 +295,23 @@ def _cmd_extra_pay_read(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_extra_pay_eval(args: argparse.Namespace) -> int:
+    from pay_pipeline.extra_pay import gold
+
+    results = gold.evaluate(
+        gold.load(Path(args.gold)), Path(args.docs), dt.date.fromisoformat(args.today)
+    )
+    report = gold.render(results)
+    print(report)
+    if args.report:
+        Path(args.report).write_text(report, encoding="utf-8")
+    pub = [r for r in results if r.status == "published"]
+    cells = sum(r.gold_cells for r in pub)
+    right = sum(r.right_cells for r in pub)
+    ok = cells > 0 and right >= 0.99 * cells and not any(r.wrong for r in pub)
+    return 0 if ok else 1
+
+
 def _cmd_extra_pay_crawl(args: argparse.Namespace) -> int:
     from pay_pipeline.extra_pay import crawl
 
@@ -561,6 +578,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, help="Số đơn vị tối đa mỗi công đoàn (thử)")
     p.add_argument("--only", help="Chỉ các công đoàn này, mã cách nhau dấu phẩy (wsna,mna-ma)")
     p.set_defaults(func=_cmd_nurse_crawl)
+
+    p = sub.add_parser("extra-pay-eval", help="So bảng phụ cấp HLV với bộ chuẩn (D-133)")
+    p.add_argument("--gold", required=True)
+    p.add_argument("--docs", required=True)
+    p.add_argument("--today", default=dt.datetime.now(dt.UTC).date().isoformat())
+    p.add_argument("--report")
+    p.set_defaults(func=_cmd_extra_pay_eval)
 
     p = sub.add_parser("nurse-state-build", help="Đọc ngạch y tá trong bảng lương bang (D-130)")
     p.add_argument("--docs", required=True)

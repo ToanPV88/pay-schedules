@@ -1,0 +1,109 @@
+{
+ "id": "4827030-p1",
+ "nces_id": "4827030",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44908089442-s10",
+  "asset": "4827030-6c57f7242c2e.pdf",
+  "url": "https://www.googleapis.com/drive/v3/files/12gE8AYtWyYqGg8rfcQbR__wyLTWnTtHd?alt=media&supportsAllDrives=true",
+  "sha256": "6c57f7242c2edf487ef6a9b14aa9570d88740095ef7c4fb24b6d666ed3cb0cde"
+ },
+ "page": 1,
+ "school_year": "2026-27",
+ "columns": [
+  "Stipend"
+ ],
+ "rows": [
+  {
+   "label": "HS AUDITORIUM MANAGER",
+   "amounts": [
+    1000
+   ]
+  },
+  {
+   "label": "HS Band Director",
+   "amounts": [
+    8000
+   ]
+  },
+  {
+   "label": "HS Band Assistant Director",
+   "amounts": [
+    4500
+   ]
+  },
+  {
+   "label": "HS Dance Director",
+   "amounts": [
+    3000
+   ]
+  },
+  {
+   "label": "HS Dance Assistant Director",
+   "amounts": [
+    2500
+   ]
+  },
+  {
+   "label": "HS Cheer Director",
+   "amounts": [
+    3000
+   ]
+  },
+  {
+   "label": "HS Cheer Assistant Director",
+   "amounts": [
+    2500
+   ]
+  },
+  {
+   "label": "Special Olympic Cheer Advisor",
+   "amounts": [
+    2000
+   ]
+  },
+  {
+   "label": "HS Choir Director",
+   "amounts": [
+    3000
+   ]
+  },
+  {
+   "label": "HS Choir Assistant Director",
+   "amounts": [
+    2500
+   ]
+  },
+  {
+   "label": "HS Theatre Director",
+   "amounts": [
+    3000
+   ]
+  },
+  {
+   "label": "HS Technical Theatre Director",
+   "amounts": [
+    3000
+   ]
+  },
+  {
+   "label": "HS Theatre Assistant Director",
+   "amounts": [
+    1500
+   ]
+  },
+  {
+   "label": "HS UIL One Act Play Director",
+   "amounts": [
+    1000
+   ]
+  },
+  {
+   "label": "HS UIL One Act Play Assistant Director",
+   "amounts": [
+    500
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

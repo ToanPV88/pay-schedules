@@ -1,0 +1,265 @@
+{
+ "id": "4837020-p25",
+ "nces_id": "4837020",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44906708853-s17",
+  "asset": "4837020-db2b36ba1ec8.pdf",
+  "url": "https://web.risd.org/humanresources/wp-content/uploads/RISD-Compensation-Handbook-for-2026-27.pdf",
+  "sha256": "db2b36ba1ec84ec36e2fbf4f95681806a75046b22060471e4515cedc62fc9fc8"
+ },
+ "page": 25,
+ "school_year": "2026-27",
+ "columns": [
+  "Annual Amount"
+ ],
+ "rows": [
+  {
+   "label": "Baseball - Head Coach",
+   "amounts": [
+    7215.0
+   ]
+  },
+  {
+   "label": "Baseball - Assistant Coach",
+   "amounts": [
+    4000.0
+   ]
+  },
+  {
+   "label": "Basketball - Head Coach - Boys",
+   "amounts": [
+    8525.0
+   ]
+  },
+  {
+   "label": "Basketball - Assistant Coach - Boys",
+   "amounts": [
+    5275.0
+   ]
+  },
+  {
+   "label": "Basketball - Head Coach - Girls",
+   "amounts": [
+    8525.0
+   ]
+  },
+  {
+   "label": "Basketball - Assistant Coach - Girls",
+   "amounts": [
+    5275.0
+   ]
+  },
+  {
+   "label": "Tennis - Assistant Coach",
+   "amounts": [
+    4730.0
+   ]
+  },
+  {
+   "label": "Cross Country - Head Coach",
+   "amounts": [
+    4565.0
+   ]
+  },
+  {
+   "label": "Track - Head Coach - Boys",
+   "amounts": [
+    5540.0
+   ]
+  },
+  {
+   "label": "Diving - Head Coach",
+   "amounts": [
+    4985.0
+   ]
+  },
+  {
+   "label": "Track - Head Coach - Girls",
+   "amounts": [
+    5540.0
+   ]
+  },
+  {
+   "label": "Football - 1st Varsity Assistant Coach",
+   "amounts": [
+    9025.0
+   ]
+  },
+  {
+   "label": "Football - Assistant Coach",
+   "amounts": [
+    6095.0
+   ]
+  },
+  {
+   "label": "Football - Defensive Coord Coach",
+   "amounts": [
+    9025.0
+   ]
+  },
+  {
+   "label": "Football - Offensive Coord Coach",
+   "amounts": [
+    9025.0
+   ]
+  },
+  {
+   "label": "Football - Special Coord Coach",
+   "amounts": [
+    8365.0
+   ]
+  },
+  {
+   "label": "Golf - Head Coach - Boys",
+   "amounts": [
+    5730.0
+   ]
+  },
+  {
+   "label": "Golf - Head Coach - Girls",
+   "amounts": [
+    5730.0
+   ]
+  },
+  {
+   "label": "Soccer - Head Coach - Boys",
+   "amounts": [
+    6640.0
+   ]
+  },
+  {
+   "label": "Soccer - Head Coach - Girls",
+   "amounts": [
+    6640.0
+   ]
+  },
+  {
+   "label": "Soccer - Assistant Coach - Boys",
+   "amounts": [
+    3810.0
+   ]
+  },
+  {
+   "label": "Soccer - Assistant Coach - Girls",
+   "amounts": [
+    3810.0
+   ]
+  },
+  {
+   "label": "Girls Assistant Coach",
+   "amounts": [
+    6095.0
+   ]
+  },
+  {
+   "label": "Strength & Conditioning Coach",
+   "amounts": [
+    9000.0
+   ]
+  },
+  {
+   "label": "Press Box Manager",
+   "amounts": [
+    1400.0
+   ]
+  },
+  {
+   "label": "Camera Operator",
+   "amounts": [
+    1400.0
+   ]
+  },
+  {
+   "label": "Softball - Head Coach - Girls",
+   "amounts": [
+    7215
+   ]
+  },
+  {
+   "label": "Softball - Assistant Coach - Girls",
+   "amounts": [
+    4000
+   ]
+  },
+  {
+   "label": "Swimming - Head Coach",
+   "amounts": [
+    7095
+   ]
+  },
+  {
+   "label": "Swimming - Assistant Coach",
+   "amounts": [
+    4730
+   ]
+  },
+  {
+   "label": "Tennis - Head Coach",
+   "amounts": [
+    6130
+   ]
+  },
+  {
+   "label": "Track - Assistant Coach - Boys",
+   "amounts": [
+    4125
+   ]
+  },
+  {
+   "label": "Track - Assistant Coach - Girls",
+   "amounts": [
+    4125
+   ]
+  },
+  {
+   "label": "Trainer - Head",
+   "amounts": [
+    10015
+   ]
+  },
+  {
+   "label": "Trainer - Assistant",
+   "amounts": [
+    8655
+   ]
+  },
+  {
+   "label": "Co Trainer - if Head & Asst duties split evenly",
+   "amounts": [
+    9335
+   ]
+  },
+  {
+   "label": "Volleyball - Head Coach",
+   "amounts": [
+    8525
+   ]
+  },
+  {
+   "label": "Volleyball - Assistant Coach",
+   "amounts": [
+    5275
+   ]
+  },
+  {
+   "label": "Wrestling - Head Coach",
+   "amounts": [
+    5590
+   ]
+  },
+  {
+   "label": "Wrestling - Assistant Coach",
+   "amounts": [
+    4320
+   ]
+  },
+  {
+   "label": "Boys Assistant Coach",
+   "amounts": [
+    6095
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

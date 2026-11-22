@@ -1,0 +1,167 @@
+{
+ "id": "0804080-p2",
+ "nces_id": "0804080",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s5",
+  "asset": "0804080-bceb4c34a681.pdf",
+  "url": "https://resources.finalsite.net/images/v1767719428/ffc8org/tmjnzxzaghh5trbsenkj/PROFESSIONALEXTRADUTYCOACHINGSTIPENDS25-26Approved12-10-251.pdf",
+  "sha256": "bceb4c34a6812a771a49ccdbbd1d466654fd9a879e06c60f2df9dea9186d6727"
+ },
+ "page": 2,
+ "school_year": "2025-26",
+ "columns": [
+  "Head",
+  "Assistant"
+ ],
+ "rows": [
+  {
+   "label": "Athletic/Activities Coordinator",
+   "amounts": [
+    4706.0,
+    null
+   ]
+  },
+  {
+   "label": "AVID Coordinator",
+   "amounts": [
+    1075.0,
+    null
+   ]
+  },
+  {
+   "label": "Band",
+   "amounts": [
+    1444.0,
+    null
+   ]
+  },
+  {
+   "label": "Basketball",
+   "amounts": [
+    4528.0,
+    3280
+   ]
+  },
+  {
+   "label": "Concessions Manager",
+   "amounts": [
+    2145.0,
+    null
+   ]
+  },
+  {
+   "label": "Cross Country",
+   "amounts": [
+    4528.0,
+    3280
+   ]
+  },
+  {
+   "label": "CTSO Sponsor",
+   "amounts": [
+    1074.0,
+    null
+   ]
+  },
+  {
+   "label": "Football",
+   "amounts": [
+    4528.0,
+    3280
+   ]
+  },
+  {
+   "label": "Knowledge Bowl",
+   "amounts": [
+    2145.0,
+    null
+   ]
+  },
+  {
+   "label": "National Honor Society",
+   "amounts": [
+    1948.0,
+    null
+   ]
+  },
+  {
+   "label": "Robotics/STEM, per semester (max",
+   "amounts": [
+    2145.0,
+    null
+   ]
+  },
+  {
+   "label": "Soccer",
+   "amounts": [
+    4528.0,
+    3280
+   ]
+  },
+  {
+   "label": "Softball",
+   "amounts": [
+    4528.0,
+    3280
+   ]
+  },
+  {
+   "label": "Sources of Strength Sponsor (max",
+   "amounts": [
+    2146.0,
+    null
+   ]
+  },
+  {
+   "label": "Student Council (max",
+   "amounts": [
+    2145.0,
+    null
+   ]
+  },
+  {
+   "label": "Track",
+   "amounts": [
+    4528.0,
+    3280
+   ]
+  },
+  {
+   "label": "Vocal Music",
+   "amounts": [
+    1444.0,
+    null
+   ]
+  },
+  {
+   "label": "Volleyball",
+   "amounts": [
+    4528.0,
+    3280
+   ]
+  },
+  {
+   "label": "WEB Sponsor",
+   "amounts": [
+    1259.0,
+    null
+   ]
+  },
+  {
+   "label": "Wrestling",
+   "amounts": [
+    4528.0,
+    3280
+   ]
+  },
+  {
+   "label": "Yearbook, per semester",
+   "amounts": [
+    1949.0,
+    null
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

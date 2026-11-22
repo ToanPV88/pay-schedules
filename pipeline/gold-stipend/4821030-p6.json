@@ -1,0 +1,145 @@
+{
+ "id": "4821030-p6",
+ "nces_id": "4821030",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s18",
+  "asset": "4821030-bca2e0ce320e.pdf",
+  "url": "https://www.googleapis.com/drive/v3/files/14cWwI_cW8aVapi98eimkLuCF_N7TR-u4?alt=media&supportsAllDrives=true",
+  "sha256": "bca2e0ce320e0684545672b1f5719f134ecd685abaa89c1c0fc6fa3781f36cfc"
+ },
+ "page": 6,
+ "school_year": "2026-27",
+ "columns": [
+  "Amount"
+ ],
+ "rows": [
+  {
+   "label": "Cheerleading Sponsor GMS",
+   "amounts": [
+    1000.0
+   ]
+  },
+  {
+   "label": "Cheerleading Sponsor GHS",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Color Guard Sponsor GHS",
+   "amounts": [
+    1000.0
+   ]
+  },
+  {
+   "label": "Campus Testing GES,GMS,GHS",
+   "amounts": [
+    2000.0
+   ]
+  },
+  {
+   "label": "Department Heads/Grade GMS,GHS",
+   "amounts": [
+    400.0
+   ]
+  },
+  {
+   "label": "District Spelling Bee District Wide",
+   "amounts": [
+    100.0
+   ]
+  },
+  {
+   "label": "GT Campus Coordinator GES,GMS,GHS",
+   "amounts": [
+    500.0
+   ]
+  },
+  {
+   "label": "Guardian Year District Wide",
+   "amounts": [
+    1600.0
+   ]
+  },
+  {
+   "label": "Guardian Year and District Wide",
+   "amounts": [
+    1000.0
+   ]
+  },
+  {
+   "label": "Learning Facilitator** GES",
+   "amounts": [
+    800.0
+   ]
+  },
+  {
+   "label": "LPAC Teacher GES,GMS,GHS",
+   "amounts": [
+    100.0
+   ]
+  },
+  {
+   "label": "Mentor Teacher GES,GMS, GHS",
+   "amounts": [
+    500.0
+   ]
+  },
+  {
+   "label": "National Honor Society GMS, GHS",
+   "amounts": [
+    500.0
+   ]
+  },
+  {
+   "label": "Prom Coordinator GHS",
+   "amounts": [
+    1000.0
+   ]
+  },
+  {
+   "label": "Student Council Sponsor GES,GMS,GHS",
+   "amounts": [
+    1000.0
+   ]
+  },
+  {
+   "label": "UIL Campus Coordinator GES,GMS,GHS",
+   "amounts": [
+    500.0
+   ]
+  },
+  {
+   "label": "UIL Event Coach/Sponsor GES,GMS, GHS",
+   "amounts": [
+    200.0
+   ]
+  },
+  {
+   "label": "UIL One Act Play GMS, GHS",
+   "amounts": [
+    1500.0
+   ]
+  },
+  {
+   "label": "Yearbook GES",
+   "amounts": [
+    200.0
+   ]
+  },
+  {
+   "label": "Yearbook GMS",
+   "amounts": [
+    500.0
+   ]
+  },
+  {
+   "label": "Yearbook GHS",
+   "amounts": [
+    1500.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

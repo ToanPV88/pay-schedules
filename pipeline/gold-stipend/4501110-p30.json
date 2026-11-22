@@ -1,0 +1,254 @@
+{
+ "id": "4501110-p30",
+ "nces_id": "4501110",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s3",
+  "asset": "4501110-efcf559a028d.pdf",
+  "url": "https://resources.finalsite.net/images/v1788374044/beaufortk12scus/vgjak7mevyhwdxovtsmt/SalaryandStipendSchedules09-02-2026.pdf",
+  "sha256": "efcf559a028d38c46dfdeec51a786a173de1aacc425398f51304d94cd3d133c1"
+ },
+ "page": 30,
+ "school_year": "2026-27",
+ "columns": [
+  "Amount"
+ ],
+ "rows": [
+  {
+   "label": "Basketball – Head Varsity",
+   "amounts": [
+    10000.0
+   ]
+  },
+  {
+   "label": "Basketball – Head JV",
+   "amounts": [
+    3701.0
+   ]
+  },
+  {
+   "label": "Basketball – Varsity Assistant",
+   "amounts": [
+    3371.0
+   ]
+  },
+  {
+   "label": "Basketball – JV Assistant",
+   "amounts": [
+    3317.0
+   ]
+  },
+  {
+   "label": "Cheerleading – Head Varsity Basketball",
+   "amounts": [
+    2547.0
+   ]
+  },
+  {
+   "label": "Cheerleading – Head JV Basketball",
+   "amounts": [
+    2058.0
+   ]
+  },
+  {
+   "label": "Cheerleading Assistant",
+   "amounts": [
+    1081.0
+   ]
+  },
+  {
+   "label": "Wrestling – Head Varsity",
+   "amounts": [
+    4783.0
+   ]
+  },
+  {
+   "label": "Wrestling – Head JV",
+   "amounts": [
+    2547.0
+   ]
+  },
+  {
+   "label": "Wrestling – Assistant",
+   "amounts": [
+    2161.0
+   ]
+  },
+  {
+   "label": "Basketball – Head",
+   "amounts": [
+    2585.0
+   ]
+  },
+  {
+   "label": "Basketball – Assistant",
+   "amounts": [
+    1478.0
+   ]
+  },
+  {
+   "label": "Cheerleading – Head",
+   "amounts": [
+    1108.0
+   ]
+  },
+  {
+   "label": "Cheerleading – Assistant",
+   "amounts": [
+    555.0
+   ]
+  },
+  {
+   "label": "Wrestling – Head",
+   "amounts": [
+    2585.0
+   ]
+  },
+  {
+   "label": "Wrestling – Assistant",
+   "amounts": [
+    1478.0
+   ]
+  },
+  {
+   "label": "Baseball – Head Varsity",
+   "amounts": [
+    4783.0
+   ]
+  },
+  {
+   "label": "Baseball – Head JV",
+   "amounts": [
+    2931.0
+   ]
+  },
+  {
+   "label": "Baseball – Varsity Assistant",
+   "amounts": [
+    2547.0
+   ]
+  },
+  {
+   "label": "Baseball – JV Assistant",
+   "amounts": [
+    2161.0
+   ]
+  },
+  {
+   "label": "Golf – Head",
+   "amounts": [
+    3236.0
+   ]
+  },
+  {
+   "label": "Golf - Assistant",
+   "amounts": [
+    1211.0
+   ]
+  },
+  {
+   "label": "Lacrosse – Head Varsity",
+   "amounts": [
+    4783.0
+   ]
+  },
+  {
+   "label": "Lacrosse – Head JV",
+   "amounts": [
+    2547.0
+   ]
+  },
+  {
+   "label": "Lacrosse – Assistant",
+   "amounts": [
+    2161.0
+   ]
+  },
+  {
+   "label": "Soccer – Head Varsity",
+   "amounts": [
+    4783.0
+   ]
+  },
+  {
+   "label": "Soccer – Head JV",
+   "amounts": [
+    2931.0
+   ]
+  },
+  {
+   "label": "Soccer – Varsity Assistant",
+   "amounts": [
+    2547.0
+   ]
+  },
+  {
+   "label": "Soccer – JV Assistant",
+   "amounts": [
+    2161.0
+   ]
+  },
+  {
+   "label": "Softball – Head Varsity",
+   "amounts": [
+    4783.0
+   ]
+  },
+  {
+   "label": "Softball – Head JV",
+   "amounts": [
+    2931.0
+   ]
+  },
+  {
+   "label": "Softball – Varsity Assistant",
+   "amounts": [
+    2547.0
+   ]
+  },
+  {
+   "label": "Softball – JV Assistant",
+   "amounts": [
+    2161.0
+   ]
+  },
+  {
+   "label": "Tennis – Head Varsity",
+   "amounts": [
+    3240.0
+   ]
+  },
+  {
+   "label": "Tennis – Head JV",
+   "amounts": [
+    2547.0
+   ]
+  },
+  {
+   "label": "Tennis – Assistant",
+   "amounts": [
+    1211.0
+   ]
+  },
+  {
+   "label": "Track – Head Combined",
+   "amounts": [
+    5629.0
+   ]
+  },
+  {
+   "label": "Track – Head",
+   "amounts": [
+    4783.0
+   ]
+  },
+  {
+   "label": "Track – Assistant",
+   "amounts": [
+    2547.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133",
+ "label_defects": "mục HIGH SCHOOL/MIDDLE SCHOOL gộp, mất tên mục"
+}

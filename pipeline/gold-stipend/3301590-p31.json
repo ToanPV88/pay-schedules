@@ -1,0 +1,68 @@
+{
+ "id": "3301590-p31",
+ "nces_id": "3301590",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s8",
+  "asset": "3301590-17b1179e7ce5.pdf",
+  "url": "https://sau15.net/wp-content/uploads/2026/07/2026-2029-HEA-Master-Agreement-Signed.pdf",
+  "sha256": "17b1179e7ce51e2f2340312440c950f37ac0b6d87c8764556e2ed0657f6e959d"
+ },
+ "page": 31,
+ "school_year": "2025-26",
+ "columns": [
+  "Amount"
+ ],
+ "rows": [
+  {
+   "label": "Student Wellness/Fitness Coordinator",
+   "amounts": [
+    1243.0
+   ]
+  },
+  {
+   "label": "Summer Academy Coordinator",
+   "amounts": [
+    3416.0
+   ]
+  },
+  {
+   "label": "Team Leaders per team)",
+   "amounts": [
+    551.0
+   ]
+  },
+  {
+   "label": "Track and Field Coach",
+   "amounts": [
+    1822.0
+   ]
+  },
+  {
+   "label": "Track and Field Assistant Coach positions)",
+   "amounts": [
+    1595.0
+   ]
+  },
+  {
+   "label": "Volleyball Coach",
+   "amounts": [
+    1867.0
+   ]
+  },
+  {
+   "label": "Volunteer Coordinator",
+   "amounts": [
+    840.0
+   ]
+  },
+  {
+   "label": "Yearbook Advisor",
+   "amounts": [
+    1867.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133",
+ "label_defects": "phần cuối của bảng bắt đầu ở trang trước, publish thành bảng riêng không tiêu đề"
+}

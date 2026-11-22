@@ -1,0 +1,300 @@
+{
+ "id": "5307710-p1",
+ "nces_id": "5307710",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44906708853-s19",
+  "asset": "5307710-b055bfbbf5dc.pdf",
+  "url": "https://www.seattleschools.org/wp-content/uploads/2026/10/Coaching-Stipend-Salary-Schedule-2026-27-1.73-FINAL.pdf",
+  "sha256": "b055bfbbf5dc3ae58c260315753032d55e424265b9bf3ea99b9f5590f3eff082"
+ },
+ "page": 1,
+ "school_year": "2026-27",
+ "columns": [
+  "Column 1",
+  "Column 2"
+ ],
+ "rows": [
+  {
+   "label": "CROSS COUNTRY",
+   "amounts": [
+    4347.18,
+    1449.06
+   ]
+  },
+  {
+   "label": "FOOTBALL ASST",
+   "amounts": [
+    3711.69,
+    1237.23
+   ]
+  },
+  {
+   "label": "FOOTBALL HEAD",
+   "amounts": [
+    6189.83,
+    2063.28
+   ]
+  },
+  {
+   "label": "GOLF",
+   "amounts": [
+    2868.06,
+    956.02
+   ]
+  },
+  {
+   "label": "SOCCER GIRLS",
+   "amounts": [
+    4347.18,
+    1449.06
+   ]
+  },
+  {
+   "label": "VOLLEYBALL",
+   "amounts": [
+    4347.18,
+    1449.06
+   ]
+  },
+  {
+   "label": "FRISBEE HEAD COACH",
+   "amounts": [
+    1523.53,
+    507.84
+   ]
+  },
+  {
+   "label": "FRISBEE ASST COACH",
+   "amounts": [
+    914.39,
+    304.8
+   ]
+  },
+  {
+   "label": "SOCCER HEAD - GIRLS",
+   "amounts": [
+    1523.53,
+    507.84
+   ]
+  },
+  {
+   "label": "SOCCER ASST - GIRLS",
+   "amounts": [
+    914.39,
+    304.8
+   ]
+  },
+  {
+   "label": "BASKETBALL ASST BOYS",
+   "amounts": [
+    3711.69,
+    1237.23
+   ]
+  },
+  {
+   "label": "BASKETBALL ASST GIRLS",
+   "amounts": [
+    3711.69,
+    1237.23
+   ]
+  },
+  {
+   "label": "BASKETBALL HD BOYS",
+   "amounts": [
+    6189.83,
+    2063.28
+   ]
+  },
+  {
+   "label": "BASKETBALL HD GIRLS",
+   "amounts": [
+    6189.83,
+    2063.28
+   ]
+  },
+  {
+   "label": "FLAG FOOTBALL GIRLS",
+   "amounts": [
+    2868.06,
+    956.02
+   ]
+  },
+  {
+   "label": "GYMNASTICS HEAD",
+   "amounts": [
+    4347.18,
+    1449.06
+   ]
+  },
+  {
+   "label": "GYMNASTICS ASST",
+   "amounts": [
+    2609.97,
+    869.99
+   ]
+  },
+  {
+   "label": "SWIMMING HEAD GIRLS",
+   "amounts": [
+    2868.06,
+    956.02
+   ]
+  },
+  {
+   "label": "SWIMMING HEAD BOYS",
+   "amounts": [
+    2868.06,
+    956.02
+   ]
+  },
+  {
+   "label": "SWIMMING ASST",
+   "amounts": [
+    1719.19,
+    573.06
+   ]
+  },
+  {
+   "label": "WRESTLING",
+   "amounts": [
+    4347.18,
+    1449.06
+   ]
+  },
+  {
+   "label": "Bowling Coach - NEW",
+   "amounts": [
+    2868.06,
+    956.02
+   ]
+  },
+  {
+   "label": "BASKETBALL HD BOYS",
+   "amounts": [
+    1523.53,
+    507.84
+   ]
+  },
+  {
+   "label": "BASKETBALL HD GIRLS",
+   "amounts": [
+    1523.53,
+    507.84
+   ]
+  },
+  {
+   "label": "BASKETBALL ASST BOYS",
+   "amounts": [
+    914.39,
+    304.8
+   ]
+  },
+  {
+   "label": "BASKETBALL ASST GIRLS",
+   "amounts": [
+    914.39,
+    304.8
+   ]
+  },
+  {
+   "label": "BASEBALL HEAD",
+   "amounts": [
+    4347.18,
+    1449.06
+   ]
+  },
+  {
+   "label": "SOCCER BOYS",
+   "amounts": [
+    4347.18,
+    1449.06
+   ]
+  },
+  {
+   "label": "SOFTBALL HEAD",
+   "amounts": [
+    4347.18,
+    1449.06
+   ]
+  },
+  {
+   "label": "TRACK BOYS",
+   "amounts": [
+    4347.18,
+    1449.06
+   ]
+  },
+  {
+   "label": "TRACK GIRLS",
+   "amounts": [
+    4347.18,
+    1449.06
+   ]
+  },
+  {
+   "label": "TENNIS BOYS",
+   "amounts": [
+    2868.06,
+    956.02
+   ]
+  },
+  {
+   "label": "TENNIS GIRLS",
+   "amounts": [
+    2868.06,
+    956.02
+   ]
+  },
+  {
+   "label": "TENNIS ASST",
+   "amounts": [
+    1719.19,
+    573.06
+   ]
+  },
+  {
+   "label": "SOCCER HD BOYS",
+   "amounts": [
+    1523.53,
+    507.84
+   ]
+  },
+  {
+   "label": "SOCCER ASST BOYS",
+   "amounts": [
+    914.39,
+    304.8
+   ]
+  },
+  {
+   "label": "TRACK HEAD",
+   "amounts": [
+    1523.53,
+    507.84
+   ]
+  },
+  {
+   "label": "TRACK ASST",
+   "amounts": [
+    914.39,
+    304.8
+   ]
+  },
+  {
+   "label": "VOLLEYBALL HD GIRLS",
+   "amounts": [
+    1523.53,
+    507.84
+   ]
+  },
+  {
+   "label": "VOLLEYBALL ASST GIRLS",
+   "amounts": [
+    914.39,
+    304.8
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

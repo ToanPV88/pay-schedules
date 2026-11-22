@@ -1,0 +1,314 @@
+{
+ "id": "4830600-p3",
+ "nces_id": "4830600",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s3",
+  "asset": "4830600-7ea9fa518d59.pdf",
+  "url": "https://resources.finalsite.net/images/v1789490175/misdgs/zye8v79nnfchmllu8f7z/SupplementalPaySchedule.pdf",
+  "sha256": "7ea9fa518d595e8275fb60a9f5fa6f0e41b30993142507aeec7a16476baa3efc"
+ },
+ "page": 3,
+ "school_year": "2026-27",
+ "columns": [
+  "Amount"
+ ],
+ "rows": [
+  {
+   "label": "Coach - Baseball Asst. Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Baseball Head Athletics",
+   "amounts": [
+    6500.0
+   ]
+  },
+  {
+   "label": "Coach - Baseball Varsity Asst. Athletics",
+   "amounts": [
+    3500.0
+   ]
+  },
+  {
+   "label": "Coach - Basketball 9th/JV Athletics",
+   "amounts": [
+    2500.0
+   ]
+  },
+  {
+   "label": "Coach - Basketball 9th/JV Asst. Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Basketball Head Athletics",
+   "amounts": [
+    6500.0
+   ]
+  },
+  {
+   "label": "Coach - Basketball Varsity Asst. Athletics",
+   "amounts": [
+    3500.0
+   ]
+  },
+  {
+   "label": "Coach - Cheerleader Freshman Fine Arts",
+   "amounts": [
+    2500.0
+   ]
+  },
+  {
+   "label": "Coach - Cheerleader JV Fine Arts",
+   "amounts": [
+    2500.0
+   ]
+  },
+  {
+   "label": "Coach - Cheerleader V Fine Arts",
+   "amounts": [
+    5000.0
+   ]
+  },
+  {
+   "label": "Coach - Cross Country Asst. Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Cross Country Head Athletics",
+   "amounts": [
+    4500.0
+   ]
+  },
+  {
+   "label": "Coach - FB Offensive/Defensive Coordinator Athletics",
+   "amounts": [
+    8000.0
+   ]
+  },
+  {
+   "label": "Coach - FB Special Teams Coordinator Athletics",
+   "amounts": [
+    6000.0
+   ]
+  },
+  {
+   "label": "Coach - Football 9th Head Athletics",
+   "amounts": [
+    3750.0
+   ]
+  },
+  {
+   "label": "Coach - Football 9th/JV Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Football Assistant Varsity Athletics",
+   "amounts": [
+    4000.0
+   ]
+  },
+  {
+   "label": "Coach - Football Operations Athletics",
+   "amounts": [
+    6000.0
+   ]
+  },
+  {
+   "label": "Coach - Golf Asst. Coach Athletics",
+   "amounts": [
+    3500.0
+   ]
+  },
+  {
+   "label": "Coach - Golf Boys/Girls Athletics",
+   "amounts": [
+    6000.0
+   ]
+  },
+  {
+   "label": "Coach - Golf Travel Athletics",
+   "amounts": [
+    1000.0
+   ]
+  },
+  {
+   "label": "Coach - Powerlifting Asst. Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Powerlifting Head Athletics",
+   "amounts": [
+    5000.0
+   ]
+  },
+  {
+   "label": "Coach - Soccer Asst. Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Soccer Head Athletics",
+   "amounts": [
+    6500.0
+   ]
+  },
+  {
+   "label": "Coach - Softball Asst. Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Softball Head Athletics",
+   "amounts": [
+    6500.0
+   ]
+  },
+  {
+   "label": "Coach - Softball Varsity Asst. Athletics",
+   "amounts": [
+    3500.0
+   ]
+  },
+  {
+   "label": "Coach - Strenght Coach Head Athletics",
+   "amounts": [
+    4000.0
+   ]
+  },
+  {
+   "label": "Coach - Swimming Asst Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Swimming Head Athletics",
+   "amounts": [
+    7500.0
+   ]
+  },
+  {
+   "label": "Coach - Tennis Asst. Athletics",
+   "amounts": [
+    4000.0
+   ]
+  },
+  {
+   "label": "Coach - Tennis Head Athletics",
+   "amounts": [
+    7000.0
+   ]
+  },
+  {
+   "label": "Coach - Track Asst. Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Track Head Athletics",
+   "amounts": [
+    5000.0
+   ]
+  },
+  {
+   "label": "Coach - Track Pole Vault Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Volleyball 9th/JV Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Volleyball Head Athletics",
+   "amounts": [
+    6500.0
+   ]
+  },
+  {
+   "label": "Coach - Volleyball Varsity Asst. Athletics",
+   "amounts": [
+    3500.0
+   ]
+  },
+  {
+   "label": "Coach - Wrestling Asst. Athletics",
+   "amounts": [
+    3000.0
+   ]
+  },
+  {
+   "label": "Coach - Wrestling Head Athletics",
+   "amounts": [
+    5000.0
+   ]
+  },
+  {
+   "label": "CTE Stipends - Culinary Arts Academics",
+   "amounts": [
+    2500.0
+   ]
+  },
+  {
+   "label": "CTE Stipends - Culinary Arts Asst. Academics",
+   "amounts": [
+    1250.0
+   ]
+  },
+  {
+   "label": "CTE Stipends - Cybersecurity Academics",
+   "amounts": [
+    2000.0
+   ]
+  },
+  {
+   "label": "CTE Stipends - ESports Academics",
+   "amounts": [
+    1250.0
+   ]
+  },
+  {
+   "label": "CTE Stipends - INCubatoredu Sponsor Academics",
+   "amounts": [
+    1250.0
+   ]
+  },
+  {
+   "label": "CTE Stipends - Robotics Competitive Team Coach Academics",
+   "amounts": [
+    1500.0
+   ]
+  },
+  {
+   "label": "CTE Stipends - Robotics Instructor Academics",
+   "amounts": [
+    1000.0
+   ]
+  },
+  {
+   "label": "DI Facilitator Academics",
+   "amounts": [
+    350.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133",
+ "label_defects": "nhãn dính tên nhóm (Athletics, Academics); DI Facilitator in ở cột khác, chưa rõ nghĩa cột"
+}

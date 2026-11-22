@@ -1,0 +1,145 @@
+{
+ "id": "4823640-p12",
+ "nces_id": "4823640",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44906708853-s10",
+  "asset": "4823640-fd8fe32f2318.pdf",
+  "url": "https://resources.finalsite.net/images/v1785937561/houstonisdorg/kcoex7orhs68jacblaer/2026-2027_StipendsandExtraDuty.pdf",
+  "sha256": "fd8fe32f2318641392a277a3d320ba57441aedda1bcefb01578eb55c1573f70c"
+ },
+ "page": 12,
+ "school_year": "2026-27",
+ "columns": [
+  "Amount"
+ ],
+ "rows": [
+  {
+   "label": "Academic Coach (MS/HS)",
+   "amounts": [
+    800.0
+   ]
+  },
+  {
+   "label": "Newspaper Sponsor HS",
+   "amounts": [
+    800.0
+   ]
+  },
+  {
+   "label": "Newspaper Sponsor MS",
+   "amounts": [
+    800.0
+   ]
+  },
+  {
+   "label": "Yearbook Sponsor HS",
+   "amounts": [
+    800.0
+   ]
+  },
+  {
+   "label": "Yearbook Sponsor MS",
+   "amounts": [
+    800.0
+   ]
+  },
+  {
+   "label": "Robotics HS",
+   "amounts": [
+    800.0
+   ]
+  },
+  {
+   "label": "Speech/Debate Sponsor MS",
+   "amounts": [
+    1010.0
+   ]
+  },
+  {
+   "label": "Speech/Debate Sponsor HS",
+   "amounts": [
+    1930.0
+   ]
+  },
+  {
+   "label": "Band Director HS Up to",
+   "amounts": [
+    16000.0
+   ]
+  },
+  {
+   "label": "Band Director MS Up to",
+   "amounts": [
+    8000.0
+   ]
+  },
+  {
+   "label": "Band Director, Assistant HS Up to",
+   "amounts": [
+    10000.0
+   ]
+  },
+  {
+   "label": "Band Director, Assistant MS Up to",
+   "amounts": [
+    6000.0
+   ]
+  },
+  {
+   "label": "Choral Director HS Up to",
+   "amounts": [
+    10000.0
+   ]
+  },
+  {
+   "label": "Choral Director MS Up to",
+   "amounts": [
+    7500.0
+   ]
+  },
+  {
+   "label": "Orchestra/Guitar Director HS Up to",
+   "amounts": [
+    10000.0
+   ]
+  },
+  {
+   "label": "Orchestra Director MS Up to",
+   "amounts": [
+    7500.0
+   ]
+  },
+  {
+   "label": "Piano Director HS Up to",
+   "amounts": [
+    4500.0
+   ]
+  },
+  {
+   "label": "Piano/Mariachi Director MS Up to",
+   "amounts": [
+    4000.0
+   ]
+  },
+  {
+   "label": "Drama/Theater Director HS Up to",
+   "amounts": [
+    7500.0
+   ]
+  },
+  {
+   "label": "Technical Director HS Up to",
+   "amounts": [
+    4500.0
+   ]
+  },
+  {
+   "label": "Drama/Theatre Director MS Up to",
+   "amounts": [
+    6000.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

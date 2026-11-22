@@ -1,7 +1,7 @@
 # Bàn giao — 2026-11-22
 
 Tệp này ghi trạng thái dự án để một phiên Claude khác làm tiếp. Đọc thêm `AGENTS.md`,
-`docs/PLAN.md` và `docs/DECISIONS.md` (mới nhất là D-132).
+`docs/PLAN.md` và `docs/DECISIONS.md` (mới nhất là D-134).
 
 ## 1. Ràng buộc chủ dự án đã đặt
 
@@ -160,9 +160,10 @@ Khi nhận một file .zip:
 3. **OCR bản scan Michigan:** nhiều bảng vẫn chỉ có 1/3 lượt OCR khớp. Bảng lớn đọc ra các mảnh
    khác nhau ở mỗi lượt, ví dụ Swan Valley.
 4. **D-039:** bảng lương hiệu trưởng và quản lý (không lấy superintendent).
-5. **Bảng trải nhiều trang**, và bộ nhập Maryland (mục 6; cần chủ dự án quyết vì robots.txt).
+5. **Bảng trải nhiều trang.** Maryland (MSDE): không lấy (D-134).
 6. **Công đoạn 11:**
-   - bộ chuẩn 20 bảng cho phụ cấp và dạy thay;
+   - bộ chuẩn 20 bảng cho lương dạy thay (phụ cấp HLV đã có, D-133; lần đo sau nên chọn 20 bảng
+     mới vì bộ hiện tại đã dùng để sửa bộ đọc);
    - thêm bang cho y tá công chức. Ohio, Bắc Carolina, Iowa, Michigan, Oregon cần hai tài liệu
      (danh sách ngạch kèm bậc và bảng bậc lương, như Kansas). Virginia chỉ có dải lương theo band,
      rất rộng.

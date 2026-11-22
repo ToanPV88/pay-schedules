@@ -1,0 +1,74 @@
+{
+ "id": "0600065-p3",
+ "nces_id": "0600065",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s8",
+  "asset": "0600065-bddda69684bc.pdf",
+  "url": "https://resources.finalsite.net/images/v1782920886/dinubak12caus/ad8alg5uld1ctu4syyn1/CoachingSalarySchedule2026-27.pdf",
+  "sha256": "bddda69684bcc72afd8818ccb7b4f3ac6eea583349a3d2cbfc1c1070d7bd9084"
+ },
+ "page": 3,
+ "school_year": "2026-27",
+ "columns": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5"
+ ],
+ "rows": [
+  {
+   "label": "Basketball - mens",
+   "amounts": [
+    3505,
+    3760,
+    4015,
+    4270,
+    4525
+   ]
+  },
+  {
+   "label": "Basketball - womens",
+   "amounts": [
+    3505,
+    3760,
+    4015,
+    4270,
+    4525
+   ]
+  },
+  {
+   "label": "Football (2)",
+   "amounts": [
+    3505,
+    3760,
+    4015,
+    4270,
+    4525
+   ]
+  },
+  {
+   "label": "Soccer - mens",
+   "amounts": [
+    3505,
+    3760,
+    4015,
+    4270,
+    4525
+   ]
+  },
+  {
+   "label": "Soccer - womens",
+   "amounts": [
+    3505,
+    3760,
+    4015,
+    4270,
+    4525
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133",
+ "label_defects": "chữ dọc D/H/S dính vào nhãn"
+}

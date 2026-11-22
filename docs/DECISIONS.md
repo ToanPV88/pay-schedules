@@ -1563,3 +1563,37 @@ quyết định thay thế thì ghi mục mới và trỏ về mục cũ.
   phía trên nên mọi lưới đều thành 2028-29 và trượt kiểm tra `school_year`.
 - Năm học của một lưới nay là năm của dòng gần nhất phía trên (trong 12 dòng) chỉ ghi đúng một năm;
   dòng ghi nhiều năm thì bỏ qua cách này và làm như cũ. Bộ đọc lên @20.
+
+## D-133: Bộ chuẩn 20 bảng phụ cấp HLV và bộ đọc phụ cấp @4
+
+- Ngày: 2026-11-23. PLAN (Công đoạn 11, nghiệm thu đợt 1) đòi 20 bảng chuẩn, ≥ 99% ô đúng. Chọn
+  ngẫu nhiên (seed 20261123) mỗi học khu một bảng trong 71 học khu có bảng sẽ publish từ các
+  Release crawl phụ cấp (`docs-stipend-*`), không chọn theo cỡ bảng. Mỗi bảng được so từng ô với
+  ảnh trang (pdftoppm); ô thiếu trên bảng sẽ publish cũng tính là sai. Lưu ở
+  `pipeline/gold-stipend/`, chạy bằng `pay-pipeline extra-pay-eval`, và trong workflow `PDF eval`.
+- Lần đo đầu (bộ đọc @3): mọi số tiền đã publish đều đúng, nhưng 7/20 bảng thiếu hàng hoặc cột
+  (619/675 ô, 91,7%) và một bảng sai năm học. Sửa ở bộ đọc @4:
+  - hai danh sách in cạnh nhau trên một trang được đọc cả hai;
+  - dấu "$" in tách khỏi số ("$ 4,528 $ 3,280") không cắt hàng;
+  - dấu chú thích trước nhãn ("*Bus Duty") không làm mất hàng; "Approved" trong nhãn không còn
+    bị coi là chân trang (chỉ "board approved", "approved by/on");
+  - hàng cuối bị một đoạn mô tả dài tách ra được nối lại vào bảng;
+  - danh sách theo bậc ("LEVEL II $4,136" trên danh sách vị trí) được đọc thành một bảng;
+  - chữ bậc dưới tên môn ("A Girls" dưới "BASKETBALL") thành "Basketball A Girls";
+  - cột thứ hai chỉ một số vị trí có ("Assistant") không làm bảng bị loại khi mọi hàng có cột
+    đầu;
+  - "Effective 7/1/2026" trên trang cho năm học 2026-27 khi muộn hơn năm in ở chỗ khác.
+- Sau khi sửa: 675/675 ô đúng, 0 bảng sai được publish. Bộ chuẩn này đã dùng để sửa bộ đọc nên
+  không còn là phép đo độc lập; lần đo sau nên chọn thêm 20 bảng mới.
+- Lỗi nhãn còn lại (không tính vào ô): mục con gộp mất tên mục (HS/MS), chữ dọc dính vào nhãn,
+  tiêu đề bảng sai; ghi ở `label_defects` trong từng tệp chuẩn.
+
+## 
+
+Kiểm tra hồi quy trên toàn bộ 372 tài liệu phụ cấp (so với @3): bảng mất đi chỉ còn ở các tài liệu có tên cá nhân (0629540, đúng ra phải bỏ), bảng nhiều cột thiếu ô (3703330, 5308020: trước chỉ đăng cột đầu, có khi là số theo tháng) và một bảng có nhãn sai ("10 + Yrs"). Thêm luật: sau các số có "$" tách rời, một số trơn là số đếm; số dòng trước số tiền có "$" bị bỏ; dòng chú thích có dấu * đọc như câu bị bỏ; nhãn bị xuống dòng chỉ ghép với dòng số có "$" hoặc dấu phẩy.
+
+D-134: Không lấy file lương giáo viên của MSDE (Maryland)
+
+- Ngày: 2026-11-23. robots.txt của site MSDE cho máy tải chung đọc nhưng chặn riêng các bot AI.
+  Chủ dự án chọn không lấy file đó, kể cả bằng User-Agent của pipeline. Maryland chỉ có học khu
+  nào tự đăng bảng lương trên site của mình.

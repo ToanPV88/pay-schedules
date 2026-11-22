@@ -1,0 +1,157 @@
+{
+ "id": "0609780-p1",
+ "nces_id": "0609780",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s19",
+  "asset": "0609780-9a85f5284f42.pdf",
+  "url": "https://d16k74nzx9emoe.cloudfront.net/498d39a7-8f48-4a5f-ab93-58f2e7ac1f0f/Extra%20Duty%20Stipends%2026-27.pdf",
+  "sha256": "9a85f5284f4239bc16aa86e871ededcdc982ff04fe1e2faeac223bba84a8c844"
+ },
+ "page": 1,
+ "school_year": "2026-27",
+ "columns": [
+  "Compensation"
+ ],
+ "rows": [
+  {
+   "label": "Basketball A Girls",
+   "amounts": [
+    3013
+   ]
+  },
+  {
+   "label": "Basketball B Girls",
+   "amounts": [
+    3013
+   ]
+  },
+  {
+   "label": "Basketball C Girls",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "Basketball A Boys",
+   "amounts": [
+    3013
+   ]
+  },
+  {
+   "label": "Basketball B Boys",
+   "amounts": [
+    3013
+   ]
+  },
+  {
+   "label": "Basketball C Boys",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "Volleyball A",
+   "amounts": [
+    3013
+   ]
+  },
+  {
+   "label": "Volleyball B",
+   "amounts": [
+    3013
+   ]
+  },
+  {
+   "label": "Volleyball C",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "Soccer A",
+   "amounts": [
+    3013
+   ]
+  },
+  {
+   "label": "Soccer B",
+   "amounts": [
+    3013
+   ]
+  },
+  {
+   "label": "Soccer C",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "Softball A",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "Softball B",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "Baseball A",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "Baseball B",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "Track A",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "Track B",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "FLAG FOOTBALL",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "Yearbook A Middle School",
+   "amounts": [
+    3013
+   ]
+  },
+  {
+   "label": "Yearbook B Elementary",
+   "amounts": [
+    1848
+   ]
+  },
+  {
+   "label": "SPORTS COORDINATOR",
+   "amounts": [
+    1768
+   ]
+  },
+  {
+   "label": "CHESS",
+   "amounts": [
+    3013
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

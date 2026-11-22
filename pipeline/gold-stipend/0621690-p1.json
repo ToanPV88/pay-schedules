@@ -1,0 +1,493 @@
+{
+ "id": "0621690-p1",
+ "nces_id": "0621690",
+ "district": "",
+ "document": {
+  "release": "docs-stipend-44909286295-s4",
+  "asset": "0621690-cb02a20ae750.pdf",
+  "url": "https://resources.finalsite.net/images/v1774366672/lusdnet/te0seijnaqzoyo7bswkg/extradutystiphenappendixB11525.pdf",
+  "sha256": "cb02a20ae7502121a584ee388702a6ea96a7f9b8ce9cfbe247cdccdae760f7e0"
+ },
+ "page": 1,
+ "school_year": "2025-26",
+ "columns": [
+  "Column 1",
+  "Column 2",
+  "Column 3"
+ ],
+ "rows": [
+  {
+   "label": "Badminton M",
+   "amounts": [
+    3589.0,
+    3811.0,
+    4033.0
+   ]
+  },
+  {
+   "label": "Badminton W",
+   "amounts": [
+    3589.0,
+    3811.0,
+    4033.0
+   ]
+  },
+  {
+   "label": "Baseball (varsity)",
+   "amounts": [
+    4846.0,
+    5069.0,
+    5290.0
+   ]
+  },
+  {
+   "label": "Baseball (asst.)",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Baseball (soph)",
+   "amounts": [
+    3957.0,
+    4176.0,
+    4399.0
+   ]
+  },
+  {
+   "label": "Baseball (frosh)",
+   "amounts": [
+    3513.0,
+    3726.0,
+    3957.0
+   ]
+  },
+  {
+   "label": "Basketball (varsity) M",
+   "amounts": [
+    4918.0,
+    5143.0,
+    5359.0
+   ]
+  },
+  {
+   "label": "Basketball (asst.) M",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Basketball (varsity) W",
+   "amounts": [
+    4918.0,
+    5143.0,
+    5359.0
+   ]
+  },
+  {
+   "label": "Basketball (asst.) W",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Basketball (soph) M",
+   "amounts": [
+    4033.0,
+    4256.0,
+    4481.0
+   ]
+  },
+  {
+   "label": "Basketball (soph) W",
+   "amounts": [
+    4033.0,
+    4256.0,
+    4481.0
+   ]
+  },
+  {
+   "label": "Basketball (frosh) M",
+   "amounts": [
+    3589.0,
+    3811.0,
+    4033.0
+   ]
+  },
+  {
+   "label": "Basketball (frosh) W",
+   "amounts": [
+    3589.0,
+    3811.0,
+    4033.0
+   ]
+  },
+  {
+   "label": "Cross Country M",
+   "amounts": [
+    3880.0,
+    4106.0,
+    4325.0
+   ]
+  },
+  {
+   "label": "Cross Country W",
+   "amounts": [
+    3880.0,
+    4106.0,
+    4325.0
+   ]
+  },
+  {
+   "label": "Cross Country (asst.)",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Football (varsity)",
+   "amounts": [
+    5810.0,
+    6033.0,
+    6251.0
+   ]
+  },
+  {
+   "label": "Football (asst.)",
+   "amounts": [
+    4918.0,
+    5143.0,
+    5359.0
+   ]
+  },
+  {
+   "label": "Football (head soph)",
+   "amounts": [
+    4918.0,
+    5143.0,
+    5359.0
+   ]
+  },
+  {
+   "label": "Football (soph asst.)",
+   "amounts": [
+    4033.0,
+    4256.0,
+    4481.0
+   ]
+  },
+  {
+   "label": "Football (head frosh)",
+   "amounts": [
+    4033.0,
+    4256.0,
+    4481.0
+   ]
+  },
+  {
+   "label": "Football (frosh asst.)",
+   "amounts": [
+    3589.0,
+    3811.0,
+    4033.0
+   ]
+  },
+  {
+   "label": "Girls Flag Football (varsity)",
+   "amounts": [
+    3589.0,
+    3811.0,
+    4033.0
+   ]
+  },
+  {
+   "label": "Girls Flag Football (j.v.)",
+   "amounts": [
+    3439.0,
+    3661.0,
+    3880.0
+   ]
+  },
+  {
+   "label": "Girls Flag Football (asst. v & j.v.)",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Golf M",
+   "amounts": [
+    3513.0,
+    3726.0,
+    3957.0
+   ]
+  },
+  {
+   "label": "Golf W",
+   "amounts": [
+    3513.0,
+    3726.0,
+    3957.0
+   ]
+  },
+  {
+   "label": "La Crosse (varsity)",
+   "amounts": [
+    3880.0,
+    4106.0,
+    4325.0
+   ]
+  },
+  {
+   "label": "La Crosse (j.v.)",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Soccer (varsity) M",
+   "amounts": [
+    3880.0,
+    4106.0,
+    4325.0
+   ]
+  },
+  {
+   "label": "Soccer (varsity) W",
+   "amounts": [
+    3880.0,
+    4106.0,
+    4325.0
+   ]
+  },
+  {
+   "label": "Soccer (j.v.) M",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Soccer (j.v.) W",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Softball (varsity)",
+   "amounts": [
+    4846.0,
+    5069.0,
+    5290.0
+   ]
+  },
+  {
+   "label": "Softball (j.v.)",
+   "amounts": [
+    3957.0,
+    4177.0,
+    4399.0
+   ]
+  },
+  {
+   "label": "Softball (asst.)",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Swimming M",
+   "amounts": [
+    4399.0,
+    4627.0,
+    4846.0
+   ]
+  },
+  {
+   "label": "Swimming W",
+   "amounts": [
+    4399.0,
+    4627.0,
+    4846.0
+   ]
+  },
+  {
+   "label": "Swimming (asst.) (dive)",
+   "amounts": [
+    3513.0,
+    3726.0,
+    3957.0
+   ]
+  },
+  {
+   "label": "Tennis M",
+   "amounts": [
+    3513.0,
+    3726.0,
+    3957.0
+   ]
+  },
+  {
+   "label": "Tennis W",
+   "amounts": [
+    3513.0,
+    3726.0,
+    3957.0
+   ]
+  },
+  {
+   "label": "Track (varsity) Head",
+   "amounts": [
+    4846.0,
+    5069.0,
+    5290.0
+   ]
+  },
+  {
+   "label": "Track (asst.)",
+   "amounts": [
+    3957.0,
+    4176.0,
+    4399.0
+   ]
+  },
+  {
+   "label": "Volleyball (varsity) M",
+   "amounts": [
+    4399.0,
+    4627.0,
+    4846.0
+   ]
+  },
+  {
+   "label": "Volleyball (varsity) W",
+   "amounts": [
+    4399.0,
+    4627.0,
+    4846.0
+   ]
+  },
+  {
+   "label": "Volleyball (j.v.) M",
+   "amounts": [
+    3439.0,
+    3661.0,
+    3880.0
+   ]
+  },
+  {
+   "label": "Volleyball (j.v.) W",
+   "amounts": [
+    3439.0,
+    3661.0,
+    3880.0
+   ]
+  },
+  {
+   "label": "Volleyball (frosh) M",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Volleyball (frosh) W",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Water Polo M",
+   "amounts": [
+    3880.0,
+    4106.0,
+    4325.0
+   ]
+  },
+  {
+   "label": "Water Polo W",
+   "amounts": [
+    3880.0,
+    4106.0,
+    4325.0
+   ]
+  },
+  {
+   "label": "Water Polo (asst. var & f/s)M",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Water Polo (asst. var & f/s) W",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "Wrestling (varsity)",
+   "amounts": [
+    4399.0,
+    4627.0,
+    4846.0
+   ]
+  },
+  {
+   "label": "Wrestling (asst.)",
+   "amounts": [
+    3513.0,
+    3726.0,
+    3957.0
+   ]
+  },
+  {
+   "label": "Esports (per season: fall,spring)",
+   "amounts": [
+    3001.0,
+    3216.0,
+    3443.0
+   ]
+  },
+  {
+   "label": "VOHS Coach per sport)",
+   "amounts": [
+    1438.0,
+    1677.0,
+    1996.0
+   ]
+  },
+  {
+   "label": "VOHS Asst Coach per sport)",
+   "amounts": [
+    719.0,
+    878.0,
+    1039.0
+   ]
+  }
+ ],
+ "checked": "2026-11-23: so từng ô với ảnh trang (pdftoppm), D-133"
+}

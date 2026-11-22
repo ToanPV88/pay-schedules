@@ -50,10 +50,36 @@ jobs:
         run: |
           uv run pay-pipeline pdf-eval --gold gold --docs "$GITHUB_WORKSPACE/gold-docs" \
             --report "$GITHUB_WORKSPACE/out/gold-report.md"
+      - name: Download stipend gold documents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Bộ chuẩn phụ cấp HLV (D-133): tài liệu nằm trong docs.tar của Release crawl phụ cấp.
+          mkdir -p stipend-docs
+          python3 - <<'PY' > stipend-assets.txt
+          import json, pathlib
+          for p in sorted(pathlib.Path("pipeline/gold-stipend").glob("*.json")):
+              d = json.loads(p.read_text())["document"]
+              print(d["release"], d["asset"], d["sha256"])
+          PY
+          for release in $(cut -d' ' -f1 stipend-assets.txt | sort -u); do
+            gh release download "$release" --pattern docs.tar --output "$RUNNER_TEMP/docs.tar" --clobber
+            tar -xf "$RUNNER_TEMP/docs.tar" -C stipend-docs --no-same-owner --no-same-permissions \
+              $(awk -v r="$release" '$1 == r {print $2}' stipend-assets.txt)
+          done
+          while read -r release asset sha; do
+            echo "$sha  stipend-docs/$asset" | sha256sum -c --quiet
+          done < stipend-assets.txt
+      - name: Evaluate stipends
+        working-directory: pipeline
+        run: |
+          uv run pay-pipeline extra-pay-eval --gold gold-stipend --docs "$GITHUB_WORKSPACE/stipend-docs" \
+            --report "$GITHUB_WORKSPACE/out/stipend-gold-report.md"
       - name: Summary
         if: always()
         run: |
           if [ -f out/gold-report.md ]; then cat out/gold-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f out/stipend-gold-report.md ]; then cat out/stipend-gold-report.md >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: report
