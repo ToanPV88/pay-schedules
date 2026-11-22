@@ -207,7 +207,8 @@ def _tidy(name: str) -> str | None:
     name = re.sub(r"^(?:and|&)\s+(?:the\s+)?", "", name, flags=re.I)
     name = re.split(
         r"\s+(?:registered nurses?|rn|bargaining|professional unit|technical unit|"
-        r"unit\b|local\s+\d|for the period|effective)",
+        r"unit\b|local\s+\d|for the period|effective|"
+        r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d)",
         name,
         flags=re.I,
     )[0]

@@ -44,6 +44,12 @@ def read_dir(docs: Path, manifest: Path, release_tag: str) -> list[dict[str, Any
     return out
 
 
+def _doc_year(r: dict[str, Any]) -> int | None:
+    """The last year of the contract term in its file name or URL ("CBA-2025-2028")."""
+    years = [int(y) for y in re.findall(r"20[1-3]\d", f"{r['url']} {r['asset_name']}")]
+    return max(years) if years else None
+
+
 def latest_year(table: dict[str, Any], url: str) -> int | None:
     dates = [d for c in table["columns"] if (d := nr.header_date(c.replace("Effective ", "")))]
     if dates:
@@ -61,23 +67,48 @@ def table_title(t: dict[str, Any], r: dict[str, Any]) -> str:
     text = f"{r['asset_name']} {r['url']} {t.get('context', '')}"
     if re.search(r"\bLPN\b|practical nurse", text, re.I):
         return "LPN hourly wage scale"
-    return "RN hourly wage scale"
+    return "Nurse hourly wage scale"
 
 
 def unit_name(name: str) -> str:
     return re.sub(r"\s+(Local Unit|LU)$", "", name.strip()).strip() or name
 
 
+_NOT_RN = re.compile(
+    r"pharm|therap|technolog|technician|\btechs?\b|respirator|radiolog|laborator|\bservice\b|"
+    r"maintenance|clerical|\blpns?\b|practical nurse|\baides?\b|assistant|housekeep|dietar|"
+    r"transport|paramedic|\bemts?\b|\bcna\b|navigator|secretar|\bclerk",
+    re.I,
+)
+
+
+def is_rn(t: dict[str, Any], r: dict[str, Any]) -> bool:
+    """A registered nurse scale: no other job in the column headers, the lines above the table,
+    or the document's name (a technical or service unit's contract)."""
+    text = " ".join([*t["columns"], t.get("context", "")[-200:], r["asset_name"], r["url"]])
+    return not _NOT_RN.search(text)
+
+
 def choose(readings: list[dict[str, Any]]) -> dict[tuple[str, str], list[dict[str, Any]]]:
-    """Per unit (state, slug): its passing, current tables, duplicates dropped, at most four."""
+    """Per unit (state, slug): the RN tables of its newest contract that pass every check,
+    duplicates dropped, at most four."""
+    newest: dict[tuple[str, str], int] = {}
+    for r in readings:
+        key = (r["unit"]["state"], r["unit"]["slug"])
+        for t in r["tables"]:
+            year = latest_year(t, r["url"])
+            if not t["problems"] and year is not None and is_rn(t, r):
+                newest[key] = max(newest.get(key, 0), _doc_year(r) or year)
     out: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for r in readings:
         unit = r["unit"]
         key = (unit["state"], unit["slug"])
         for t in r["tables"]:
             year = latest_year(t, r["url"])
-            if t["problems"] or year is None or year < MIN_YEAR:
+            if t["problems"] or year is None or year < MIN_YEAR or not is_rn(t, r):
                 continue
+            if (_doc_year(r) or year) < newest.get(key, 0):
+                continue  # an older contract of the same unit
             chosen = out.setdefault(key, [])
             last = chosen[-1] if chosen else None
             if (
@@ -138,9 +169,10 @@ def employers_sql(readings: list[dict[str, Any]]) -> tuple[list[str], list[str]]
                 f" {t['page']}, {quote(r['sha256'])}, {quote(r['release_tag'])},"
                 f" {quote(r['asset_name'])}, {quote(r['fetched_at'])})"
             )
+            blank = "Hourly rate" if len(t["columns"]) == 1 else ""
             cells += [
                 (unit["state"], unit["slug"], pos, i + 1, row["label"], j + 1,
-                 t["columns"][j] or f"Column {j + 1}", round(v * 100))
+                 t["columns"][j] or blank, round(v * 100))
                 for i, row in enumerate(t["rows"])
                 for j, v in enumerate(row["rates"])
             ]  # fmt: skip

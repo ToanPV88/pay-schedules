@@ -133,7 +133,7 @@ def column_label(text: str) -> str:
     if re.search(r"\bcurrent\b", low):
         return "Current"
     words = text.split()
-    if 0 < len(words) <= 4 and re.search(r"[A-Za-z0-9]", text):
+    if 0 < len(words) <= 4 and re.search(r"[A-Za-z]{2}", text):
         return text
     return ""
 
