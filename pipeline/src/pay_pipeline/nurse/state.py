@@ -62,7 +62,9 @@ SOURCES = (
 )  # fmt: skip
 
 
-def fetch(sources: tuple[StateSource, ...], fetcher: PoliteFetcher, docs: Path) -> list[dict[str, Any]]:
+def fetch(
+    sources: tuple[StateSource, ...], fetcher: PoliteFetcher, docs: Path
+) -> list[dict[str, Any]]:
     """Download every document of every source. Returns manifest entries; a failed URL is
     recorded with its error instead of a file."""
     files: list[dict[str, Any]] = []
