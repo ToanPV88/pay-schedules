@@ -13,7 +13,7 @@ on:
         description: Số đơn vị tối đa mỗi công đoàn (để trống = tất cả)
         default: ""
       only:
-        description: Chỉ các công đoàn này (vd. mna-ma,hpae); để trống = tất cả
+        description: Chỉ các công đoàn này (vd. mna-ma,hpae; state = bảng lương bang, D-130); để trống = tất cả công đoàn
         default: ""
       target:
         description: preview hoặc production
@@ -77,8 +77,8 @@ jobs:
         run: |
           set -euo pipefail
           docs="$RUNNER_TEMP/out/docs"; pack="$RUNNER_TEMP/pack"; mkdir -p "$pack"
-          if find "$docs" -maxdepth 1 -name '*.pdf' | grep -q .; then
-            (cd "$docs" && find . -maxdepth 1 -name '*.pdf' -printf '%f\n' | sort | tar -cf "$pack/docs.tar" -T -)
+          if find "$docs" -maxdepth 1 \( -name '*.pdf' -o -name '*.html' \) | grep -q .; then
+            (cd "$docs" && find . -maxdepth 1 \( -name '*.pdf' -o -name '*.html' \) -printf '%f\n' | sort | tar -cf "$pack/docs.tar" -T -)
           fi
           cp "$docs/manifest.json" "$RUNNER_TEMP/out/units.json" "$pack/"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
