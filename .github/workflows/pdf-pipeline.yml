@@ -71,6 +71,7 @@ jobs:
       shards: ${{ steps.split.outputs.shards }}
       deadline: ${{ steps.key.outputs.deadline }}
       manual: ${{ steps.key.outputs.manual }}
+      extra: ${{ steps.key.outputs.extra }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,6 +90,12 @@ jobs:
             IDS_FILE=$(get ids_file "")
             MANUAL_RELEASE=$(get manual_release "")
             REREAD_DRAFTS=$(get reread_drafts False)
+            EXTRA_DOCS=$(get extra_docs False)
+          fi
+          # Tài liệu đã tải khi crawl phụ cấp và lương dạy thay (Release docs-stipend-*), D-131.
+          [[ "${EXTRA_DOCS:-False}" =~ ^(True|False)$ ]] || { echo "::error::extra_docs sai"; exit 1; }
+          if [ "${EXTRA_DOCS:-False}" = True ] && { [ -n "${MANUAL_RELEASE:-}" ] || [ -n "${IDS_FILE:-}" ]; }; then
+            echo "::error::extra_docs không dùng cùng manual_release hoặc ids_file"; exit 1
           fi
           [[ "${REREAD_DRAFTS:-False}" =~ ^(True|False)$ ]] || { echo "::error::reread_drafts sai"; exit 1; }
           # File tải tay (D-051): danh sách nces_id,file,url nằm trên main, files.tar trên nhánh manual-files/<tên>.
@@ -112,9 +119,9 @@ jobs:
             git merge-base --is-ancestor HEAD origin/main || { echo "::error::production chỉ từ main"; exit 1; }
           fi
           tag="docs-${TARGET}-$(date -u +%Y%m%d)-${RUN_ID}"
-          { echo "tag=$tag"; echo "deadline=$DEADLINE"; echo "manual=${MANUAL_RELEASE:-}"; } >> "$GITHUB_OUTPUT"
+          { echo "tag=$tag"; echo "deadline=$DEADLINE"; echo "manual=${MANUAL_RELEASE:-}"; echo "extra=${EXTRA_DOCS:-False}"; } >> "$GITHUB_OUTPUT"
           [[ "${SEEDED_ONLY:-False}" =~ ^(True|False)$ ]] || { echo "::error::seeded_only sai"; exit 1; }
-          { echo "LIMIT=$LIMIT"; echo "RERUN=$RERUN"; echo "ONLY_STATE=$ONLY_STATE"; echo "SHARDS=$SHARDS"; echo "SEEDED_ONLY=${SEEDED_ONLY:-False}"; echo "IDS_FILE=${IDS_FILE:-}"; echo "REREAD_DRAFTS=${REREAD_DRAFTS:-False}"; echo "MANUAL_RELEASE=${MANUAL_RELEASE:-}"; } >> "$GITHUB_ENV"
+          { echo "LIMIT=$LIMIT"; echo "RERUN=$RERUN"; echo "ONLY_STATE=$ONLY_STATE"; echo "SHARDS=$SHARDS"; echo "SEEDED_ONLY=${SEEDED_ONLY:-False}"; echo "IDS_FILE=${IDS_FILE:-}"; echo "REREAD_DRAFTS=${REREAD_DRAFTS:-False}"; echo "MANUAL_RELEASE=${MANUAL_RELEASE:-}"; echo "EXTRA_DOCS=${EXTRA_DOCS:-False}"; } >> "$GITHUB_ENV"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -126,6 +133,20 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           (cd pipeline && uv sync --locked --no-dev)
+      - name: List documents of the extra pay crawls
+        if: env.EXTRA_DOCS == 'True'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/inputs/extra"
+          gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/docs-stipend-" --paginate --jq '.[].ref' \
+            | sed 's#refs/tags/##' | sort > "$GITHUB_WORKSPACE/inputs/extra-tags.txt"
+          while read -r tag; do
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" -p manifest.json -O "$GITHUB_WORKSPACE/inputs/extra/$tag.json" \
+              || echo "::warning::không tải được $tag"
+          done < "$GITHUB_WORKSPACE/inputs/extra-tags.txt"
+          python3 pipeline/scripts/extra_docs_csv.py "$GITHUB_WORKSPACE/inputs/extra" "$GITHUB_WORKSPACE/inputs/extra-docs.csv" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Read queue from D1
         working-directory: apps/web
         env:
@@ -150,8 +171,13 @@ jobs:
             filter="$filter AND d.nces_id IN ($ids)"
             rerun="SELECT status FROM district_pipeline"
           fi
+          if [ "$EXTRA_DOCS" = True ]; then
+            ids=$(python3 -c 'import csv,sys; print(",".join(sorted({"\x27"+r["nces_id"]+"\x27" for r in csv.DictReader(open(sys.argv[1]))})))' "$GITHUB_WORKSPACE/inputs/extra-docs.csv")
+            filter="$filter AND d.nces_id IN ($ids)"
+            rerun="SELECT status FROM district_pipeline"
+          fi
           drafts="SELECT 1 FROM schedules s WHERE s.district_id = d.id AND s.status = 'draft'"
-          if [ -n "${MANUAL_RELEASE:-}" ]; then
+          if [ -n "${MANUAL_RELEASE:-}" ] || [ "$EXTRA_DOCS" = True ]; then
             # File tải tay là tài liệu mới: đọc cả học khu đang có bảng nháp chờ duyệt (D-051).
             drafts="SELECT 1 WHERE 0"
           fi
@@ -201,6 +227,7 @@ jobs:
       SHARD: ${{ matrix.shard }}
       DEADLINE: ${{ needs.plan.outputs.deadline }}
       MANUAL_RELEASE: ${{ needs.plan.outputs.manual }}
+      EXTRA_DOCS: ${{ needs.plan.outputs.extra }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
@@ -222,6 +249,16 @@ jobs:
           git fetch --quiet --depth 1 origin "refs/heads/manual-files/$MANUAL_RELEASE"
           git show FETCH_HEAD:files.tar > "$RUNNER_TEMP/files.tar"
           tar -xf "$RUNNER_TEMP/files.tar" -C "$GITHUB_WORKSPACE/manual" --no-same-owner --no-same-permissions
+      - name: Get documents of the extra pay crawls
+        if: env.EXTRA_DOCS == 'True'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while read -r tag; do
+            mkdir -p "$GITHUB_WORKSPACE/manual/$tag"
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" -p docs.tar -O "$RUNNER_TEMP/docs.tar" || continue
+            tar -xf "$RUNNER_TEMP/docs.tar" -C "$GITHUB_WORKSPACE/manual/$tag" --no-same-owner --no-same-permissions
+          done < "$GITHUB_WORKSPACE/inputs/extra-tags.txt"
       - name: Discover, fetch, classify
         working-directory: pipeline
         env:
@@ -232,6 +269,9 @@ jobs:
           manual=()
           if [ -n "$MANUAL_RELEASE" ]; then
             manual=(--manual "sources/$MANUAL_RELEASE.csv" --manual-dir "$GITHUB_WORKSPACE/manual")
+          fi
+          if [ "$EXTRA_DOCS" = True ]; then
+            manual=(--manual "$GITHUB_WORKSPACE/inputs/extra-docs.csv" --manual-dir "$GITHUB_WORKSPACE/manual")
           fi
           uv run pay-pipeline pdf-gather --queue "$GITHUB_WORKSPACE/inputs/queue-$SHARD.json" \
             --known "$GITHUB_WORKSPACE/inputs/known.json" --out "$GITHUB_WORKSPACE/work" --deadline-minutes "$DEADLINE" \

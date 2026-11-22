@@ -1544,3 +1544,14 @@ quyết định thay thế thì ghi mục mới và trỏ về mục cũ.
   teacher", "Long-term substitute teacher"…). Bỏ phí (fee, course, fingerprint), biên bản họp
   (motion, seconded) và mức của hiệu trưởng, y tá, nhân viên classified. Bộ nhập lên
   `substitute-lines@2` để đọc lại.
+
+## D-131: Đọc bảng lương giáo viên từ tài liệu của crawl phụ cấp và lương dạy thay
+
+- Ngày: 2026-11-22. Các lượt crawl phụ cấp HLV và lương dạy thay (Release `docs-stipend-*`) đã
+  tải nhiều hợp đồng lao động giáo viên, thường có cả bảng lương. `pdf-pipeline-run.json` có khóa
+  `extra_docs`: lượt chạy lấy manifest của mọi Release đó, lập danh sách `nces_id,file,url`
+  (`pipeline/scripts/extra_docs_csv.py`, chỉ PDF/DOCX/XLSX) và đọc các tệp như file tải tay
+  (D-051): không tải mạng, phân loại, đọc bảng, kiểm tra như mọi tài liệu khác.
+- Hàng đợi chỉ gồm học khu chưa có bảng lương giáo viên đã publish, kể cả học khu đang có bảng
+  nháp. Tài liệu đã đọc trước đây (cùng URL và sha256) không đọc lại. `extra_docs` không dùng cùng
+  `manual_release` hoặc `ids_file`.
