@@ -328,7 +328,8 @@ def _cmd_extra_pay_seeds(args: argparse.Namespace) -> int:
 def _cmd_nurse_crawl(args: argparse.Namespace) -> int:
     from pay_pipeline.nurse import crawl
 
-    results = crawl.crawl(Path(args.out), user_agent(), limit=args.limit)
+    only = set(args.only.split(",")) if args.only else None
+    results = crawl.crawl(Path(args.out), user_agent(), limit=args.limit, only=only)
     counts: dict[str, int] = {}
     for r in results:
         counts[r.status] = counts.get(r.status, 0) + 1
@@ -542,6 +543,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("nurse-crawl", help="Tải hợp đồng y tá từ trang công đoàn (PLAN 11, D-128)")
     p.add_argument("--out", required=True)
     p.add_argument("--limit", type=int, help="Số đơn vị tối đa mỗi công đoàn (thử)")
+    p.add_argument("--only", help="Chỉ các công đoàn này, mã cách nhau dấu phẩy (wsna,mna-ma)")
     p.set_defaults(func=_cmd_nurse_crawl)
 
     p = sub.add_parser("nurse-build", help="Đọc thang lương y tá, SQL cho D1 (PLAN 11, D-128)")

@@ -12,6 +12,9 @@ on:
       limit:
         description: Số đơn vị tối đa mỗi công đoàn (để trống = tất cả)
         default: ""
+      only:
+        description: Chỉ các công đoàn này (vd. mna-ma,hpae); để trống = tất cả
+        default: ""
       target:
         description: preview hoặc production
         default: preview
@@ -37,6 +40,7 @@ jobs:
     timeout-minutes: 240
     env:
       LIMIT: ${{ inputs.limit }}
+      ONLY: ${{ inputs.only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,6 +67,10 @@ jobs:
           if [ -n "${LIMIT:-}" ]; then
             [[ "$LIMIT" =~ ^[0-9]+$ ]] || { echo "::error::limit sai"; exit 1; }
             extra=(--limit "$LIMIT")
+          fi
+          if [ -n "${ONLY:-}" ]; then
+            [[ "$ONLY" =~ ^[a-z0-9,-]+$ ]] || { echo "::error::only sai"; exit 1; }
+            extra+=(--only "$ONLY")
           fi
           uv run --no-dev pay-pipeline nurse-crawl --out "$RUNNER_TEMP/out" "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Pack

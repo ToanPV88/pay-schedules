@@ -285,21 +285,28 @@ def crawl_site(site: Site, fetcher: PoliteFetcher, docs: Path) -> list[UnitResul
                 frontier.append((page_score(link), link.url))
     ranked = sorted((c for c in pdfs.values() if score_doc(c) >= 3), key=score_doc, reverse=True)
     by_employer: dict[str, UnitResult] = {}
+    tried: list[str] = []
     for link in ranked[: site.max_docs]:
         try:
             response = fetcher.get(link.url)
-        except FetchError:
+        except FetchError as exc:
+            tried.append(f"lỗi {exc}"[:160] + f" {link.url}"[:200])
             continue
         data = response.content
         if detect_kind(data) != "pdf":
+            tried.append(f"không phải PDF {link.url}"[:200])
             continue
         sha = hashlib.sha256(data).hexdigest()
         tmp = docs / f"tmp-{sha[:12]}.pdf"
         tmp.write_bytes(data)
-        employer = employer_from_cover(_cover_text(tmp))
+        cover = _cover_text(tmp)
+        employer = employer_from_cover(cover)
         if not employer:
+            flat = re.sub(r"\s+", " ", cover)[:160]
+            tried.append(f"không rõ tên: {link.url} | {flat}"[:400])
             tmp.unlink()
             continue
+        tried.append(f"{employer}: {link.url}"[:300])
         slug = slugify(employer)[:80]
         unit = by_employer.setdefault(
             slug, UnitResult(site.code, site.state, slug, employer, link.url)
@@ -318,9 +325,9 @@ def crawl_site(site: Site, fetcher: PoliteFetcher, docs: Path) -> list[UnitResul
                      "url": link.url, "union_name": site.name},
         })  # fmt: skip
     results = list(by_employer.values())
-    if not results:
-        results.append(UnitResult(site.code, site.state, "", "", home, "no_documents",
-                                  [f"{pages} trang, {len(pdfs)} PDF"]))  # fmt: skip
+    # One line per site, with what each tried PDF turned out to be: to tune the next run.
+    head = f"{pages} trang, {len(pdfs)} PDF, {len(ranked)} ứng viên"
+    results.append(UnitResult(site.code, site.state, "", "", home, "site_log", [head, *tried]))
     return results
 
 
@@ -331,6 +338,7 @@ def crawl(
     unions: tuple[Union, ...] = UNIONS,
     sites: tuple[Site, ...] = SITES,
     limit: int | None = None,
+    only: set[str] | None = None,
     transport: httpx.BaseTransport | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> list[UnitResult]:
@@ -341,6 +349,8 @@ def crawl(
     )
     results: list[UnitResult] = []
     for site in sites:
+        if only and site.code not in only:
+            continue
         with PoliteFetcher(
             policy, transport=transport, sleep=sleep, max_bytes=MAX_DOC_BYTES, max_retries=1
         ) as fetcher:
@@ -350,6 +360,8 @@ def crawl(
                 results.append(UnitResult(site.code, site.state, "", "", site.seeds[0],
                                           "error", [str(exc)[:200]]))  # fmt: skip
     for union in unions:
+        if only and union.code not in only:
+            continue
         with PoliteFetcher(
             policy, transport=transport, sleep=sleep, max_bytes=MAX_DOC_BYTES, max_retries=1
         ) as fetcher:
