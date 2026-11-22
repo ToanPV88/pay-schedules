@@ -85,3 +85,27 @@ def test_check_rejects_amounts_outside_the_basis() -> None:
     assert st.check(rows, "annual")
     assert st.check(rows, "hourly") == []
     assert st.check([{"title": "Nurse", "min": 50000, "max": 200000}], "annual")
+
+
+def test_washington_annual_steps_after_the_title() -> None:
+    wa = st.StateSource("wa", "WA", "State of Washington", ("u",), "annual", (0, -1))
+    lines = [
+        "REGISTERED NURSE 2",
+        "Job Class Title: REGISTERED NURSE 2",
+        "Non-Represented State Employees",
+        "Effective: 2026-07-01 - REGISTERED NURSE 2 - Non-Represented State Employees",
+        "Step A B C L",
+        "Annual 89,400 91,704 93,960 146,592",
+        "Effective: 2026-07-01 - REGISTERED NURSE 2 - Coalition",
+        "Annual 89,400 91,704 93,960 146,592",
+    ]
+    rows = st.read_lines(lines, wa)
+    assert [(r["title"], r["min"], r["max"]) for r in rows] == [
+        ("Registered Nurse 2", 89400.0, 146592.0)
+    ]
+    assert st.effective_date(lines, "u") == "2026-07-01"
+
+
+def test_json_table_lines() -> None:
+    text = '[{"title": "Registered Nurse II", "code": "MDGB02", "low": 53012, "high": 88353}]'
+    assert st.json_lines(text) == ["Registered Nurse II MDGB02 $53,012 $88,353"]

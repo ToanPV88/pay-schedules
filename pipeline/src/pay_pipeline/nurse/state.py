@@ -42,7 +42,7 @@ SOURCES = (
         "https://dbm.maryland.gov/employees/Documents/SalaryPlan/"
         "Title_Rate_July_1_2026_Accessible.pdf",), "annual"),
     StateSource("ca", "CA", "State of California", (
-        "https://www.calhr.ca.gov/wp-content/uploads/sites/361/2026/08/PS_Sec_15.pdf",),
+        "https://www.calhr.ca.gov/ps_sec_15/",),
         "monthly"),
     StateSource("tx", "TX", "State of Texas", (
         "https://hr.sao.texas.gov/Compensation/JobDescriptions/1752.pdf",
@@ -50,15 +50,14 @@ SOURCES = (
         "https://hr.sao.texas.gov/Compensation/JobDescriptions/1773.pdf"), "annual"),
     StateSource("ne", "NE", "State of Nebraska", (
         "https://das.nebraska.gov/personnel/docs/NE_DAS_Personnel_Classification_and_"
-        "Compensation-Classification_and_Pay_Plan_07_01_2026.pdf",), "annual"),
-    StateSource("co", "CO", "State of Colorado", (
-        "https://dhr.colorado.gov/state-hr-professionals/state-of-colorado-pay-plans",),
-        "monthly"),
+        "Compensation-Classification_and_Pay_Plan_07_01_2026.pdf",), "hourly", (0, -1)),
     StateSource("de", "DE", "State of Delaware", (
-        "https://dhr.delaware.gov/classcomp/pay-tables/fy27/071226/smv-rn.shtml",), "annual"),
+        "https://dhr.delaware.gov/classcomp/pay-tables/fy27/071226/smv-rn.shtml",
+        "https://dhr.delaware.gov/classcomp/pay-tables/fy27/071226/AnnualSMV37.5.json"),
+        "annual", (0, 2)),
     StateSource("wa", "WA", "State of Washington", tuple(
         "https://ofm.wa.gov/state-human-resources/compensation-job-classes/ClassifiedJobListing/"
-        f"SalaryRange/{n}" for n in (727, 157, 156)), "annual"),
+        f"SalaryRange/{n}" for n in (727, 157, 156)), "annual", (0, -1)),
 )  # fmt: skip
 
 
@@ -78,7 +77,12 @@ def fetch(
                 continue
             data = response.content
             ctype = response.headers.get("content-type") or ""
-            ext = "pdf" if detect_kind(data) == "pdf" else "html"
+            if detect_kind(data) == "pdf":
+                ext = "pdf"
+            elif url.endswith(".json") or "json" in ctype:
+                ext = "json"
+            else:
+                ext = "html"
             name = f"state-{s.code}-{i}.{ext}"
             (docs / name).write_bytes(data)
             files.append({
@@ -94,6 +98,8 @@ def text_lines(path: Path) -> list[str]:
     """The text of a document, one printed line per item (PDF: pdftotext -layout)."""
     if path.suffix == ".pdf":
         return [line.text for page in layout_lines(path) for line in page]
+    if path.suffix == ".json":
+        return json_lines(path.read_text(encoding="utf-8", errors="replace"))
     from pay_pipeline.extra_pay.substitute import html_lines
 
     html = path.read_text(encoding="utf-8", errors="replace")
@@ -101,12 +107,36 @@ def text_lines(path: Path) -> list[str]:
 
 
 _AMOUNT = re.compile(r"\$?\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,6})?|\d+\.\d{2,6}|\d{4,6})(?![\d,])")
+
+
+def json_lines(text: str) -> list[str]:
+    """A JSON table (Delaware): one line per record, numbers written as dollar amounts."""
+    import json
+
+    def cell(v: Any) -> str:
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return f"${v:,.2f}" if isinstance(v, float) and v != int(v) else f"${int(v):,}"
+        return str(v)
+
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return []
+    if isinstance(data, dict):
+        data = next((v for v in data.values() if isinstance(v, list)), [])
+    out = []
+    for rec in data if isinstance(data, list) else []:
+        values = rec.values() if isinstance(rec, dict) else rec if isinstance(rec, list) else [rec]
+        out.append(" ".join(cell(v) for v in values))
+    return out
+
+
 _RN = re.compile(
     r"registered nurse|\bnurse\s+(?:[1-6]|I{1,3}|IV|V|VI)\b|public health nurse|psychiatric nurse|"
     r"\bnurse (?:practitioner|consultant|supervisor|manager|educator|clinician|specialist|"
     r"surveyor|evaluator|anesthetist|administrator|coordinator|epidemiologist)|"
     r"\bnursing (?:supervisor|director|administrator|manager|coordinator|consultant)|"
-    r"^nurse$|^nurse (?:senior|sr|lead|staff)\b",
+    r"^nurse$|^nurse (?:senior|sr|lead|staff)\b|\bnurse(?:\s+(?:[1-6]|I{1,3}|IV|V|VI))?$",
     re.I,
 )
 _NOT_RN = re.compile(
@@ -217,7 +247,7 @@ def read_lines(lines: list[str], source: StateSource) -> list[dict[str, Any]]:
         ranges: list[tuple[str, list[float]]] = []
         while j < len(lines) and j <= i + 8:
             nxt = lines[j].strip()
-            m = re.match(r"^([A-Z])?\s*(\$[\d,]+(?:\.\d+)?.*)$", nxt)
+            m = re.match(r"^(?:Annual\s+|([A-Z])\s+)?(\$?[\d,]+(?:\.\d+)?\s.*)$", nxt)
             if not m or len(amounts(m[2])) < 2:
                 if ranges or not nxt:
                     break
@@ -228,7 +258,7 @@ def read_lines(lines: list[str], source: StateSource) -> list[dict[str, Any]]:
         for letter, vals in ranges:
             label = f"{title}, range {letter}" if letter and len(ranges) > 1 else title
             out.append(_row(label, vals, source))
-        i = max(j, i + 1)
+        i = j if ranges else i + 1
     return out
 
 
