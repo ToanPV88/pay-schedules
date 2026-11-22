@@ -1,3 +1,4 @@
+export * from "./extra-rankings";
 export * from "./federal";
 export * from "./names";
 export * from "./nurses";

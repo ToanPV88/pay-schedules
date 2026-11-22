@@ -38,6 +38,8 @@ import {
   listRecentlyUpdated,
   listSitemapRows,
   listStates,
+  listStipendLines,
+  listSubstituteRates,
   listVaStations,
   listYearHistory,
   type PayOverview,
@@ -125,6 +127,17 @@ import {
   substitutePath,
   substituteTitle,
 } from "./views/extra";
+import {
+  byDistrict,
+  COACHING_RANKING_PATH,
+  coachingHubPage,
+  coachingStatePage,
+  groupByState,
+  MIN_DISTRICTS,
+  SUBSTITUTE_RANKING_PATH,
+  substituteHubPage,
+  substituteStatePage,
+} from "./views/extra-rankings";
 import {
   FEDERAL_PATH,
   federalIndexPage,
@@ -349,10 +362,23 @@ app.get("/sitemap-extra-pay.xml", async (c) => {
       return `<url><loc>${loc}</loc>${lastmod}</url>`;
     };
   const nurses = await listNurseEmployers(c.env.DB);
+  const stipendRows = byDistrict(await listStipendLines(c.env.DB));
+  const substituteRows = await listSubstituteRates(c.env.DB);
+  const rankingPaths = [
+    ...(stipendRows.length ? [COACHING_RANKING_PATH] : []),
+    ...groupByState(stipendRows)
+      .filter((g) => g.rows.length >= MIN_DISTRICTS)
+      .map((g) => `${COACHING_RANKING_PATH}/${g.state.slug}`),
+    ...(substituteRows.length ? [SUBSTITUTE_RANKING_PATH] : []),
+    ...groupByState(substituteRows)
+      .filter((g) => g.rows.length >= MIN_DISTRICTS)
+      .map((g) => `${SUBSTITUTE_RANKING_PATH}/${g.state.slug}`),
+  ];
   const urls = [
     ...(await listExtraDutyDistricts(c.env.DB, "extra_duty")).map(entry(coachingPath)),
     ...(await listExtraDutyDistricts(c.env.DB, "substitute")).map(entry(substitutePath)),
     ...(nurses.length ? [`<url><loc>${escapeXml(`${origin}${NURSE_PATH}`)}</loc></url>`] : []),
+    ...rankingPaths.map((p) => `<url><loc>${escapeXml(`${origin}${p}`)}</loc></url>`),
     ...nurses.map(
       (n) =>
         `<url><loc>${escapeXml(`${origin}${nurseEmployerPath(n.stateSlug, n.slug)}`)}</loc><lastmod>${escapeXml(n.updatedAt)}</lastmod></url>`,
@@ -876,6 +902,86 @@ app.get(`${VA_NURSE_PATH}/:station`, async (c) => {
     noindex: hasQuery(c),
   };
   return page(c, meta, vaStationPage(name, tables), { control: PAGE_CACHE, tags: [TAG_FEDERAL] });
+});
+
+// ---------------------------------------------------------------- xếp hạng phụ cấp, dạy thay (PLAN 11)
+
+const TAG_EXTRA_RANKINGS = "extra-rankings";
+
+app.get(COACHING_RANKING_PATH, async (c) => {
+  const rows = byDistrict(await listStipendLines(c.env.DB));
+  if (rows.length === 0) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle("High School Coaching Stipends by State and Sport"),
+    description: `Head coach and band director stipends from ${rows.length} school districts' published schedules: football, basketball, baseball, volleyball, by state.`,
+    canonicalPath: COACHING_RANKING_PATH,
+    noindex: hasQuery(c),
+  };
+  return page(c, meta, coachingHubPage(site(c), rows), {
+    control: PAGE_CACHE,
+    tags: [TAG_EXTRA_RANKINGS],
+  });
+});
+
+app.get(`${COACHING_RANKING_PATH}/:state`, async (c) => {
+  const state = await getStateBySlug(c.env.DB, c.req.param("state"));
+  if (!state) {
+    return notFound(c);
+  }
+  const rows = byDistrict(await listStipendLines(c.env.DB, state.code));
+  if (rows.length < MIN_DISTRICTS) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle(`${state.name} Coaching Stipends by District`),
+    description: `Head football, basketball, baseball, volleyball coach and band director stipends in ${rows.length} ${state.name} school districts, from their published schedules.`,
+    canonicalPath: `${COACHING_RANKING_PATH}/${state.slug}`,
+    noindex: hasQuery(c),
+  };
+  return page(c, meta, coachingStatePage(site(c), state, rows), {
+    control: PAGE_CACHE,
+    tags: [TAG_EXTRA_RANKINGS, stateTag(state.code)],
+  });
+});
+
+app.get(SUBSTITUTE_RANKING_PATH, async (c) => {
+  const rows = await listSubstituteRates(c.env.DB);
+  if (rows.length === 0) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle("Substitute Teacher Pay by State and District"),
+    description: `Daily substitute teacher pay from ${rows.length} school districts' published rates, by state.`,
+    canonicalPath: SUBSTITUTE_RANKING_PATH,
+    noindex: hasQuery(c),
+  };
+  return page(c, meta, substituteHubPage(site(c), rows), {
+    control: PAGE_CACHE,
+    tags: [TAG_EXTRA_RANKINGS],
+  });
+});
+
+app.get(`${SUBSTITUTE_RANKING_PATH}/:state`, async (c) => {
+  const state = await getStateBySlug(c.env.DB, c.req.param("state"));
+  if (!state) {
+    return notFound(c);
+  }
+  const rows = await listSubstituteRates(c.env.DB, state.code);
+  if (rows.length < MIN_DISTRICTS) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle(`${state.name} Substitute Teacher Pay by District`),
+    description: `Daily substitute teacher pay in ${rows.length} ${state.name} school districts, from their published rates.`,
+    canonicalPath: `${SUBSTITUTE_RANKING_PATH}/${state.slug}`,
+    noindex: hasQuery(c),
+  };
+  return page(c, meta, substituteStatePage(site(c), state, rows), {
+    control: PAGE_CACHE,
+    tags: [TAG_EXTRA_RANKINGS, stateTag(state.code)],
+  });
 });
 
 // ---------------------------------------------------------------- y tá bệnh viện (D-128)

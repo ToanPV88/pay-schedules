@@ -83,6 +83,15 @@ describe("phụ cấp HLV", () => {
     expect(robots).toContain("Sitemap: https://example.invalid/sitemap-extra-pay.xml");
   });
 
+  it("trang xếp hạng phụ cấp: toàn quốc có, bang ít hơn 5 học khu thì 404", async () => {
+    const hub = await page("/coaching-stipends");
+    expect(hub).toContain("High school coaching stipends by state and sport");
+    expect(hub).toContain(`href="${A}/coaching-stipends"`);
+    expect(hub).toContain("$6,500");
+    expect((await request("/coaching-stipends/test-state")).status).toBe(404);
+    expect(await page("/sitemap-extra-pay.xml")).toContain("/coaching-stipends</loc>");
+  });
+
   it("mọi URL trong sitemap cũ vẫn 200 với canonical như cũ", async () => {
     const locs = [...oldSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
     expect(locs.length).toBeGreaterThan(0);
@@ -140,6 +149,7 @@ describe("lương dạy thay", () => {
     expect(await page("/sitemap-extra-pay.xml")).toContain(`${A}/substitute-teacher-pay`);
     expect((await request(`${B}/substitute-teacher-pay`)).status).toBe(404);
     expect((await request(`${A}/coaching-stipends`)).status).toBe(404);
+    expect(await page("/substitute-teacher-pay")).toContain("$125");
   });
 });
 
