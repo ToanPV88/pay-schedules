@@ -1,7 +1,7 @@
 # Bàn giao — 2026-11-22
 
 Tệp này ghi trạng thái dự án để một phiên Claude khác làm tiếp. Đọc thêm `AGENTS.md`,
-`docs/PLAN.md` và `docs/DECISIONS.md` (mới nhất là D-131).
+`docs/PLAN.md` và `docs/DECISIONS.md` (mới nhất là D-132).
 
 ## 1. Ràng buộc chủ dự án đã đặt
 
@@ -69,7 +69,6 @@ Các loại lương khác (Công đoạn 11), lúc 2026-11-22:
 
 - Đặt `extra_docs: true` trong `pdf-pipeline-run.json` rồi đẩy nhánh chạy như trên. Lượt chạy chỉ
   đọc tài liệu trong Release `docs-stipend-*` của học khu chưa có bảng.
-- Lượt đầu: run 45039552278 (kết quả ở mục 5).
 
 ### Thống kê
 
@@ -136,7 +135,9 @@ Khi nhận một file .zip:
   bản họp, mức của nghề khác (`substitute-lines@2`, đã nạp lại, còn 663 học khu).
 - **Y tá:** hợp đồng công đoàn (D-128); bảng lương công chức bang (D-130), 9 bang.
 - **Trang xếp hạng** phụ cấp và dạy thay theo bang; **menu chính** có 3 mục mới.
-- **D-131:** khóa `extra_docs` cho pipeline PDF (lượt đầu đang chạy lúc viết).
+- **D-131:** khóa `extra_docs` cho pipeline PDF. Lượt đầu (run 45039552278): 98 học khu chưa có
+  bảng, 6 lên site. **D-132:** năm học theo nhãn gần nhất; lượt sau (run 45047606553) thêm
+  Northborough và Southborough (MA).
 
 ## 6. Nguồn đã xem nhưng chưa dùng
 
@@ -153,13 +154,9 @@ Khi nhận một file .zip:
 ## 7. Việc nên làm tiếp
 
 1. **Xử lý file tải tay** đợt 2 và đợt 3 khi chủ dự án gửi (mục 4).
-2. **Hàng chờ duyệt (385 bảng).** Lỗi hay gặp:
-   - `double_extraction`: hai bộ đọc ra lưới khác nhau;
-   - `school_year`;
-   - `lane_label`: nhãn cột lẫn chữ;
-   - `step_start`.
-
-   Nên xem nhóm nào sửa được bằng bộ đọc.
+2. **Hàng chờ duyệt:** lúc 2026-11-23 còn 11 bảng mở (workflow `Review queue report` in danh
+   sách; trước đó 385). Nhóm `school_year` đã sửa (D-132). Phần còn lại là ca lẻ: cột không có
+   tên trong tài liệu, hai bộ đọc ra lưới khác nhau, nhãn cột lẫn chữ đoạn văn bên cạnh.
 3. **OCR bản scan Michigan:** nhiều bảng vẫn chỉ có 1/3 lượt OCR khớp. Bảng lớn đọc ra các mảnh
    khác nhau ở mỗi lượt, ví dụ Swan Valley.
 4. **D-039:** bảng lương hiệu trưởng và quản lý (không lấy superintendent).
