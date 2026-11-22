@@ -23,15 +23,19 @@ from pay_pipeline.documents.classify import school_years
 from pay_pipeline.extra_pay.survey import _ACTIVITY_RE, STIPEND_RANGE
 from pay_pipeline.pdf_pipeline.read import Line, Word, _cluster, layout_lines, plumber_lines
 
-READERS = ("stipend-layout@2", "stipend-plumber@2")
+READERS = ("stipend-layout@3", "stipend-plumber@3")
 
-_NUM = re.compile(r"^\(?(\$)?\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?\)?\**$")
+_NUM = re.compile(
+    r"^\(?(\$)?\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?\)?\**"
+    r"(?:/(?:year|yr|season|sport|event|game|activity|semester))?$",
+    re.I,
+)
 _EMPTY = {"n/a", "na", "-", "–", "—", "--"}
 _LETTER = re.compile(r"[A-Za-z]")
 _NOT_A_ROW = re.compile(r"^(total|subtotal|page \d|step|years?|column|level)\b", re.I)
 MIN_ROWS = 5
 HEADER_REACH = 4  # lines above the first row searched for column headers
-COLUMN_GAP = {"stipend-layout@2": 3.0, "stipend-plumber@2": 9.0}
+COLUMN_GAP = {"stipend-layout@3": 3.0, "stipend-plumber@3": 9.0}
 
 
 @dataclass
@@ -65,11 +69,21 @@ def _number(word: str) -> tuple[bool, float] | None:
     return (m.group(1) == "$", value)
 
 
-def parse_row(line: Line, index: int) -> StipendRow | None:
+def _cell_follows(words: list[Word], k: int) -> bool:
+    """A dash is an empty cell only when a number, another dash or nothing follows it; in
+    "Baseball - Head" it joins two words of the label."""
+    rest = words[k + 1 :]
+    return not rest or _number(rest[0].text) is not None or rest[0].text.lower() in _EMPTY
+
+
+_STEP_LABEL = re.compile(r"^(?:step|level|lane|year|yr)\s*[\w.]{1,4}$", re.I)
+
+
+def parse_row(line: Line, index: int, heading: str = "") -> StipendRow | None:
     words = line.words
     label: list[Word] = []
     nums: list[tuple[Word, bool, float | None]] = []
-    for w in words:
+    for k, w in enumerate(words):
         if nums:
             n = _number(w.text)
             if n is not None:
@@ -84,11 +98,13 @@ def parse_row(line: Line, index: int) -> StipendRow | None:
             nums.append((w, n[0], n[1]))
         elif n is not None and label and n[1] < STIPEND_RANGE[0] and not n[0]:
             continue  # a count of positions before the first amount
-        elif w.text.lower() in _EMPTY and label:
+        elif w.text.lower() in _EMPTY and label and _cell_follows(words, k):
             nums.append((w, False, None))
         else:
             label.append(w)
     text = " ".join(w.text for w in label).strip(" :.-–")
+    if heading and _STEP_LABEL.match(text):
+        text = f"{heading} {text}"  # "Step 2" under "Head Varsity Football"
     if len(_LETTER.findall(text)) < 3 or _NOT_A_ROW.match(text) or _FOOTER.search(text):
         return None
     if any(dollar for _, dollar, _ in nums):
@@ -124,7 +140,7 @@ def find_tables(lines: list[Line], page: int, min_rows: int = MIN_ROWS) -> list[
     heading = ""
     label_line: Line | None = None
     for i, line in enumerate(lines):
-        row = parse_row(line, i) if line.words else None
+        row = parse_row(line, i, heading) if line.words else None
         if row is None and label_line is not None and _amounts_only(line):
             # A label wrapped onto its own line above its amounts: "Head Baseball / Softball (1"
             # then "$6,500 $6,550 $6,600".
@@ -281,8 +297,10 @@ def read_document(
 
 
 def _key(answer: dict[str, Any]) -> tuple[Any, ...]:
+    # Spaces are left out of the label: one reader prints "AssistantVarsity", the other
+    # "Assistant Varsity" for the same printed words.
     return tuple(
-        (re.sub(r"\s+", " ", r["label"]).lower(), tuple(r["amounts"])) for r in answer["rows"]
+        (re.sub(r"\s+", "", r["label"]).lower(), tuple(r["amounts"])) for r in answer["rows"]
     )
 
 
@@ -410,6 +428,28 @@ def _not_person(label: str) -> bool:
     )  # fmt: skip
 
 
+_PLACE_WORDS = re.compile(
+    r"^(hs|ms|es|jh|jhs|elem|elementary|middle|high|junior|senior|intermediate|primary|"
+    r"district|campus|building|school|head|assistant|asst|varsity|jv|boys|girls|men|women|"
+    r"coordinator|director|advisor|adviser|sponsor|coach|fall|winter|spring|summer|grade|"
+    r"level|lead|chair|day|night|weekend|season|event|game|meet|tournament|elementaries|"
+    r"secondary|k|pk|prek|all|each|per|both|other|team|club|program|freshman|sophomore)$",
+    re.I,
+)
+
+
+def _maybe_name_after_dash(label: str) -> bool:
+    """ "Art - Barry": one capitalised word after a dash that is no place, level or role."""
+    m = re.search(r"[-–]\s*([A-Z][a-z]{2,})\s*\$?$", label.strip())
+    if not m:
+        return False
+    word = m.group(1)
+    return not (
+        _PLACE_WORDS.match(word) or _ACTIVITY_RE.search(word) or _DUTY_RE.search(word)
+        or _ROLE_WORD.search(word)
+    )  # fmt: skip
+
+
 def check(answer: dict[str, Any]) -> list[str]:
     """Reasons a stipend table is not published; empty when it passes."""
     problems = []
@@ -440,6 +480,9 @@ def check(answer: dict[str, Any]) -> list[str]:
     if named:
         # A list of employees by name ("ALLISON, HEATHER ..."): never published (privacy).
         problems.append("danh sách tên cá nhân")
+    elif sum(1 for r in rows if _maybe_name_after_dash(r["label"])) >= 2:
+        # "Art - Barry", "Art - Smith": a duty followed by who holds it.
+        problems.append("có thể là tên người sau dấu gạch")
     labels = [re.sub(r"\W+", " ", r["label"]).strip().lower() for r in rows]
     if rows and len(set(labels)) < 0.8 * len(labels):
         problems.append("nhiều hàng trùng tên (thiếu tên môn)")

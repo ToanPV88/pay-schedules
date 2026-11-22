@@ -21,7 +21,7 @@ def _table(year: str, page: int, title: str = "", columns: list[str] | None = No
         {"label": "Band Director", "amounts": [None] * len(cols)},
         {"label": "Head Track Coach", "amounts": [3000.0] * len(cols)},
     ]
-    return {"reader": "stipend-layout@2", "page": page, "school_year": year, "title": title,
+    return {"reader": "stipend-layout@3", "page": page, "school_year": year, "title": title,
             "columns": cols, "rows": rows, "problems": []}  # fmt: skip
 
 
@@ -262,3 +262,24 @@ def test_names_of_people_are_never_published() -> None:
     assert check(ok) == []
     bad = _raw(["Amount"], [*rows, ("SMITH, JOHN Head Coach", [900.0])])
     assert any("tên cá nhân" in p for p in check(bad))
+
+
+def test_dash_inside_a_label_and_amount_per_year() -> None:
+    from pay_pipeline.extra_pay.read import parse_row
+
+    row = parse_row(_line("Baseball - Head", "$6,764"), 0)  # type: ignore[arg-type]
+    assert row is not None and row.label == "Baseball - Head"
+    row = parse_row(_line("HS eLearning Consultant", "$2,000/year"), 0)  # type: ignore[arg-type]
+    assert row is not None and row.amounts[0].value == 2000.0
+
+
+def test_names_after_a_dash_are_never_published() -> None:
+    from pay_pipeline.extra_pay.read import check
+
+    rows = [(f"Head {s} Coach", [1000.0]) for s in ["Football", "Track", "Golf", "Tennis"]]
+    t = _raw(["Amount"], [*rows, ("Art - Barry", [290.0]), ("Art - Smith", [290.0])])
+    assert any("tên người" in p for p in check(t))
+    ok = _raw(
+        ["Amount"], [*rows, ("Baseball - Head", [900.0]), ("Basketball - Assistant", [800.0])]
+    )
+    assert check(ok) == []
