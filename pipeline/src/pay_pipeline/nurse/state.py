@@ -32,6 +32,9 @@ class StateSource:
     """annual, monthly or hourly: what the amounts read from the document are."""
     pick: tuple[int, int] = (0, 1)
     """Which amounts of a class line are the minimum and the maximum (counted from 0)."""
+    grades: int | None = None
+    """Graded plans: the index in `urls` of the pay grade table. The other documents then list
+    classes with their grade at the end of the line ("Registered Nurse 36")."""
 
 
 SOURCES = (
@@ -55,6 +58,13 @@ SOURCES = (
         "https://dhr.delaware.gov/classcomp/pay-tables/fy27/071226/smv-rn.shtml",
         "https://dhr.delaware.gov/classcomp/pay-tables/fy27/071226/AnnualSMV37.5.json"),
         "annual", (0, 2)),
+    StateSource("ga", "GA", "State of Georgia", (
+        "https://doas.ga.gov/sites/default/files/2026-05/"
+        "Job%20Code%20Catalog%20-%20Healthcare%20-%20May%202026.pdf",), "annual"),
+    StateSource("ks", "KS", "State of Kansas", (
+        "https://admin.ks.gov/media/cms/ED_26606_0fad50b870d14.pdf",
+        "https://admin.ks.gov/media/cms/Registered_Nurse_591857c82ecda.pdf"),
+        "hourly", (0, -1), grades=0),
     StateSource("wa", "WA", "State of Washington", tuple(
         "https://ofm.wa.gov/state-human-resources/compensation-job-classes/ClassifiedJobListing/"
         f"SalaryRange/{n}" for n in (727, 157, 156)), "annual", (0, -1)),
@@ -116,7 +126,7 @@ def json_lines(text: str) -> list[str]:
     def cell(v: Any) -> str:
         if isinstance(v, (int, float)) and not isinstance(v, bool):
             return f"${v:,.2f}" if isinstance(v, float) and v != int(v) else f"${int(v):,}"
-        return str(v)
+        return str(v).strip()
 
     try:
         data = json.loads(text)
@@ -126,7 +136,10 @@ def json_lines(text: str) -> list[str]:
         data = next((v for v in data.values() if isinstance(v, list)), [])
     out = []
     for rec in data if isinstance(data, list) else []:
-        values = rec.values() if isinstance(rec, dict) else rec if isinstance(rec, list) else [rec]
+        if isinstance(rec, dict):
+            values = [v for k, v in rec.items() if k.lower() not in {"market", "category", "group"}]
+        else:
+            values = rec if isinstance(rec, list) else [rec]
         out.append(" ".join(cell(v) for v in values))
     return out
 
@@ -280,23 +293,68 @@ def check(rows: list[dict[str, Any]], basis: str) -> list[str]:
     return problems
 
 
+def grade_table(lines: list[str], source: StateSource) -> dict[str, tuple[float, float]]:
+    """Grade -> (minimum, maximum) of a pay grade table: lines "42 39.25 40.24 ... 74.46"."""
+    out: dict[str, tuple[float, float]] = {}
+    for text in lines:
+        m = re.match(r"^\s*([A-Z]?\d{1,3}[A-Z]?)\s+(\$?\d.*)$", text)
+        if not m or m[1] in out:
+            continue
+        values = amounts(m[2])
+        if len(values) >= 2:
+            r = _row("", values, source)
+            out[m[1]] = (r["min"], r["max"])
+    return out
+
+
+def read_graded(lines: list[str], grades: dict[str, tuple[float, float]]) -> list[dict[str, Any]]:
+    """RN classes of a class list whose lines end with the pay grade."""
+    out = []
+    for text in lines:
+        m = re.match(r"^(.*\S)\s+([A-Z]?\d{1,3}[A-Z]?)\s*$", text)
+        if not m or m[2] not in grades:
+            continue
+        title = class_title(m[1])
+        if title and is_rn_class(title):
+            low, high = grades[m[2]]
+            out.append({"title": title, "min": low, "max": high})
+    return out
+
+
 def read_source(source: StateSource, docs: Path, entries: list[dict[str, Any]]) -> dict[str, Any]:
     """Every class of one state's documents, with the checks that decide whether it is shown."""
     rows: list[dict[str, Any]] = []
     seen: set[str] = set()
     dates: list[str] = []
     used: list[dict[str, Any]] = []
-    for e in entries:
-        lines = text_lines(docs / e["name"])
-        date = effective_date(lines, e["url"])
+    grades: dict[str, tuple[float, float]] = {}
+    grade_entry: dict[str, Any] | None = None
+    if source.grades is not None:
+        grade_url = source.urls[source.grades]
+        grade_entry = next((e for e in entries if e["url"] == grade_url), None)
+        if grade_entry is None:
+            return {"source": source, "rows": [], "effective": None,
+                    "problems": ["thiếu bảng bậc lương"]}  # fmt: skip
+        lines = text_lines(docs / grade_entry["name"])
+        grades = grade_table(lines, source)
+        date = effective_date(lines, grade_url)
         if date:
             dates.append(date)
-        for r in read_lines(lines, source):
+    for e in entries:
+        if e is grade_entry:
+            continue
+        lines = text_lines(docs / e["name"])
+        if grade_entry is None:
+            date = effective_date(lines, e["url"])
+            if date:
+                dates.append(date)
+        found = read_graded(lines, grades) if grade_entry else read_lines(lines, source)
+        for r in found:
             key = r["title"].lower()
             if key in seen:
                 continue  # the same class again (an hourly copy of the table, another unit)
             seen.add(key)
-            rows.append({**r, "entry": e})
+            rows.append({**r, "entry": grade_entry or e})
         used.append(e)
     problems = check(rows, source.basis)
     effective = max(dates) if dates else None

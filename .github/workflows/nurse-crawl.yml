@@ -77,8 +77,8 @@ jobs:
         run: |
           set -euo pipefail
           docs="$RUNNER_TEMP/out/docs"; pack="$RUNNER_TEMP/pack"; mkdir -p "$pack"
-          if find "$docs" -maxdepth 1 \( -name '*.pdf' -o -name '*.html' \) | grep -q .; then
-            (cd "$docs" && find . -maxdepth 1 \( -name '*.pdf' -o -name '*.html' \) -printf '%f\n' | sort | tar -cf "$pack/docs.tar" -T -)
+          if find "$docs" -maxdepth 1 \( -name '*.pdf' -o -name '*.html' -o -name '*.json' \) | grep -q .; then
+            (cd "$docs" && find . -maxdepth 1 \( -name '*.pdf' -o -name '*.html' -o -name '*.json' \) -printf '%f\n' | sort | tar -cf "$pack/docs.tar" -T -)
           fi
           cp "$docs/manifest.json" "$RUNNER_TEMP/out/units.json" "$pack/"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
