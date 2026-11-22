@@ -465,6 +465,19 @@ Nghiệm thu đợt 1:
 - Phụ cấp HLV theo bang và theo môn, lương dạy thay theo bang, lương y tá theo bang.
 - Chỉ làm khi mỗi bang có đủ đơn vị để so sánh.
 
+### Trạng thái (2026-11-22)
+
+- **Đợt 1 xong:** phụ cấp HLV (433 học khu, D-125, D-126), lương dạy thay (D-127, D-129, gồm cả
+  trang web nhân sự của học khu).
+- **Đợt 2 đổi hướng:** thay vì danh mục bệnh viện CMS, bắt đầu từ trang hợp đồng của công đoàn y
+  tá (D-128, 16 đơn vị ở WA, NJ) và bảng lương công chức của chính quyền bang (D-130, 9 bang). URL
+  là `/nurse-pay/{state}/{employer}` và `/nurse-pay/{state}/state-government`.
+- **Đợt 3 xong:** trang xếp hạng phụ cấp HLV và lương dạy thay theo bang (`/coaching-stipends`,
+  `/substitute-teacher-pay`).
+- **Menu chính** có thêm Coaching stipends, Substitute pay, Nurse pay.
+- **Còn nợ:** bộ chuẩn 20 bảng cho mỗi loại (nghiệm thu đợt 1); báo cáo theo dõi Search Console
+  sau 2–4 tuần.
+
 ## Rủi ro và quyết định còn mở
 
 Năm quyết định dưới đây cần bạn chốt; Claude không tự quyết các điểm này.
