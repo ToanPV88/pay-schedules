@@ -60,7 +60,7 @@ SOURCES = (
         "annual", (0, 2)),
     StateSource("ga", "GA", "State of Georgia", (
         "https://doas.ga.gov/sites/default/files/2026-05/"
-        "Job%20Code%20Catalog%20-%20Healthcare%20-%20May%202026.pdf",), "annual"),
+        "Job%20Code%20Catalog%20-%20Healthcare%20-%20May%202026.pdf",), "annual", (0, 2)),
     StateSource("ks", "KS", "State of Kansas", (
         "https://admin.ks.gov/media/cms/ED_26606_0fad50b870d14.pdf",
         "https://admin.ks.gov/media/cms/Registered_Nurse_591857c82ecda.pdf"),
@@ -157,6 +157,7 @@ _NOT_RN = re.compile(
     r"board of nursing|student|trainee\b|\bcna\b",
     re.I,
 )
+_SENTENCE_WORDS = re.compile(r"\b(or position|equivalent|experience|lower[\s-]level)\b", re.I)
 _MONEY = re.compile(r"\$\s?\d[\d,]*(?:\.\d+)?|\b\d{1,3}(?:,\d{3})+(?:\.\d+)?|\b\d+\.\d{2,6}\b")
 _ROMAN = re.compile(r"^(?:I{1,3}|IV|V|VI{0,3}|IX|X)$")
 _STOP_WORDS = {"exempt", "nonexempt", "non-exempt", "-", "–", "|"}
@@ -210,7 +211,7 @@ _MONTHS = ("january", "february", "march", "april", "may", "june", "july", "augu
            "september", "october", "november", "december")  # fmt: skip
 _DATE_NEAR = re.compile(
     r"(?:effective|as of|revised|updated|rev\.?)\s*:?\s*(?:date\s*:?\s*)?"
-    r"(?:(\d{1,2})[/-](\d{1,2})[/-](\d{4})|(\d{4})-(\d{2})-(\d{2})|"
+    r"(?:(\d{1,2})[/-](\d{1,2})[/-](\d{4}|\d{2}\b)|(\d{4})-(\d{2})-(\d{2})|"
     r"(" + "|".join(_MONTHS) + r")\s+(\d{1,2}),?\s+(\d{4}))",
     re.I,
 )
@@ -224,6 +225,7 @@ def effective_date(lines: list[str], url: str) -> str | None:
             g = m.groups()
             if g[2]:
                 y, mo, d = int(g[2]), int(g[0]), int(g[1])
+                y += 2000 if y < 100 else 0
             elif g[3]:
                 y, mo, d = int(g[3]), int(g[4]), int(g[5])
             else:
@@ -247,7 +249,15 @@ def read_lines(lines: list[str], source: StateSource) -> list[dict[str, Any]]:
         first = _MONEY.search(text)
         prefix = text[: first.start()] if first else text
         title = class_title(prefix)
-        if not title or not is_rn_class(title):
+        # A class title starts the line and is short; a sentence that mentions a class
+        # ("experience as a Registered Nurse (HCP073)") is not one.
+        if (
+            not title
+            or title[0].islower()
+            or len(title.split()) > 8
+            or _SENTENCE_WORDS.search(prefix)
+            or not is_rn_class(title)
+        ):
             i += 1
             continue
         values = amounts(text[first.start() :]) if first else []
@@ -262,7 +272,7 @@ def read_lines(lines: list[str], source: StateSource) -> list[dict[str, Any]]:
             nxt = lines[j].strip()
             m = re.match(r"^(?:Annual\s+|([A-Z])\s+)?(\$?[\d,]+(?:\.\d+)?\s.*)$", nxt)
             if not m or len(amounts(m[2])) < 2:
-                if ranges or not nxt:
+                if ranges:
                     break
                 j += 1
                 continue
