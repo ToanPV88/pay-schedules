@@ -187,12 +187,15 @@ def crawl_union(
 
 _BETWEEN = re.compile(
     r"(?:by\s+and\s+)?between\s+(?:the\s+)?(.{3,140}?)\s*(?:,?\s*\(?(?:hereinafter|the\s+\"?"
-    r"(?:hospital|employer|medical center)).{0,80}?\)?)?\s+(?:and|&)\s+(?:the\s+)?(.{3,140}?)"
+    r"(?:hospital|employer|medical center)).{0,80}?\)?)?\s+and\s+(?:the\s+)?(.{3,140}?)"
     r"(?:\s*(?:,|\(|hereinafter|effective|for the period|\d{4}|$))",
     re.I | re.S,
 )
-_NURSE_UNION = re.compile(r"nurses|association|union|seiu|afl|federation|professionals|\bpasnap\b|"
-                          r"\bhpae\b|nysna|local\s+\d", re.I)  # fmt: skip
+_NURSE_UNION = re.compile(
+    r"nurses|association|union|seiu|afl|aft\b|federation|professionals|allied|\bpasnap\b|UNION|"
+    r"\bhpae\b|nysna|local\s+\d",
+    re.I,
+)
 
 
 _KIND = r"hospital|medical cent(?:er|re)|health(?:care)?|health system|clinic|cent(?:er|re)"
@@ -201,12 +204,19 @@ _SMALL = {"of", "and", "the", "at", "for", "in", "on"}
 
 def _tidy(name: str) -> str | None:
     name = re.sub(r"^.*?\bbetween\s+(?:the\s+)?", "", name, flags=re.I)
+    name = re.sub(r"^(?:and|&)\s+(?:the\s+)?", "", name, flags=re.I)
+    name = re.split(
+        r"\s+(?:registered nurses?|rn|bargaining|professional unit|technical unit|"
+        r"unit\b|local\s+\d|for the period|effective)",
+        name,
+        flags=re.I,
+    )[0]
     name = re.sub(r"^(?:nursing contract|collective bargaining agreement|agreement|contract)\s+",
                   "", name, flags=re.I)  # fmt: skip
     name = re.sub(r"\s*\(.*$|,?\s*(inc|llc)\.?$", "", name, flags=re.I).strip(" ,.")
     # "Pullman Regional Hospital Pullman": the town after the name goes.
     m = re.match(rf"(.*\b(?:{_KIND}))\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)$", name, re.I)
-    if m and not re.search(_KIND, m.group(2), re.I):
+    if m and not re.search(_KIND + r"|campus|unit|division|pavilion", m.group(2), re.I):
         name = m.group(1)
     if not (3 <= len(name) <= 90) or not re.search(_KIND, name, re.I):
         return None
@@ -221,11 +231,22 @@ def _tidy(name: str) -> str | None:
     return name
 
 
+_UNION_NAME = re.compile(
+    r"health professionals,? and allied employees|aft\s*/\s*afl[\s-]*cio|afl[\s-]*cio|"
+    r"(?:\b(?!and\b|&|hospital\b|cent(?:er|re)\b|health\b)[A-Za-z]+\s+){0,3}nurses association|"
+    r"pennsylvania association of staff nurses and allied professionals",
+    re.I,
+)
+
+
 def employer_from_cover(text: str) -> str | None:
     """The employer named on a contract's cover: "Agreement between Baystate Franklin Medical
     Center and Massachusetts Nurses Association" gives "Baystate Franklin Medical Center". Only
     names of hospitals, health systems, clinics and centers are kept."""
     flat = re.sub(r"\s+", " ", text)[:4000]
+    # Union names hold "and" ("Health Professionals and Allied Employees"): one word for them.
+    flat = _UNION_NAME.sub("UNION", flat)
+    flat = re.sub(r"UNION(?:[\s,/-]*(?:UNION|local\s*\d+))*", "UNION", flat, flags=re.I)
     for m in _BETWEEN.finditer(flat):
         a, b = m.group(1).strip(" ,.:"), m.group(2).strip(" ,.:")
         name = _tidy(b if _NURSE_UNION.search(a) and not _NURSE_UNION.search(b) else a)
@@ -237,7 +258,7 @@ def employer_from_cover(text: str) -> str | None:
 
 _BEFORE_UNION = re.compile(
     r"([A-Z][A-Za-z.&'’ -]{3,90}?(?:hospital|medical center|health(?:care)?|center|clinic))\s+"
-    r"(?:and|&)\s+(?:the\s+)?[A-Za-z ]{0,40}nurses association",
+    r"(?:and|&)\s+(?:the\s+)?UNION",
     re.I,
 )
 
