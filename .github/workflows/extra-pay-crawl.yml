@@ -13,6 +13,9 @@ on:
       target:
         description: preview hoặc production
         default: preview
+      kind:
+        description: stipend (phụ cấp HLV) hoặc substitute (lương dạy thay, D-129)
+        default: stipend
       limit:
         description: Số học khu tối đa
         default: "20000"
@@ -30,6 +33,7 @@ concurrency:
 env:
   TARGET: ${{ github.event_name == 'push' && 'production' || inputs.target }}
   LIMIT: ${{ github.event_name == 'push' && '20000' || inputs.limit }}
+  KIND: ${{ github.event_name == 'push' && 'stipend' || inputs.kind }}
   LOAD: ${{ github.event_name == 'push' && 'true' || inputs.load }}
   CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
   SHARDS: 20
@@ -46,6 +50,7 @@ jobs:
         run: |
           [[ "$TARGET" =~ ^(preview|production)$ ]] || { echo "::error::target sai"; exit 1; }
           [[ "$LIMIT" =~ ^[0-9]+$ ]] || { echo "::error::limit sai"; exit 1; }
+          [[ "$KIND" =~ ^(stipend|substitute)$ ]] || { echo "::error::kind sai"; exit 1; }
           if [ "$TARGET" = production ]; then
             git fetch -q origin main
             git merge-base --is-ancestor HEAD origin/main || { echo "::error::production chỉ từ main"; exit 1; }
@@ -78,9 +83,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ "$TARGET" = production ]; then db=pay-schedules; flag=""; else db=pay-schedules-preview; flag="--env preview"; fi
+          if [ "$KIND" = substitute ]; then stype=substitute; else stype=extra_duty; fi
           mkdir -p "$GITHUB_WORKSPACE/inputs"
           npx wrangler d1 execute "$db" $flag --remote --json --command \
-            "SELECT d.nces_id, d.website FROM districts d WHERE d.active = 1 AND d.employer_type = 'school_district' AND d.website IS NOT NULL AND d.website <> '' AND NOT EXISTS (SELECT 1 FROM schedules s WHERE s.district_id = d.id AND s.schedule_type = 'extra_duty' AND s.status = 'published') ORDER BY d.enrollment IS NULL, d.enrollment DESC LIMIT $LIMIT" \
+            "SELECT d.nces_id, d.website FROM districts d WHERE d.active = 1 AND d.employer_type = 'school_district' AND d.website IS NOT NULL AND d.website <> '' AND NOT EXISTS (SELECT 1 FROM schedules s WHERE s.district_id = d.id AND s.schedule_type = '$stype' AND s.status = 'published') ORDER BY d.enrollment IS NULL, d.enrollment DESC LIMIT $LIMIT" \
             > "$GITHUB_WORKSPACE/inputs/queue.json"
           npx wrangler d1 execute "$db" $flag --remote --json --command \
             "SELECT DISTINCT url FROM source_documents" > "$GITHUB_WORKSPACE/inputs/known.json"
@@ -127,13 +133,13 @@ jobs:
         run: |
           uv run --no-dev pay-pipeline extra-pay-crawl --queue "$GITHUB_WORKSPACE/inputs/queue.json" \
             --known "$GITHUB_WORKSPACE/inputs/known.json" --seeds "$GITHUB_WORKSPACE/inputs/seeds.json" \
-            --shard "$SHARD" --shards "$SHARDS" \
+            --shard "$SHARD" --shards "$SHARDS" --kind "$KIND" \
             --out "$RUNNER_TEMP/out" --deadline-minutes 290 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Read
         working-directory: pipeline
         run: |
           mkdir -p "$RUNNER_TEMP/read"
-          uv run --no-dev pay-pipeline extra-pay-read --docs "$RUNNER_TEMP/out/docs" \
+          uv run --no-dev pay-pipeline extra-pay-read --kind "$KIND" --docs "$RUNNER_TEMP/out/docs" \
             --manifest "$RUNNER_TEMP/out/docs/manifest.json" --tag "$TAG" \
             --seen "$RUNNER_TEMP/read/seen.txt" --out "$RUNNER_TEMP/read/read-$SHARD.jsonl" | tee -a "$GITHUB_STEP_SUMMARY"
           touch "$RUNNER_TEMP/read/read-$SHARD.jsonl"
@@ -141,8 +147,8 @@ jobs:
         run: |
           set -euo pipefail
           docs="$RUNNER_TEMP/out/docs"; pack="$RUNNER_TEMP/pack"; mkdir -p "$pack"
-          if find "$docs" -maxdepth 1 -name '*.pdf' | grep -q .; then
-            (cd "$docs" && find . -maxdepth 1 -name '*.pdf' -printf '%f\n' | sort | tar -cf "$pack/docs.tar" -T -)
+          if find "$docs" -maxdepth 1 \( -name '*.pdf' -o -name '*.html' \) | grep -q .; then
+            (cd "$docs" && find . -maxdepth 1 \( -name '*.pdf' -o -name '*.html' \) -printf '%f\n' | sort | tar -cf "$pack/docs.tar" -T -)
             cp "$docs/manifest.json" "$pack/"
           fi
           cp "$RUNNER_TEMP/out/crawl.json" "$pack/"
@@ -221,7 +227,7 @@ jobs:
             > "$GITHUB_WORKSPACE/catalog.json"
       - name: Build
         run: |
-          (cd pipeline && uv run --no-dev pay-pipeline extra-pay-build --readings "$GITHUB_WORKSPACE/readings" \
+          (cd pipeline && uv run --no-dev pay-pipeline extra-pay-build --kind "$KIND" --readings "$GITHUB_WORKSPACE/readings" \
             --catalog "$GITHUB_WORKSPACE/catalog.json" --sql-dir "$GITHUB_WORKSPACE/sql" \
             --report "$GITHUB_WORKSPACE/extra-pay-report.md") | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -245,5 +251,5 @@ jobs:
             npx wrangler d1 execute "$db" $flag --remote --file "$sql"
           done
           npx wrangler d1 execute "$db" $flag --remote --json --command \
-            "SELECT COUNT(DISTINCT district_id) AS districts, COUNT(*) AS schedules FROM schedules WHERE schedule_type = 'extra_duty' AND status = 'published'" \
+            "SELECT schedule_type, COUNT(DISTINCT district_id) AS districts, COUNT(*) AS schedules FROM schedules WHERE schedule_type IN ('extra_duty', 'substitute') AND status = 'published' GROUP BY schedule_type" \
             | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1510,3 +1510,14 @@ quyết định thay thế thì ghi mục mới và trỏ về mục cũ.
   (migration 0014), mỗi lần nhập thay toàn bộ bảng của đơn vị. Trang `/nurse-pay` và
   `/nurse-pay/{state}/{đơn vị}` (khác `/nurses/...` trong PLAN, cho thống nhất với
   `/va-nurse-pay`), hiện lương theo giờ như hợp đồng, tô cột đang áp dụng; không quy đổi ra năm.
+
+## D-129: Lương dạy thay đọc cả trang web của học khu
+
+- Ngày: 2026-11-22. Lương dạy thay thường in trên trang "Substitute Teachers" của phòng nhân sự,
+  không trong PDF. Workflow `Extra pay crawl` có thêm `kind=substitute`: đi tối đa 15 trang mỗi
+  học khu (trang có chữ substitute, nhân sự, tuyển dụng trước), giữ trang web có dòng mức lương
+  dạy thay theo ngày (cùng quy tắc D-127) và tối đa 2 PDF tên có chữ substitute. Trang web lưu
+  nguyên văn trong Release để dẫn nguồn.
+- Một trang web chỉ có một bản đọc (văn bản HTML không có lệch bố cục như PDF). Năm học: năm in
+  cạnh mức lương nếu có; không có thì là năm học đang hiệu lực vào ngày đọc trang, vì trang web
+  ghi mức đang trả. Trang nguồn không có số trang.

@@ -175,12 +175,111 @@ def crawl_one(
     return result
 
 
+SUB_PAGE_WORDS = ("substitut", "sub pay", "subs ", "guest teacher")
+HR_WORDS = ("human resources", "human-resources", "/hr", "employment", "careers", "jobs",
+            "join our team", "work for", "personnel", "staff resources", "apply")  # fmt: skip
+SUB_MAX_PAGES = 15
+
+
+def score_sub_page(link: Link) -> float:
+    t = _text(link)
+    score = 5.0 * bool(_has(t, SUB_PAGE_WORDS)) + 2.0 * bool(_has(t, HR_WORDS))
+    score += 1.0 * bool(_has(t, ("pay", "rate", "salary", "compensation", "wage")))
+    return score - 3.0 * bool(_has(t, NEGATIVE))
+
+
+def crawl_sub_one(
+    nces_id: str,
+    website: str | None,
+    fetcher: PoliteFetcher,
+    docs: Path,
+    known: set[str],
+    seeds: list[str] | None = None,
+) -> CrawlResult:
+    """Substitute teacher pay on a district site: web pages first (HR "Substitute" pages print
+    the daily rate), then PDFs named for substitutes. A page or PDF is kept only when it holds
+    a substitute teacher rate line (D-129)."""
+    from pay_pipeline.discover.crawl import extract_links, same_site
+    from pay_pipeline.extra_pay import substitute as sub
+
+    site = reachable_website(fetcher, website)
+    if not site:
+        return CrawlResult(nces_id, website, "no_website" if not website else "unreachable")
+    result = CrawlResult(nces_id, site, "no_candidates")
+    frontier: list[tuple[float, str]] = [(10.0, site), *((9.0, u) for u in seeds or [])]
+    seen = {u for _, u in frontier}
+    pdfs: dict[str, Link] = {}
+    kept_pages = 0
+    while frontier and result.pages < SUB_MAX_PAGES and kept_pages < 2:
+        frontier.sort(key=lambda x: -x[0])
+        _, url = frontier.pop(0)
+        try:
+            page = fetcher.get(url)
+        except FetchError:
+            continue
+        result.pages += 1
+        is_html = "html" in (page.headers.get("content-type") or "")
+        if detect_kind(page.content) != "html" and not is_html:
+            continue
+        html = page.content.decode("utf-8", "replace")
+        if page.final_url not in known and sub.mentions_rates(html):
+            sha = hashlib.sha256(page.content).hexdigest()
+            name = f"{nces_id}-{sha[:12]}.html"
+            if not any(f["sha256"] == sha for f in result.files):
+                (docs / name).write_bytes(page.content)
+                result.files.append(_file_entry(name, url, page.final_url, sha, page))
+                result.outcomes.append(f"kept page: {page.final_url}"[:200])
+                kept_pages += 1
+        for link in extract_links(html, page.final_url):
+            if link.url in seen:
+                continue
+            seen.add(link.url)
+            score = score_sub_page(link)
+            if link.url.lower().split("?")[0].endswith(".pdf"):
+                if score >= 5:
+                    pdfs.setdefault(link.url, link)
+            elif score > 0 and same_site(link.url, site):
+                frontier.append((score, link.url))
+    for link in sorted(pdfs.values(), key=score_sub_page, reverse=True)[:2]:
+        if link.url in known:
+            continue
+        try:
+            response = fetcher.get(export_url(link.url), headers=fetch_headers(link.url))
+        except FetchError:
+            continue
+        if detect_kind(response.content) != "pdf":
+            continue
+        sha = hashlib.sha256(response.content).hexdigest()
+        name = f"{nces_id}-{sha[:12]}.pdf"
+        path = docs / name
+        path.write_bytes(response.content)
+        s = survey_file(path)
+        if s is None or s.scanned or not s.substitute_pages:
+            path.unlink()
+            result.outcomes.append(f"no substitute page: {link.url}"[:200])
+            continue
+        result.files.append(_file_entry(name, link.url, response.final_url, sha, response))
+        result.outcomes.append(f"kept pdf: {link.url}"[:200])
+    result.status = "ok" if result.files else "no_substitute"
+    return result
+
+
+def _file_entry(name: str, url: str, final_url: str, sha: str, response: Any) -> dict[str, Any]:
+    return {
+        "name": name, "url": url, "final_url": final_url, "sha256": sha,
+        "bytes": len(response.content),
+        "fetched_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "content_type": response.headers.get("content-type"),
+    }  # fmt: skip
+
+
 def crawl(
     queue: list[dict[str, Any]],
     out: Path,
     known: set[str],
     user_agent: str,
     *,
+    kind: str = "stipend",
     seeds: dict[str, list[str]] | None = None,
     workers: int = 16,
     deadline_seconds: float = 300 * 60,
@@ -204,7 +303,8 @@ def crawl(
             throttle, transport=transport, sleep=sleep, max_bytes=MAX_DOC_BYTES, max_retries=1
         ) as fetcher:
             try:
-                r = crawl_one(
+                one = crawl_sub_one if kind == "substitute" else crawl_one
+                r = one(
                     nces, row.get("website") or None, fetcher, docs, known,
                     (seeds or {}).get(nces),
                 )  # fmt: skip
@@ -217,7 +317,7 @@ def crawl(
         list(pool.map(run, queue))
     ordered = [results[str(r["nces_id"])] for r in queue if str(r["nces_id"]) in results]
     files = [f for r in ordered for f in r.files]
-    manifest = {"release_prefix": "docs-stipend", "description": "Tài liệu phụ cấp HLV (PLAN 11)",
+    manifest = {"release_prefix": "docs-stipend", "description": f"Tài liệu {kind} (PLAN 11)",
                 "files": files, "failed": []}  # fmt: skip
     (docs / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     (out / "crawl.json").write_text(
