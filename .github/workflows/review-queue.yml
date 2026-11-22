@@ -1,0 +1,46 @@
+# Báo cáo hàng chờ duyệt bảng lương giáo viên: mỗi bảng nháp, lý do, nhãn cột/bậc và nguồn.
+# Chỉ đọc D1 (SELECT), in ra log để đọc bằng `gh api .../actions/jobs/<id>/logs`. Chạy tay.
+name: Review queue report
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "CSDL"
+        type: choice
+        options: [production, preview]
+        default: production
+
+permissions:
+  contents: read
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+  TARGET: ${{ inputs.target || 'production' }}
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Query D1
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ "$TARGET" = production ]; then db=pay-schedules; flag=""; else db=pay-schedules-preview; flag="--env preview"; fi
+          npx wrangler d1 execute "$db" $flag --remote --json --command \
+            "SELECT combo, COUNT(*) AS n FROM (SELECT schedule_id, group_concat(DISTINCT substr(reason, 1, instr(reason, ']'))) AS combo FROM review_queue WHERE resolved_at IS NULL GROUP BY schedule_id) GROUP BY combo ORDER BY n DESC LIMIT 40" \
+            > "$GITHUB_WORKSPACE/combo.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print("COMBO\t"+str(x["n"])+"\t"+str(x["combo"])) for x in d[0]["results"]]' "$GITHUB_WORKSPACE/combo.json"
+          npx wrangler d1 execute "$db" $flag --remote --json --command \
+            "SELECT s.id, d.nces_id, d.state, d.name, COALESCE(d.enrollment,0) AS enr, s.school_year, e.model, sd.url, sd.release_tag, sd.asset_name, s.source_page AS page, (SELECT count(*) FROM lanes l WHERE l.schedule_id = s.id) AS nl, (SELECT count(*) FROM steps t WHERE t.schedule_id = s.id) AS ns, (SELECT group_concat(l.label_raw, ' | ') FROM lanes l WHERE l.schedule_id = s.id) AS lanes, (SELECT group_concat(t.label_raw, ',') FROM steps t WHERE t.schedule_id = s.id) AS steps, (SELECT min(c.amount_cents) FROM cells c WHERE c.schedule_id = s.id) AS mn, (SELECT max(c.amount_cents) FROM cells c WHERE c.schedule_id = s.id) AS mx, (SELECT group_concat(r.reason, ' ;; ') FROM review_queue r WHERE r.schedule_id = s.id AND r.resolved_at IS NULL) AS reasons FROM schedules s JOIN districts d ON d.id = s.district_id LEFT JOIN extraction_runs e ON e.id = s.extraction_run_id LEFT JOIN source_documents sd ON sd.id = s.source_document_id WHERE s.status = 'draft' AND s.schedule_type = 'teacher' AND EXISTS (SELECT 1 FROM review_queue r WHERE r.schedule_id = s.id AND r.resolved_at IS NULL)" \
+            > "$GITHUB_WORKSPACE/revq.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print("REVQ\t"+json.dumps(x, ensure_ascii=False)) for x in d[0]["results"]]' "$GITHUB_WORKSPACE/revq.json"
