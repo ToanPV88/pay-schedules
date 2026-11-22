@@ -133,3 +133,24 @@ def test_graded_plan_reads_the_class_grade() -> None:
         ("Registered Nurse", 30.10, 52.40),
         ("Registered Nurse Senior", 31.50, 54.90),
     ]
+
+
+def test_georgia_catalog_amounts_after_a_blank_line() -> None:
+    ga = st.StateSource("ga", "GA", "State of Georgia", ("u",), "annual", (0, 2))
+    lines = [
+        "Job Code Catalog: Healthcare As of: 5/1/26",
+        "HCP070 Registered Nurse 1 SWD J",
+        "",
+        "Min Salary Mid Salary Max Salary",
+        "$41,569.83 $54,428.52 $67,287.20",
+        "",
+        "experience as a Registered Nurse (HCP073) or position",
+        "Nurse 3 (HCT032) or position equivalent.",
+        "HCT032 Licensed Practical Nurse 3 SWD G",
+        "$26,635.71 $33,410.22 $40,184.72",
+    ]
+    rows = st.read_lines(lines, ga)
+    assert [(r["title"], r["min"], r["max"]) for r in rows] == [
+        ("Registered Nurse 1", 41569.83, 67287.20)
+    ]
+    assert st.effective_date(lines, "u") == "2026-05-01"
