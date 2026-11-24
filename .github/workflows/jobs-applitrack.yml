@@ -17,6 +17,12 @@ on:
       edjoin_max:
         description: Số trang tin EdJoin mới tối đa được tải lần này (D-140)
         default: "3000"
+      edjoin_minutes:
+        description: Thời gian tối đa cho bước EdJoin (phút, tối đa 300)
+        default: "100"
+      applitrack:
+        description: Đọc tin AppliTrack lần này (yes/no; no khi chỉ muốn lấy EdJoin)
+        default: "yes"
       discover_minutes:
         description: Thời gian tối đa cho bước dò (phút); dò hết một lượt cần khoảng 200
         default: "45"
@@ -33,12 +39,14 @@ env:
   DISCOVER: ${{ github.event_name == 'schedule' && '300' || inputs.discover }}
   DISCOVER_MINUTES: ${{ github.event_name == 'schedule' && '45' || inputs.discover_minutes }}
   EDJOIN_MAX: ${{ github.event_name == 'schedule' && '3000' || inputs.edjoin_max }}
+  EDJOIN_MINUTES: ${{ github.event_name == 'schedule' && '100' || inputs.edjoin_minutes }}
+  APPLITRACK: ${{ github.event_name == 'schedule' && 'yes' || inputs.applitrack }}
   CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
 
 jobs:
   jobs:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,6 +56,8 @@ jobs:
           [[ "$TARGET" =~ ^(preview|production)$ ]] || { echo "::error::target sai"; exit 1; }
           [[ "$DISCOVER" =~ ^[0-9]+$ ]] || { echo "::error::discover sai"; exit 1; }
           [[ "$EDJOIN_MAX" =~ ^[0-9]+$ ]] || { echo "::error::edjoin_max sai"; exit 1; }
+          [[ "$EDJOIN_MINUTES" =~ ^[0-9]+$ && "$EDJOIN_MINUTES" -le 300 ]] || { echo "::error::edjoin_minutes sai"; exit 1; }
+          [[ "$APPLITRACK" =~ ^(yes|no)$ ]] || { echo "::error::applitrack sai"; exit 1; }
           [[ "$DISCOVER_MINUTES" =~ ^[0-9]+$ && "$DISCOVER_MINUTES" -le 220 ]] || { echo "::error::discover_minutes sai"; exit 1; }
           if [ "$TARGET" = production ]; then
             git fetch -q origin main
@@ -65,6 +75,7 @@ jobs:
           npm ci --no-audit --no-fund
           (cd pipeline && uv sync --locked --no-dev)
       - name: Read discovery queue from D1
+        if: env.APPLITRACK == 'yes'
         working-directory: apps/web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -75,12 +86,14 @@ jobs:
             "SELECT d.id, d.website FROM districts d LEFT JOIN district_job_boards b ON b.district_id = d.id WHERE d.active = 1 AND d.employer_type = 'school_district' AND d.website IS NOT NULL AND d.website <> '' AND (b.district_id IS NULL OR b.checked_at < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-30 days')) ORDER BY EXISTS (SELECT 1 FROM schedules s WHERE s.district_id = d.id AND s.status = 'published' AND s.schedule_type = 'teacher') DESC, d.enrollment IS NULL, d.enrollment DESC LIMIT $DISCOVER" \
             > "$RUNNER_TEMP/jobs/queue.json"
       - name: Discover boards
+        if: env.APPLITRACK == 'yes'
         working-directory: pipeline
         run: |
           uv run --no-dev pay-pipeline jobs-discover --queue "$RUNNER_TEMP/jobs/queue.json" \
             --sql "$RUNNER_TEMP/jobs/boards.sql" --deadline-minutes "$DISCOVER_MINUTES" --workers 32 \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save boards and read them back
+        if: env.APPLITRACK == 'yes'
         working-directory: apps/web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -94,6 +107,7 @@ jobs:
             "SELECT b.district_id, b.board, d.name, d.state, d.city FROM district_job_boards b JOIN districts d ON d.id = b.district_id WHERE b.board IS NOT NULL" \
             > "$RUNNER_TEMP/jobs/boards.json"
       - name: Read job postings
+        if: env.APPLITRACK == 'yes'
         working-directory: pipeline
         run: |
           uv run --no-dev pay-pipeline jobs-applitrack --boards "$RUNNER_TEMP/jobs/boards.json" \
@@ -101,6 +115,7 @@ jobs:
             --deadline-minutes 80 | tee -a "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/jobs/report.md" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Load into D1
+        if: env.APPLITRACK == 'yes'
         working-directory: apps/web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -117,6 +132,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ "$TARGET" = production ]; then db=pay-schedules; flag=""; else db=pay-schedules-preview; flag="--env preview"; fi
+          mkdir -p "$RUNNER_TEMP/jobs"
           npx wrangler d1 execute "$db" $flag --remote --json --command \
             "SELECT source_id FROM job_postings WHERE source = 'edjoin' UNION SELECT source_id FROM job_ignored WHERE source = 'edjoin'" \
             > "$RUNNER_TEMP/jobs/edjoin-known.json"
@@ -129,7 +145,7 @@ jobs:
           uv run --no-dev pay-pipeline jobs-edjoin --known "$RUNNER_TEMP/jobs/edjoin-known.json" \
             --catalog "$RUNNER_TEMP/jobs/catalog.json" --sql "$RUNNER_TEMP/jobs/edjoin.sql" \
             --report "$RUNNER_TEMP/jobs/edjoin-report.md" --max-new "$EDJOIN_MAX" \
-            --deadline-minutes 100 | tee -a "$GITHUB_STEP_SUMMARY"
+            --deadline-minutes "$EDJOIN_MINUTES" | tee -a "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/jobs/edjoin-report.md" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Load EdJoin into D1
         working-directory: apps/web
