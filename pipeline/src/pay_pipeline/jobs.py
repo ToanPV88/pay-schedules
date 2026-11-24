@@ -245,7 +245,22 @@ NOT_TEACHING = re.compile(
 NOT_SPORT_COACH = re.compile(
     r"\b(instructional|academic|literacy|math|mathematics|reading|technology|learning|data|"
     r"behavior|behaviour|curriculum|teacher|instruction|life|career|college|graduation|"
-    r"success|equity|esl|ell|stem|science|writing|digital|mentor)\s+coach", re.I)  # fmt: skip
+    r"success|equity|esl|ell|stem|science|writing|digital|mentor|implementation|job|"
+    r"tutoring|virtual|intervention|wellness|family|transition|attendance|sped)\s+coach",
+    re.I,
+)
+
+
+# A coach opening names a sport or a team level; "ECE Implementation Coach", "Job Coach",
+# "Virtual Coach" or "Tutoring Coach" do not.
+SPORT_WORDS = re.compile(
+    r"football|basketball|baseball|softball|soccer|volleyball|track|cross country|tennis|golf|"
+    r"wrestling|swim|diving|lacrosse|cheer|poms?\b|dance|archery|bowling|hockey|rugby|"
+    r"gymnastic|esports|athletic|spirit|bass fishing|rodeo|rifle|skiing|water polo|"
+    r"\b(?:head|assistant|asst\.?|jv|varsity|freshman|sophomore)\b.{0,25}coach|"
+    r"coach.{0,25}\b(?:head|assistant|jv|varsity)\b",
+    re.I,
+)
 
 
 def occupation(p: RawPosting) -> str | None:
@@ -255,7 +270,10 @@ def occupation(p: RawPosting) -> str | None:
     if re.search(r"\bnurse\b|\bnursing\b|\b(?:RN|LPN|LVN)\b", title):
         return None if re.search(r"\b(aide|assistant)\b", title, re.I) else "nurse"
     if re.search(r"\bcoach(?:es|ing)?\b", title, re.I):
-        return None if NOT_SPORT_COACH.search(title) else "coach"
+        sport = SPORT_WORDS.search(title) or re.search(r"athletic|sport", p.position_type, re.I)
+        if sport and not NOT_SPORT_COACH.search(title):
+            return "coach"
+        return None
     if re.search(r"\bnurse\b", p.position_type, re.I) and not re.search(r"aide", title, re.I):
         return "nurse"
     if re.search(r"\bteacher\b|\bteaching\b|\binstructor\b", both, re.I):

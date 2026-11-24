@@ -97,6 +97,20 @@ def test_parse_feed_and_classify() -> None:
         None,
         "teacher",
     ]
+
+    def occ(title: str, ptype: str = "Athletics") -> str | None:
+        return jobs.occupation(jobs.RawPosting("1", title, ptype, None, "", None, "", ""))
+
+    assert occ("Assistant Coach General Posting") == "coach"
+    assert occ("Misc - Head Coach - Girls Volleyball", "Misc") == "coach"
+    assert occ("Coach - Activities- Poms Assistant", "Coaching") == "coach"
+    for title in (
+        "ECE Implementation Coach - Western Middle",
+        "Virtual Coach 2026-2027",
+        "High Impact Tutoring Coach (Temporary)",
+        "Temporary SPED Job Coach",
+    ):
+        assert occ(title, "Teaching") is None, title
     assert jobs.salary(first.description) == (5_200_000, 8_850_000, "year")
     assert jobs.salary(raw[2].description) == (3_850, None, "hour")
     assert jobs.salary("Stipend: $3,200") == (None, None, None)
