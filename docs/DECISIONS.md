@@ -1713,3 +1713,6 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - Nếu CTR giảm rõ thì cân nhắc quay lại title cũ.
 - Phần "tăng liên kết nội bộ cho các trang ở vị trí 5–10" chưa làm, vì cần danh sách trang từ
   Search Console.
+- D-137, cập nhật 2026-11-24: `jobs-applitrack --report` ghi vào tóm tắt của workflow các tiêu đề
+  được giữ (nhiều nhất theo từng nghề) và các tiêu đề bị loại nhưng có chữ teach/coach/nurse, để
+  soát phân loại mà không cần mở trang.

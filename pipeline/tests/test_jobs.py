@@ -191,3 +191,7 @@ def test_fetch_boards_keeps_only_teacher_coach_nurse_without_descriptions() -> N
     assert "Jane Doe" not in text and "jane@" not in text
     assert "AND district_id = 7 AND fetched_at < '2026-11-24T10:00:00Z'" in text
     assert not any("shared" in u for u in seen)
+    md = jobs.report(results)
+    assert "## teacher: 2 tin" in md and "- 1 × 3rd Grade Teacher" in md
+    assert "- 1 × Substitute Teacher" in md  # bị loại nhưng có chữ teach: để soát
+    assert "Bus Driver" not in md
