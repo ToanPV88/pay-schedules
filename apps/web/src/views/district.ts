@@ -91,24 +91,14 @@ export function districtTitle(district: District, year: string): string {
  * Thẻ <title>: thêm mã bang (nhiều bang có học khu trùng tên) và thành phố khi trong bang có học
  * khu khác cùng tên, để không có hai trang trùng title (PLAN Công đoạn 7, nghiệm thu).
  */
-/**
- * Thử tiêu đề (D-139): học khu Texas có slug bắt đầu bằng a–m thêm "& Pay Scale" vào title; các
- * học khu Texas còn lại là nhóm đối chứng. Chia theo chữ đầu của slug để lọc được trong Search
- * Console bằng regex trang (`/texas/[a-m]`).
- */
-export function inTitleTest(district: District): boolean {
-  return district.state.code === "TX" && /^[a-m]/.test(district.slug);
-}
-
 export function districtDocumentTitle(
   district: District,
   year: string,
   sameNameInState: boolean,
 ): string {
   const where = sameNameInState && district.city ? ` (${district.city})` : "";
-  const kind = inTitleTest(district)
-    ? "Teacher Salary Schedule & Pay Scale"
-    : "Teacher Salary Schedule";
+  // D-139: "Pay Scale" là truy vấn phổ biến, thêm cho mọi trang học khu.
+  const kind = "Teacher Salary Schedule & Pay Scale";
   return `${district.name}${where}, ${district.state.code} ${kind} ${schoolYearLabel(year)}`;
 }
 

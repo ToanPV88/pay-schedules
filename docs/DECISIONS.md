@@ -1701,19 +1701,15 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - Các link vẫn nằm trong HTML mọi trang (menu thả xuống và chân trang), nên liên kết nội bộ cho
   Google không mất trang nào.
 
-## D-139: Thử tiêu đề "& Pay Scale" cho một nửa học khu Texas
+## D-139: Thêm "& Pay Scale" vào title mọi trang học khu
 
-- Ngày: 2026-11-24. Chủ dự án duyệt đề xuất ở `docs/BAN-GIAO.md` mục 8. Việc này là ngoại lệ có
-  chủ đích với quy tắc giữ nguyên title cũ.
-  - Lý do: truy vấn "pay scale" có khoảng 866 hiển thị trong 7 ngày nhưng title không có cụm này.
-- **Nhóm thử:** học khu Texas có slug bắt đầu bằng a–m. Title thành "…, TX Teacher Salary Schedule
-  & Pay Scale 2026–27".
-- **Nhóm đối chứng:** học khu Texas còn lại (slug n–z hoặc chữ số), title giữ nguyên.
-- **Đo:** Search Console > Hiệu suất, lọc Trang theo regex.
-  - Nhóm thử: `payschedules\.org/texas/[a-m]`; nhóm đối chứng: `payschedules\.org/texas/[^a-m]`.
-  - So CTR và lượt nhấp 28 ngày trước và sau 2026-11-24 của hai nhóm (nhìn chênh lệch giữa hai
-    nhóm, không nhìn từng nhóm riêng, vì mùa vụ ảnh hưởng cả hai).
-- **Quyết định sau khoảng 2026-12-22:** nhóm thử tốt hơn rõ thì áp dụng cho mọi trang; không thì
-  bỏ (xóa `inTitleTest`).
+- Ngày: 2026-11-24. Chủ dự án duyệt, là ngoại lệ có chủ đích với quy tắc giữ nguyên title cũ
+  (`docs/BAN-GIAO.md` mục 8).
+- Lý do: truy vấn "pay scale" có khoảng 866 hiển thị trong 7 ngày nhưng title chưa có cụm này.
+- Title thành "…, TX Teacher Salary Schedule & Pay Scale 2026–27 · Pay Schedules".
+- Ban đầu đề xuất thử trên một nửa học khu Texas để có nhóm đối chứng. Chủ dự án chọn đổi hết, nên
+  không đo riêng được hiệu quả.
+  - Theo dõi CTR toàn site trong Search Console (28 ngày trước và sau 2026-11-24).
+  - Nếu CTR giảm rõ thì cân nhắc quay lại title cũ.
 - Phần "tăng liên kết nội bộ cho các trang ở vị trí 5–10" chưa làm, vì cần danh sách trang từ
   Search Console.
