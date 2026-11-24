@@ -438,7 +438,9 @@ def _cmd_jobs_discover(args: argparse.Namespace) -> int:
     from pay_pipeline import jobs
 
     rows = _wrangler_rows(Path(args.queue))
-    found = jobs.discover(rows, user_agent(), deadline_seconds=args.deadline_minutes * 60)
+    found = jobs.discover(
+        rows, user_agent(), workers=args.workers, deadline_seconds=args.deadline_minutes * 60
+    )
     checked_at = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     Path(args.sql).write_text(
         "\n".join(jobs.boards_sql(found, checked_at)) + "\n", encoding="utf-8"
@@ -654,6 +656,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--queue", required=True, help="id, website từ D1 (JSON wrangler)")
     p.add_argument("--sql", required=True, help="Tệp SQL ghi district_job_boards")
     p.add_argument("--deadline-minutes", type=float, default=60)
+    p.add_argument("--workers", type=int, default=16, help="Số website dò song song")
     p.set_defaults(func=_cmd_jobs_discover)
 
     p = sub.add_parser("jobs-applitrack", help="Đọc tin GV/HLV/y tá từ bảng AppliTrack (D-137)")

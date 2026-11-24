@@ -1716,3 +1716,8 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - D-137, cập nhật 2026-11-24: `jobs-applitrack --report` ghi vào tóm tắt của workflow các tiêu đề
   được giữ (nhiều nhất theo từng nghề) và các tiêu đề bị loại nhưng có chữ teach/coach/nurse, để
   soát phân loại mà không cần mở trang.
+- D-137, cập nhật 2026-11-24: chủ dự án muốn dò hết học khu một lượt thay vì 300 mỗi ngày.
+  - Workflow có thêm input `discover_minutes` (tối đa 220); bước dò chạy 32 website song song,
+    vẫn cách 2 giây mỗi host.
+  - Lượt đầu chạy tay với discover=20000. Lịch hằng ngày vẫn dò 300 học khu: học khu mới, hoặc
+    học khu đã dò quá 30 ngày.
