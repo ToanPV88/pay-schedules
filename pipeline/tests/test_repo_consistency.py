@@ -23,7 +23,10 @@ ALLOWED_SECRETS = {"CLOUDFLARE_API_TOKEN", "REVIEW_PASSWORD", "PURGE_TOKEN", "GO
 SECRET_STEP_COMMAND = {
     "CLOUDFLARE_API_TOKEN": ("wrangler",),
     "REVIEW_PASSWORD": ("wrangler secret put REVIEW_PASSWORD",),
-    "PURGE_TOKEN": ("wrangler secret put PURGE_TOKEN",),
+    "PURGE_TOKEN": (
+        "wrangler secret put PURGE_TOKEN",
+        "https://payschedules.org/internal/jobs-refresh",  # Jobs refresh, chỉ gửi về site (D-135)
+    ),
     "GOOGLE_API_KEY": (
         "pay-pipeline pdf-gather",
         "pay-pipeline extra-pay-crawl",
