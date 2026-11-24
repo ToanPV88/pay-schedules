@@ -12,8 +12,11 @@ on:
         description: preview hoặc production
         default: production
       discover:
-        description: Số học khu tối đa được dò bảng tin lần này
+        description: Số học khu tối đa được dò bảng tin lần này (20000 = dò hết một lượt)
         default: "300"
+      discover_minutes:
+        description: Thời gian tối đa cho bước dò (phút); dò hết một lượt cần khoảng 200
+        default: "45"
 
 permissions:
   contents: read
@@ -25,12 +28,13 @@ concurrency:
 env:
   TARGET: ${{ github.event_name == 'schedule' && 'production' || inputs.target }}
   DISCOVER: ${{ github.event_name == 'schedule' && '300' || inputs.discover }}
+  DISCOVER_MINUTES: ${{ github.event_name == 'schedule' && '45' || inputs.discover_minutes }}
   CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
 
 jobs:
   jobs:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,6 +43,7 @@ jobs:
         run: |
           [[ "$TARGET" =~ ^(preview|production)$ ]] || { echo "::error::target sai"; exit 1; }
           [[ "$DISCOVER" =~ ^[0-9]+$ ]] || { echo "::error::discover sai"; exit 1; }
+          [[ "$DISCOVER_MINUTES" =~ ^[0-9]+$ && "$DISCOVER_MINUTES" -le 220 ]] || { echo "::error::discover_minutes sai"; exit 1; }
           if [ "$TARGET" = production ]; then
             git fetch -q origin main
             git merge-base --is-ancestor HEAD origin/main || { echo "::error::production chỉ từ main"; exit 1; }
@@ -68,7 +73,8 @@ jobs:
         working-directory: pipeline
         run: |
           uv run --no-dev pay-pipeline jobs-discover --queue "$RUNNER_TEMP/jobs/queue.json" \
-            --sql "$RUNNER_TEMP/jobs/boards.sql" --deadline-minutes 45 | tee -a "$GITHUB_STEP_SUMMARY"
+            --sql "$RUNNER_TEMP/jobs/boards.sql" --deadline-minutes "$DISCOVER_MINUTES" --workers 32 \
+            | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save boards and read them back
         working-directory: apps/web
         env:
