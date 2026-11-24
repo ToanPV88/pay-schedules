@@ -47,6 +47,12 @@ jobs:
             "SELECT status, COUNT(*) AS n FROM district_pipeline GROUP BY status ORDER BY n DESC" \
             > "$GITHUB_WORKSPACE/pipeline.json"
           npx wrangler d1 execute "$db" $flag --remote --json --command \
+            "SELECT ls.school_year, COUNT(*) AS districts, SUM(COALESCE(d.enrollment,0)) AS students FROM (SELECT s.district_id, MAX(s.school_year) AS school_year FROM schedules s WHERE s.status = 'published' AND s.schedule_type = 'teacher' GROUP BY s.district_id) ls JOIN districts d ON d.id = ls.district_id GROUP BY ls.school_year ORDER BY ls.school_year DESC" > "$GITHUB_WORKSPACE/years.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print("YEAR\t"+"\t".join(str(x.get(k)) for k in ("school_year","districts","students"))) for x in d[0]["results"]]' "$GITHUB_WORKSPACE/years.json"
+          npx wrangler d1 execute "$db" $flag --remote --json --command \
+            "SELECT d.nces_id, d.state, d.name, COALESCE(d.enrollment,0) AS enr, ls.school_year, COALESCE(p.status,'') AS pstatus, COALESCE(p.next_run_at,'') AS next_run, COALESCE(d.website,'') AS website FROM (SELECT s.district_id, MAX(s.school_year) AS school_year FROM schedules s WHERE s.status = 'published' AND s.schedule_type = 'teacher' GROUP BY s.district_id) ls JOIN districts d ON d.id = ls.district_id LEFT JOIN district_pipeline p ON p.district_id = d.id WHERE ls.school_year < '2026-27' ORDER BY d.enrollment IS NULL, d.enrollment DESC" > "$GITHUB_WORKSPACE/old.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print("OLD\t"+"\t".join(str(x.get(k)) for k in ("nces_id","state","name","enr","school_year","pstatus","next_run","website"))) for x in d[0]["results"]]' "$GITHUB_WORKSPACE/old.json"
+          npx wrangler d1 execute "$db" $flag --remote --json --command \
             "SELECT (SELECT COUNT(DISTINCT schedule_id) FROM review_queue WHERE resolved_at IS NULL) AS open_review, (SELECT COUNT(*) FROM schedules WHERE status = 'published') AS published_schedules" \
             > "$GITHUB_WORKSPACE/totals.json"
           npx wrangler d1 execute "$db" $flag --remote --json --command \
