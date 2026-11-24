@@ -1650,7 +1650,11 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - Bản xem trước là "true".
   - Chủ dự án xem bản xem trước rồi quyết định bật và có thêm link từ menu hay không.
 
-- Cập nhật 2026-11-24: chủ dự án đã đặt hai secret USAJOBS.
+- D-135, cập nhật 2026-11-24: chủ dự án đã đặt hai secret USAJOBS.
   - Production bật `JOBS_ENABLED`.
   - Link trên menu tách thành biến riêng `JOBS_IN_MENU` (production "false"), vì thêm link sẽ đổi
     HTML mọi trang đang được index; chủ dự án quyết định sau.
+
+- D-135, cập nhật 2026-11-24: thêm `POST /internal/jobs-refresh` (cùng token PURGE_TOKEN) và workflow bấm
+  tay "Jobs refresh" để lấy tin ngay. Kiểm tra secret trong `test_repo_consistency.py` cho phép
+  PURGE_TOKEN ở bước chỉ gọi đúng địa chỉ này của site.
