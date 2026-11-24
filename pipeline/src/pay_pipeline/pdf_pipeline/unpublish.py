@@ -157,5 +157,12 @@ def due_sql(nces_ids: list[str], now: dt.datetime | None = None) -> list[str]:
     ids = ", ".join(quote(n) for n in sorted(set(nces_ids)))
     return [
         f"UPDATE district_pipeline SET next_run_at = {quote(stamp)}"
-        f" WHERE district_id IN (SELECT id FROM districts WHERE nces_id IN ({ids}))"
+        f" WHERE district_id IN (SELECT id FROM districts WHERE nces_id IN ({ids}))",
+        # D-142: a district whose table came only from a state file (CA J-90, OK, KY) has no
+        # pipeline row, so the queue never reads its website; add one, due now.
+        "INSERT INTO district_pipeline (district_id, status, detail, last_run_key, last_run_at,"
+        " next_run_at)"
+        f" SELECT id, 'found', 'D-142: chỉ có bảng từ tệp của bang; đọc website tìm năm mới',"
+        f" 'd142-seed', {quote(stamp)}, {quote(stamp)} FROM districts"
+        f" WHERE nces_id IN ({ids}) AND id NOT IN (SELECT district_id FROM district_pipeline)",
     ]
