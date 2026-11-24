@@ -19,6 +19,7 @@ import { type AppEnv, type Env, isProduction, type RateLimiter } from "./env";
 /** Tham số mỗi đường dẫn dùng. So theo thứ tự, mẫu đầu tiên khớp thắng. */
 const ALLOWED_PARAMS: [RegExp, readonly string[]][] = [
   [/^\/search$/, ["q"]],
+  [/^\/jobs(\/[^/]+)?$/, ["state", "p"]],
   [/^\/recently-updated$/, ["page"]],
   [/^\/calculator$/, ["d", "q", "s", "lane", "step", "near"]],
   [/^\/compare$/, ["d", "q", "lane", "step", "near"]],

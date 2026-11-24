@@ -197,7 +197,7 @@ trung bình 6,8. Kết luận đã báo:
   đồng ý và ghi thành một D mới. Song song, tăng liên kết nội bộ cho khoảng 28 trang nhiều hiển thị ở
   vị trí 5–10 (Forsyth County GA, Northwest ISD, Loudoun, Fairfax…).
 
-## 9. Ý tưởng mục "Jobs" (đã điều tra 2026-11-24, chưa làm)
+## 9. Mục "Jobs" (bước 1 USAJOBS đã làm, D-135; đang tắt ở production)
 
 Chủ dự án muốn menu có tin tuyển dụng giáo viên, HLV, y tá. Kết quả kiểm tra điều khoản:
 
@@ -219,7 +219,9 @@ Chủ dự án muốn menu có tin tuyển dụng giáo viên, HLV, y tá. Kết
   - trang Jobs để noindex lúc đầu, lọc theo nghề và bang;
   - cập nhật mỗi ngày một lần;
   - chỉ lưu tiêu đề, nơi tuyển, lương, ngày đăng, link gốc; không lưu tên người.
-- **Chủ dự án tự xin key** và đặt vào GitHub Secrets.
+- **Chủ dự án tự xin key.** Key chạy trong cron của Worker, nên đặt bằng `wrangler secret put
+  USAJOBS_API_KEY` và `USAJOBS_EMAIL` (không phải GitHub Secrets). Sau lần lấy đầu thành công, đổi
+  `JOBS_ENABLED` thành "true" trong `apps/web/wrangler.jsonc`.
 
 ## 10. Dọn dẹp khi xong
 

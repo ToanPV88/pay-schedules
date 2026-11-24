@@ -14,11 +14,14 @@ export const PAGE_CACHE = "public, max-age=300, s-maxage=86400, stale-while-reva
 /** Trang tĩnh (about, methodology…) đổi theo bản deploy; mỗi phiên bản Worker có cache riêng. */
 export const STATIC_PAGE_CACHE = "public, max-age=3600, s-maxage=604800";
 export const NO_STORE = "no-store";
+/** Tin tuyển dụng đổi mỗi ngày (D-135): cache ở edge tối đa 1 giờ. */
+export const JOBS_CACHE = "public, max-age=300, s-maxage=3600";
 
 export const TAG_ALL = "pages";
 export const TAG_HOME = "home";
 export const TAG_SITEMAP = "sitemap";
 export const TAG_COMPARE = "compare";
+export const TAG_JOBS = "jobs";
 
 export function districtTag(id: number): string {
   return `district-${id}`;

@@ -23,6 +23,7 @@ export default defineConfig(async () => {
             TURNSTILE_SITE_KEY: "",
             CONTACT_EMAIL: "",
             GTM_ID: "",
+            JOBS_ENABLED: "",
           },
         },
       }),

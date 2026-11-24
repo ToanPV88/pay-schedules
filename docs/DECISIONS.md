@@ -1597,3 +1597,36 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - Ngày: 2026-11-23. robots.txt của site MSDE cho máy tải chung đọc nhưng chặn riêng các bot AI.
   Chủ dự án chọn không lấy file đó, kể cả bằng User-Agent của pipeline. Maryland chỉ có học khu
   nào tự đăng bảng lương trên site của mình.
+
+## D-135: Mục Jobs, bước 1: tin tuyển dụng liên bang từ USAJOBS
+
+- Ngày: 2026-11-24. Chủ dự án muốn có tin tuyển dụng cho giáo viên, HLV và y tá (mở rộng so với
+  PLAN). Kết quả điều tra nguồn ở `docs/BAN-GIAO.md` mục 9.
+- **Nguồn:** chỉ USAJOBS Search API ở bước này. Điều khoản cho lưu, sửa, đăng lại và dùng thương mại.
+  Không dùng logo hay con dấu chính phủ; trang ghi rõ không liên quan USAJOBS/OPM và tin gốc trên
+  USAJOBS là bản chính thức.
+  - Ngạch OPM: giáo viên 1701 và 1710, HLV 0030 (Sports Specialist), y tá 0610.
+  - Chỉ tin có nơi làm việc trong 50 bang và D.C.
+- **Cách lấy:** chạy trong cron sẵn có của Worker (`41 9 * * *`), không dùng GitHub Actions, nên
+  không tốn budget Actions.
+  - Tối đa 4 trang × 500 tin mỗi nghề.
+  - Lần lấy thành công hết thì xóa tin không còn thấy; lỗi giữa chừng thì giữ tin cũ.
+  - Tin quá hạn nộp đơn luôn bị xóa.
+- **Lưu gì:** bảng `job_postings` (migration 0016). Chỉ lưu tiêu đề, nơi tuyển, địa điểm, khoảng
+  lương, ngày đăng, hạn nộp, link usajobs.gov. Không lưu mô tả công việc hay tên, liên hệ của người
+  tuyển dụng.
+- **Hiển thị:**
+  - Trang `/jobs` và `/jobs/{teacher|coach|nurse}`, lọc theo bang (`?state=`), 50 tin mỗi trang.
+  - Link ra ngoài có `rel="nofollow noopener"`.
+  - Luôn `noindex` lúc đầu và không có trong sitemap.
+  - Cache edge tối đa 1 giờ.
+- **Bí mật mới:** `USAJOBS_API_KEY` và `USAJOBS_EMAIL` (email đăng ký key, gửi trong User-Agent).
+  Chủ dự án tự đặt bằng `wrangler secret put`; thiếu thì cron bỏ qua.
+- **Biến mới:** `JOBS_ENABLED`.
+  - Production đang là "false": trang trả 404 và menu không có mục Jobs, nên các trang hiện có
+    không đổi.
+  - Bản xem trước là "true".
+  - Đổi sang "true" sau khi đã có key và lần lấy đầu thành công.
+- **Bước sau (chưa làm):** đọc JobPosting (schema.org) trên trang tuyển dụng của học khu để ghép
+  tin với bảng lương. Cần kiểm robots.txt của AppliTrack/Frontline, SchoolSpring, EdJoin trước.
+  Publisher có chia tiền (Talroo, Jooble) cân nhắc khi có lượng truy cập.

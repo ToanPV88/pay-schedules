@@ -5,6 +5,8 @@
 import {
   countDistrictRequests,
   countDistrictsOfState,
+  countJobPostings,
+  countJobPostingsByState,
   countSameNameInState,
   DISTRICT_SORTS,
   type District,
@@ -23,11 +25,13 @@ import {
   getStateBySlug,
   getStateNursePlan,
   insertErrorReport,
+  type JobOccupation,
   latestPayYear,
   listAsReportedChecks,
   listDistrictsOfState,
   listExtraDutyDistricts,
   listExtraDutySchedules,
+  listJobPostings,
   listLargestDistricts,
   listMenuStates,
   listNeighbors,
@@ -61,6 +65,7 @@ import {
   cachePurger,
   cacheTags,
   districtTag,
+  JOBS_CACHE,
   MAX_PURGE_DISTRICTS,
   NO_STORE,
   PAGE_CACHE,
@@ -69,6 +74,7 @@ import {
   stateTag,
   TAG_COMPARE,
   TAG_HOME,
+  TAG_JOBS,
   TAG_SITEMAP,
   tokensMatch,
 } from "./cache";
@@ -84,9 +90,18 @@ import {
 } from "./compare";
 import { csvFileName, scheduleCsv } from "./csv";
 import { DEMO_DISTRICT, DEMO_HISTORY, DEMO_NEIGHBORS, DEMO_SCHEDULE, DEMO_SUMMARY } from "./demo";
-import { type AppEnv, type Env, isIndexable, isProduction, reportsEnabled, SITE_NAME } from "./env";
+import {
+  type AppEnv,
+  type Env,
+  isIndexable,
+  isProduction,
+  jobsEnabled,
+  reportsEnabled,
+  SITE_NAME,
+} from "./env";
 import { escapeXml, isSchoolYear } from "./format";
 import { guard } from "./guard";
+import { refreshUsajobs } from "./jobs";
 import {
   type ApproxLocation,
   type CfLocation,
@@ -150,6 +165,13 @@ import {
   vaStationPage,
   vaStationPath,
 } from "./views/federal";
+import {
+  JOBS_PAGE_SIZE,
+  jobsPage,
+  jobsPath,
+  OCCUPATION_INFO,
+  occupationBySlug,
+} from "./views/jobs";
 import { type Html, type PageMeta, pageTitle, renderPage, type Site } from "./views/layout";
 import {
   NURSE_PATH,
@@ -1156,6 +1178,49 @@ app.get("/compare/:pair", async (c) => {
   return page(c, meta, body, { control: PAGE_CACHE, tags });
 });
 
+// ---------------------------------------------------------------- tin tuyển dụng (D-135)
+
+async function jobsRoute(c: Context<AppEnv>, occupation: JobOccupation | null) {
+  if (!jobsEnabled(c.env)) {
+    return notFound(c);
+  }
+  const states = await countJobPostingsByState(c.env.DB, occupation ?? undefined);
+  const wanted = (c.req.query("state") ?? "").toUpperCase();
+  const state = states.find((s) => s.code === wanted) ?? null;
+  if (wanted && !state) {
+    return c.redirect(jobsPath(occupation), 302);
+  }
+  const filter = { occupation: occupation ?? undefined, state: state?.code };
+  const total = await countJobPostings(c.env.DB, filter);
+  const pages = Math.max(1, Math.ceil(total / JOBS_PAGE_SIZE));
+  const pageNumber = positionToIndex(c.req.query("p"), pages) + 1;
+  const postings = await listJobPostings(c.env.DB, {
+    ...filter,
+    limit: JOBS_PAGE_SIZE,
+    offset: (pageNumber - 1) * JOBS_PAGE_SIZE,
+  });
+  const info = occupation ? OCCUPATION_INFO[occupation] : null;
+  const meta = {
+    title: pageTitle(
+      `${info ? info.plural : "Teacher, coach and nurse jobs"}${state ? ` in ${state.name}` : ""}`,
+    ),
+    description:
+      "Open federal teacher, coach and nurse positions with their advertised pay, from USAJOBS.",
+    canonicalPath: jobsPath(occupation),
+    // D-135: chưa cho lập chỉ mục lúc đầu (tin lấy lại từ USAJOBS, chưa có nội dung riêng).
+    noindex: true,
+  };
+  const body = jobsPage({ occupation, state, states, postings, total, page: pageNumber });
+  return page(c, meta, body, { control: JOBS_CACHE, tags: [TAG_JOBS] });
+}
+
+app.get("/jobs", (c) => jobsRoute(c, null));
+
+app.get("/jobs/:occupation", (c) => {
+  const occupation = occupationBySlug(c.req.param("occupation"));
+  return occupation ? jobsRoute(c, occupation) : notFound(c);
+});
+
 // ---------------------------------------------------------------- xếp hạng (D-116)
 
 app.get("/rankings", async (c) => {
@@ -1513,11 +1578,21 @@ app.onError((err, c) => {
   return page(c, meta, errorPage(), { control: NO_STORE }, 500);
 });
 
-/** Việc định kỳ (wrangler.jsonc `triggers.crons`): xóa báo lỗi quá hạn lưu (D-109). */
+/**
+ * Việc định kỳ (wrangler.jsonc `triggers.crons`): xóa báo lỗi quá hạn lưu (D-109) và lấy tin
+ * tuyển dụng USAJOBS khi đã có key (D-135).
+ */
 async function scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
   ctx.waitUntil(
     deleteOldErrorReports(env.DB).then((n) => {
       console.log(`deleted ${n} error reports older than ${REPORT_RETENTION_DAYS} days`);
+    }),
+  );
+  ctx.waitUntil(
+    refreshUsajobs(env, new Date()).then((r) => {
+      if (r) {
+        console.log(`usajobs: saved ${r.saved}, deleted ${r.deleted}, complete ${r.complete}`);
+      }
     }),
   );
 }

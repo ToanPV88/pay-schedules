@@ -23,6 +23,11 @@ export type Env = {
   CANONICAL_ORIGIN?: string;
   /** Địa chỉ liên hệ hiện ở trang /contact. Rỗng cho tới khi chủ dự án chọn. */
   CONTACT_EMAIL?: string;
+  /** "true": hiện mục Jobs (/jobs) và link trên menu (D-135). */
+  JOBS_ENABLED?: string;
+  /** Bí mật: key USAJOBS Search API và email đã đăng ký key (gửi trong User-Agent). */
+  USAJOBS_API_KEY?: string;
+  USAJOBS_EMAIL?: string;
   /** Giới hạn tần suất theo IP (guard.ts, D-108): trang, API, file tải. */
   PAGE_LIMITER?: RateLimiter;
   API_LIMITER?: RateLimiter;
@@ -49,4 +54,8 @@ export function adSlotsEnabled(env: Env): boolean {
 /** Form báo lỗi chỉ bật khi có đủ hai khóa Turnstile. */
 export function reportsEnabled(env: Env): boolean {
   return Boolean(env.TURNSTILE_SITE_KEY) && Boolean(env.TURNSTILE_SECRET_KEY);
+}
+
+export function jobsEnabled(env: Env): boolean {
+  return env.JOBS_ENABLED === "true";
 }
