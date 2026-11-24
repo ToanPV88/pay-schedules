@@ -46,6 +46,7 @@ import {
   listStates,
   listStipendLines,
   listSubstituteRates,
+  listSummaryChanges,
   listVaStations,
   listYearHistory,
   type PayOverview,
@@ -93,6 +94,7 @@ import { DEMO_DISTRICT, DEMO_HISTORY, DEMO_NEIGHBORS, DEMO_SCHEDULE, DEMO_SUMMAR
 import {
   type AppEnv,
   type Env,
+  insightsEnabled,
   isIndexable,
   isProduction,
   jobsEnabled,
@@ -101,6 +103,7 @@ import {
 } from "./env";
 import { escapeXml, isSchoolYear } from "./format";
 import { guard } from "./guard";
+import { computeInsights } from "./insights";
 import { refreshUsajobs } from "./jobs";
 import {
   type ApproxLocation,
@@ -165,6 +168,7 @@ import {
   vaStationPage,
   vaStationPath,
 } from "./views/federal";
+import { INSIGHTS_PATH, insightsPage } from "./views/insights";
 import {
   JOBS_PAGE_SIZE,
   jobsPage,
@@ -1176,6 +1180,27 @@ app.get("/compare/:pair", async (c) => {
   });
   const tags = [TAG_COMPARE, districtTag(a.id), districtTag(b.id)];
   return page(c, meta, body, { control: PAGE_CACHE, tags });
+});
+
+// ---------------------------------------------------------------- insights (D-136)
+
+app.get(INSIGHTS_PATH, async (c) => {
+  if (!insightsEnabled(c.env)) {
+    return notFound(c);
+  }
+  const [entries, changes] = await Promise.all([
+    latestSummaries(c.env.DB),
+    listSummaryChanges(c.env.DB),
+  ]);
+  const data = computeInsights(entries, changes);
+  const meta = {
+    title: pageTitle("Teacher pay insights: medians, raises and trends by state"),
+    description:
+      "Median teacher starting pay, master’s step 10 and top of scale, raises from the previous school year, and medians by state, from published district salary schedules.",
+    canonicalPath: INSIGHTS_PATH,
+    noindex: hasQuery(c) || data.districts === 0,
+  };
+  return page(c, meta, insightsPage(data), { control: PAGE_CACHE, tags: [TAG_HOME] });
 });
 
 // ---------------------------------------------------------------- tin tuyển dụng (D-135)
