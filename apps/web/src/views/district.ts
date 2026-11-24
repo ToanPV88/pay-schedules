@@ -97,7 +97,9 @@ export function districtDocumentTitle(
   sameNameInState: boolean,
 ): string {
   const where = sameNameInState && district.city ? ` (${district.city})` : "";
-  return `${district.name}${where}, ${district.state.code} Teacher Salary Schedule ${schoolYearLabel(year)}`;
+  // D-139: "Pay Scale" là truy vấn phổ biến, thêm cho mọi trang học khu.
+  const kind = "Teacher Salary Schedule & Pay Scale";
+  return `${district.name}${where}, ${district.state.code} ${kind} ${schoolYearLabel(year)}`;
 }
 
 function gap(own: number, median: number): string {

@@ -443,7 +443,7 @@ describe("SEO (Công đoạn 7)", () => {
     const { a, b } = await seed();
     let html = await page("/test-state/test-valley-unified");
     expect(html).toContain(
-      "<title>Test Valley Unified School District, ZZ Teacher Salary Schedule 2025–26 · ",
+      "<title>Test Valley Unified School District, ZZ Teacher Salary Schedule &amp; Pay Scale 2025–26 · ",
     );
     await db
       .prepare("UPDATE districts SET name = (SELECT name FROM districts WHERE id = ?) WHERE id = ?")
