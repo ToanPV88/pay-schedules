@@ -242,7 +242,7 @@ def parse_feed(js: str) -> list[RawPosting]:
 NOT_TEACHING = re.compile(
     r"\b(substitute|sub\b|student teach|teach(?:er|ing)? (?:assistant|aide|associate)|"
     r"para|aide|assistant teacher|intern|tutor)", re.I)  # fmt: skip
-NOT_SPORT_COACH = re.compile(  # fmt: skip
+NOT_SPORT_COACH = re.compile(
     r"\b(instructional|academic|literacy|math|mathematics|reading|technology|learning|data|"
     r"behavior|behaviour|curriculum|teacher|instruction|life|career|college|graduation|"
     r"success|equity|esl|ell|stem|science|writing|digital|mentor|implementation|job|"
