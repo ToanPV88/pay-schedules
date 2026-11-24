@@ -1,4 +1,4 @@
-# Bàn giao — 2026-11-22
+# Bàn giao — 2026-11-24
 
 Tệp này ghi trạng thái dự án để một phiên Claude khác làm tiếp. Đọc thêm `AGENTS.md`,
 `docs/PLAN.md` và `docs/DECISIONS.md` (mới nhất là D-134).
@@ -24,14 +24,14 @@ Tệp này ghi trạng thái dự án để một phiên Claude khác làm tiế
 Bảng lương giáo viên, theo trang chủ payschedules.org lúc 2026-11-22: **3.891 học khu** ở 51 bang,
 phủ **24,0 triệu học sinh** (khoảng 52%). Các mốc trước: 2.686 (15/11), 3.822 (17/11, D-074).
 
-Các loại lương khác (Công đoạn 11), lúc 2026-11-22:
+Các loại lương khác (Công đoạn 11), lúc 2026-11-24:
 
 | Loại | Số đơn vị | Trang |
 |---|---|---|
-| Phụ cấp HLV | 433 học khu (797 bảng) | `/{state}/{district}/coaching-stipends`, `/coaching-stipends` |
-| Lương dạy thay | 663 học khu | `/{state}/{district}/substitute-teacher-pay`, `/substitute-teacher-pay` |
+| Phụ cấp HLV | 463 học khu (bộ đọc @4, D-133) | `/{state}/{district}/coaching-stipends`, `/coaching-stipends` |
+| Lương dạy thay | 664 học khu | `/{state}/{district}/substitute-teacher-pay`, `/substitute-teacher-pay` |
 | Y tá theo hợp đồng công đoàn | 16 đơn vị (WA, NJ) | `/nurse-pay/{state}/{employer}` |
-| Y tá công chức bang | 9 bang (CA, DE, GA, KS, MD, MN, NE, TX, WA) | `/nurse-pay/{state}/state-government` |
+| Y tá công chức bang | 10 bang (CA, DE, GA, IA, KS, MD, MN, NE, TX, WA) | `/nurse-pay/{state}/state-government` |
 
 ## 3. Cách chạy
 
@@ -64,6 +64,8 @@ Các loại lương khác (Công đoạn 11), lúc 2026-11-22:
 - Nguồn bảng lương bang khai trong `SOURCES` của `pipeline/src/pay_pipeline/nurse/state.py`: URL,
   đơn vị (năm/tháng/giờ), cột tối thiểu/tối đa, hoặc `grades` cho bang tính theo bậc (Kansas).
   Bang không qua kiểm tra thì giữ dữ liệu cũ. Colorado chặn máy tải (403). Georgia đọc từ Job Code Catalog Healthcare của DOAS.
+  Iowa (`grade_first=True`): danh sách ngạch là Appendix A của hợp đồng AFSCME (`das.iowa.gov/media/5575`,
+  dòng "mã bậc tên đơn vị"), bảng bậc là pay plan 014 FY27 (`das.iowa.gov/media/5720`).
 
 ### Bảng lương giáo viên từ tài liệu crawl phụ cấp (D-131)
 
@@ -95,6 +97,11 @@ in mọi học khu còn thiếu. **Không ghi đè nhánh này bằng main.**
   đứng trước chữ thường của cùng chữ cái (`DISTRICT_SORTS` trước `deleteOldErrorReports`).
 - Bộ chuẩn: `python -m pay_pipeline.cli pdf-eval --gold gold --docs <thư mục tài liệu gold> --report …`
   phải giữ 24 publish, 2.560/2.560 ô đúng, 0 bảng sai.
+- Bộ chuẩn phụ cấp HLV (D-133): `python -m pay_pipeline.cli extra-pay-eval --gold gold-stipend --docs <thư mục>
+  --report …` phải giữ 675/675 ô, 0 bảng sai. Tài liệu gold là asset trong `docs.tar` của các Release
+  `docs-stipend-*` (tên asset ghi trong từng file JSON). Workflow `pdf-eval.yml` chạy cả hai bộ chuẩn.
+- Đổi bộ đọc phụ cấp thì so lại toàn bộ tài liệu với bản cũ trước khi merge (cách làm ở D-133):
+  bảng mất đi phải giải thích được.
 
 ## 4. File chủ dự án tải tay (D-051)
 
@@ -139,15 +146,22 @@ Khi nhận một file .zip:
   bảng, 6 lên site. **D-132:** năm học theo nhãn gần nhất; lượt sau (run 45047606553) thêm
   Northborough và Southborough (MA).
 
+- **2026-11-23 đến 24:** bộ chuẩn 20 bảng phụ cấp HLV và bộ đọc `stipend-*@4` (PR #207, D-133):
+  phụ cấp tăng 433 → 463 học khu; bảng của Palermo (0629540) có tên giáo viên đã bị gỡ.
+  Y tá Iowa (PR #206). D-134: không lấy MSDE Maryland (chủ dự án quyết).
+
 ## 6. Nguồn đã xem nhưng chưa dùng
 
 - **New York — SeeThroughNY:** danh sách hợp đồng lấy qua `/tools/...`, bị robots.txt chặn.
 - **Pennsylvania:** chưa tìm thấy kho hợp đồng công khai nào còn hoạt động.
 - **Connecticut — ConnCAN:** dữ liệu chỉ có tới năm 2015-16, quá cũ.
-- **Maryland — MSDE:** file `2026-professional-salary-schedules-a.pdf` có bảng lương của cả 24
-  học khu. robots.txt cho phép `*` với `use=reference`, nhưng chặn ClaudeBot và các bot AI, nên
-  phiên trước không đọc qua Chrome. Nếu làm, hãy viết bộ nhập theo tiểu bang và để pipeline tự
-  tải file (tham khảo `schedules/state_import.py`).
+- **Maryland — MSDE:** robots.txt chặn bot AI. Chủ dự án quyết **không lấy** (D-134).
+- **Y tá bang chưa làm được:**
+  - Ohio: ngạch RN thuộc SEIU/1199 range 13, Nurse Supervisor thuộc E1 range 15 (theo tin tuyển dụng).
+    Có bảng OCSEA FY27 (`dam.assets.ohio.gov/.../OCSEA_Pay_Table_-_FY27.pdf`) nhưng chưa thấy bảng 1199
+    FY27 và không có tài liệu chính thức ghép ngạch với bậc.
+  - Oregon: lương theo từng hợp đồng công đoàn, có chênh lệch PERS; chưa ghép tin cậy.
+  - Bắc Carolina, Michigan: chưa tìm.
 - **Michigan, 66 học khu:** hợp đồng Mackinac không kèm bảng lương (ví dụ Hartland), nên phải lấy
   bảng từ site học khu hoặc tải tay.
 
@@ -164,11 +178,50 @@ Khi nhận một file .zip:
 6. **Công đoạn 11:**
    - bộ chuẩn 20 bảng cho lương dạy thay (phụ cấp HLV đã có, D-133; lần đo sau nên chọn 20 bảng
      mới vì bộ hiện tại đã dùng để sửa bộ đọc);
-   - thêm bang cho y tá công chức. Ohio, Bắc Carolina, Iowa, Michigan, Oregon cần hai tài liệu
-     (danh sách ngạch kèm bậc và bảng bậc lương, như Kansas). Virginia chỉ có dải lương theo band,
-     rất rộng.
+   - thêm bang cho y tá công chức: Iowa đã xong; Ohio, Bắc Carolina, Michigan, Oregon còn lại (mục 6).
+     Virginia chỉ có dải lương theo band, rất rộng.
+7. **Mục Jobs** (mục 9) và **thử nghiệm title** (mục 8), khi chủ dự án duyệt.
 
-## 8. Dọn dẹp khi xong
+## 8. SEO và CTR (phân tích Search Console 2026-11-23)
+
+Chủ dự án gửi dữ liệu 7 ngày (17–20/11): 597 lượt nhấp, khoảng 15.000 hiển thị, CTR 3,1%, vị trí
+trung bình 6,8. Kết luận đã báo:
+
+- Chưa sửa title hàng loạt: dữ liệu mới vài ngày. Title đã có năm học từ dữ liệu
+  (`districtDocumentTitle` trong `apps/web/src/views/district.ts`); description đã có lương thấp
+  nhất, cao nhất và so với trung vị bang (`districtDescription`).
+- CTR theo vị trí: 1–3 là 45%, 3–5 là 10%, 5–10 là 2,7% (chiếm khoảng 75% hiển thị). Vấn đề chính là thứ hạng.
+- Truy vấn: "salary schedule" 1.666 hiển thị, "pay scale" 866, "pay schedule" 431, "26 27" 640.
+- Đề xuất, **chưa được duyệt**: khoảng 10/12 thử thêm "Pay Scale" vào title cho một nửa học khu
+  Texas (nửa kia làm đối chứng). Việc này trái quy tắc "title cũ giữ nguyên", nên cần chủ dự án
+  đồng ý và ghi thành một D mới. Song song, tăng liên kết nội bộ cho khoảng 28 trang nhiều hiển thị ở
+  vị trí 5–10 (Forsyth County GA, Northwest ISD, Loudoun, Fairfax…).
+
+## 9. Ý tưởng mục "Jobs" (đã điều tra 2026-11-24, chưa làm)
+
+Chủ dự án muốn menu có tin tuyển dụng giáo viên, HLV, y tá. Kết quả kiểm tra điều khoản:
+
+- **USAJOBS (làm trước):** API miễn phí, cần key (xin tại developer.usajobs.gov; header
+  `Authorization-Key` và `User-Agent` là email đăng ký). Điều khoản cho phép lưu, sửa, đăng lại,
+  dùng thương mại; không được giả là thông tin chính thức hay dùng logo chính phủ.
+- **Adzuna:** dùng thử 14 ngày; site có doanh thu phải mua licence → bỏ.
+- **Publisher có chia tiền:**
+  - Talroo: chỉ tin Mỹ, có API và XML.
+  - Jooble: xin key qua form.
+  - Talent.com: phải liên hệ.
+  - Careerjet: bắt buộc IP của người xem, nên phải gọi trực tiếp khi có người xem; không hợp với
+    cách lấy tin theo lịch.
+- **Không lấy:** NEOGOV/governmentjobs.com (robots.txt chặn), Indeed, LinkedIn.
+- **Chưa kiểm tra robots.txt:** AppliTrack, SchoolSpring, EdJoin.
+- **Tiền:** publisher thường nhận $0,05–0,35 mỗi lượt nhấp. Ước tính với lượng truy cập hiện tại là
+  $12–75 mỗi tháng.
+- **Thiết kế đề xuất:**
+  - trang Jobs để noindex lúc đầu, lọc theo nghề và bang;
+  - cập nhật mỗi ngày một lần;
+  - chỉ lưu tiêu đề, nơi tuyển, lương, ngày đăng, link gốc; không lưu tên người.
+- **Chủ dự án tự xin key** và đặt vào GitHub Secrets.
+
+## 10. Dọn dẹp khi xong
 
 - **Xóa các nhánh tạm** (cần chủ dự án đồng ý): `manual-files/*`, `tmp/coverage-compare`,
   `stats-tmp` (giữ lại nếu còn cần thống kê), các nhánh `feat/*`, `fix/*` đã merge và `run/*` cũ.
