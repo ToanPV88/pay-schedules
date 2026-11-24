@@ -25,6 +25,7 @@ export default defineConfig(async () => {
             GTM_ID: "",
             JOBS_ENABLED: "",
             JOBS_IN_MENU: "",
+            ADSENSE_CLIENT: "",
             INSIGHTS_ENABLED: "",
           },
         },

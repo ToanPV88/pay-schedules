@@ -38,6 +38,8 @@
     // Mục Jobs (D-135, D-137): trang bật và có link trên menu (chủ dự án duyệt 2026-11-24).
     "JOBS_ENABLED": "true",
     "JOBS_IN_MENU": "true",
+    // Google AdSense (D-141): mã xác minh trong <head> và ads.txt. Mã nhà xuất bản là công khai.
+    "ADSENSE_CLIENT": "ca-pub-8299183709777846",
     // Trang /insights (D-136): tắt cho tới khi chủ dự án xem bản xem trước.
     "INSIGHTS_ENABLED": "false",
     // Turnstile widget "pay-schedules report form", hostname payschedules.org (D-114). Form báo lỗi

@@ -27,6 +27,8 @@ export type Env = {
   JOBS_ENABLED?: string;
   /** "true": có link Jobs trên menu (đổi HTML mọi trang, nên tách khỏi JOBS_ENABLED). */
   JOBS_IN_MENU?: string;
+  /** Mã AdSense dạng ca-pub-… (D-141); rỗng thì không gắn mã và không có ads.txt. */
+  ADSENSE_CLIENT?: string;
   /** "true": bật trang /insights (D-136). */
   INSIGHTS_ENABLED?: string;
   /** Bí mật: key USAJOBS Search API và email đã đăng ký key (gửi trong User-Agent). */
