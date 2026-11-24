@@ -23,8 +23,10 @@ export type Env = {
   CANONICAL_ORIGIN?: string;
   /** Địa chỉ liên hệ hiện ở trang /contact. Rỗng cho tới khi chủ dự án chọn. */
   CONTACT_EMAIL?: string;
-  /** "true": hiện mục Jobs (/jobs) và link trên menu (D-135). */
+  /** "true": bật trang /jobs (D-135). */
   JOBS_ENABLED?: string;
+  /** "true": có link Jobs trên menu (đổi HTML mọi trang, nên tách khỏi JOBS_ENABLED). */
+  JOBS_IN_MENU?: string;
   /** "true": bật trang /insights (D-136). */
   INSIGHTS_ENABLED?: string;
   /** Bí mật: key USAJOBS Search API và email đã đăng ký key (gửi trong User-Agent). */
