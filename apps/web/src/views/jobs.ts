@@ -150,9 +150,10 @@ listing to read the full posting and apply on the employer’s site.</p>
 ${tabs(data.occupation, data.state?.code)}
 ${stateFilter(data)}
 ${list}
-<p class="job-note">Listings come from school districts’ job boards and from
+<p class="job-note">Listings come from school districts’ job boards, from
+<a href="https://www.edjoin.org/" rel="nofollow noopener">EDJOIN</a>, and from
 <a href="https://www.usajobs.gov/" rel="nofollow noopener">USAJOBS</a>, the federal government’s job site,
-and are refreshed daily. This site is not affiliated with USAJOBS, OPM, any school district or hiring agency;
+and are refreshed daily. This site is not affiliated with USAJOBS, OPM, EDJOIN, any school district or hiring agency;
 the employer’s posting is the official version. For federal pay scales, see
 <a href="/federal-pay">federal pay tables</a> and <a href="/va-nurse-pay">VA nurse pay</a>.</p>`;
 }

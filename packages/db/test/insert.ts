@@ -110,6 +110,7 @@ export async function resetData(db: D1Database): Promise<void> {
     [
       "job_postings",
       "district_job_boards",
+      "job_ignored",
       "state_nurse_classes",
       "nurse_cells",
       "nurse_tables",

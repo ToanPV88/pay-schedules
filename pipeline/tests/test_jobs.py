@@ -112,6 +112,7 @@ def test_parse_feed_and_classify() -> None:
     ):
         assert occ(title, "Teaching") is None, title
     assert occ("Swim Instructor", "Aquatics") is None
+    assert occ("School Nurse", "Health Services") == "nurse"
     assert occ("JROTC Instructor", "Secondary Teaching") == "teacher"
     assert occ("Clinic Assistant Middle School", "Health Services/Nurse") is None
     assert jobs.salary(first.description) == (5_200_000, 8_850_000, "year")
