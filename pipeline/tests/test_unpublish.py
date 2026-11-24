@@ -100,10 +100,24 @@ def test_requeue_takes_published_back_to_review() -> None:
 
 def test_due_sql_makes_districts_due() -> None:
     sql = due_sql(["3600009", "3600009", "4812120"], now=dt.datetime(2026, 11, 16, tzinfo=dt.UTC))
-    assert sql == [
+    assert sql[0] == (
         "UPDATE district_pipeline SET next_run_at = '2026-11-16T00:00:00Z'"
         " WHERE district_id IN (SELECT id FROM districts WHERE nces_id IN ('3600009', '4812120'))"
+    )
+    db = _db()
+    db.execute("DELETE FROM district_pipeline WHERE district_id = 2")  # bảng chỉ từ tệp của bang
+    due = due_sql(["0900001", "0900002"], now=dt.datetime(2026, 11, 16, tzinfo=dt.UTC))
+    db.executescript(render_sql(due))
+    rows = db.execute(
+        "SELECT d.nces_id, p.status, p.next_run_at FROM district_pipeline p"
+        " JOIN districts d ON d.id = p.district_id ORDER BY d.nces_id"
+    ).fetchall()
+    assert rows == [
+        ("0900001", "published", "2026-11-16T00:00:00Z"),
+        ("0900002", "found", "2026-11-16T00:00:00Z"),
     ]
+    db.executescript(render_sql(due))  # chạy lại: không thêm dòng trùng
+    assert db.execute("SELECT COUNT(*) FROM district_pipeline").fetchone() == (2,)
 
 
 def test_retire_future_year_read_before_d070() -> None:

@@ -1791,3 +1791,13 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   Bảng cũ hơn bản published bị Validate giữ lại như cũ.
 - Thống kê `stats-tmp` có thêm dòng `YEAR` (phân bố năm mới nhất) và `OLD` (học khu chưa có
   2026-27) để đo lại sau lượt chạy.
+- D-142, cập nhật 2026-11-24:
+  - **Vì sao còn sót:** lần đặt đến hạn đầu chỉ chạm 965 học khu. 1.585 học khu còn lại (CA 908,
+    OK 506, KY 171) chỉ có bảng nhập từ tệp của bang (J-90, sổ OSDE, workbook KDE) nên không có
+    dòng `district_pipeline`, và pipeline không bao giờ đọc website của họ.
+  - **Tệp của bang chưa có 2026-27:** OSDE mới có sổ 2025-26; KDE "2014-2026". Muốn có năm mới
+    thì phải đọc website học khu.
+  - **Sửa:** `due-districts` nay thêm dòng `district_pipeline` (status `found`, đến hạn ngay) cho
+    học khu trong danh sách chưa có dòng nào.
+  - Bảng website cùng năm với bảng của bang thành bản nháp song song (D-012); bảng cũ hơn bị
+    Validate giữ lại.
