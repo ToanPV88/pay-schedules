@@ -23,7 +23,7 @@ import threading
 import time
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -330,6 +330,8 @@ class BoardResult:
     postings: int = 0
     kept: int = 0
     detail: str = ""
+    # Titles, to check the classification: (occupation or "", title).
+    titles: list[tuple[str, str]] = field(default_factory=list)
 
 
 def fetch_boards(
@@ -383,8 +385,10 @@ def fetch_boards(
             raw = parse_feed(page.content.decode("utf-8", "replace"))
             client = urlsplit(board).path.strip("/").split("/")[0]
             kept = []
+            titles: list[tuple[str, str]] = []
             for p in raw:
                 occ = occupation(p)
+                titles.append((occ or "", p.title))
                 if occ is None or (p.closes and p.closes < today.isoformat()):
                     continue
                 if (
@@ -411,9 +415,42 @@ def fetch_boards(
                 "DELETE FROM job_postings WHERE source = 'applitrack' "  # noqa: S608
                 f"AND district_id = {district} AND fetched_at < {quote(fetched_at)};"
             )
-            results.append(BoardResult(board, "ok", len(raw), len(kept)))
+            results.append(BoardResult(board, "ok", len(raw), len(kept), titles=titles))
     closed = quote(today.isoformat())
     statements.append(
         f"DELETE FROM job_postings WHERE closes_on IS NOT NULL AND closes_on < {closed};"  # noqa: S608
     )
     return statements, results
+
+
+MAYBE_WORDS = re.compile(r"teach|instruct|coach|nurse|\bRN\b|\bLPN\b", re.I)
+
+
+def report(results: list[BoardResult], top: int = 40) -> str:
+    """Markdown summary to check the classification by eye: board errors, the most common kept
+    titles per occupation, and dropped titles that still mention teaching, coaching or nursing."""
+    from collections import Counter
+
+    lines = ["# Bảng tin AppliTrack", ""]
+    for r in results:
+        if r.status not in ("ok", "shared"):
+            lines.append(f"- {r.status}: {r.board} {r.detail}")
+    kept: dict[str, Counter[str]] = {}
+    dropped: Counter[str] = Counter()
+    for r in results:
+        for occ, title in r.titles:
+            if occ:
+                kept.setdefault(occ, Counter())[title] += 1
+            elif MAYBE_WORDS.search(title):
+                dropped[title] += 1
+    for occ in sorted(kept):
+        counter = kept[occ]
+        lines += [
+            "",
+            f"## {occ}: {sum(counter.values())} tin, {len(counter)} tiêu đề khác nhau",
+            "",
+        ]
+        lines += [f"- {n} × {t}" for t, n in counter.most_common(top)]
+    lines += ["", f"## Bị loại nhưng có chữ teach/coach/nurse: {sum(dropped.values())} tin", ""]
+    lines += [f"- {n} × {t}" for t, n in dropped.most_common(top * 2)]
+    return "\n".join(lines) + "\n"

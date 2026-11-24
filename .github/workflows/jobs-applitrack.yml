@@ -86,7 +86,9 @@ jobs:
         working-directory: pipeline
         run: |
           uv run --no-dev pay-pipeline jobs-applitrack --boards "$RUNNER_TEMP/jobs/boards.json" \
-            --sql "$RUNNER_TEMP/jobs/postings.sql" --deadline-minutes 80 | tee -a "$GITHUB_STEP_SUMMARY"
+            --sql "$RUNNER_TEMP/jobs/postings.sql" --report "$RUNNER_TEMP/jobs/report.md" \
+            --deadline-minutes 80 | tee -a "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/jobs/report.md" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Load into D1
         working-directory: apps/web
         env:

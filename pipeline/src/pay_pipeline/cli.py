@@ -460,6 +460,8 @@ def _cmd_jobs_applitrack(args: argparse.Namespace) -> int:
         deadline_seconds=args.deadline_minutes * 60,
     )  # fmt: skip
     Path(args.sql).write_text("\n".join(sql) + "\n", encoding="utf-8")
+    if args.report:
+        Path(args.report).write_text(jobs.report(results), encoding="utf-8")
     counts: dict[str, int] = {}
     for r in results:
         counts[r.status] = counts.get(r.status, 0) + 1
@@ -657,6 +659,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("jobs-applitrack", help="Đọc tin GV/HLV/y tá từ bảng AppliTrack (D-137)")
     p.add_argument("--boards", required=True, help="district_id, board, name, state, city (JSON)")
     p.add_argument("--sql", required=True, help="Tệp SQL ghi job_postings")
+    p.add_argument("--report", help="Tệp Markdown: tiêu đề được giữ và bị loại, để soát phân loại")
     p.add_argument("--deadline-minutes", type=float, default=90)
     p.set_defaults(func=_cmd_jobs_applitrack)
     return parser
