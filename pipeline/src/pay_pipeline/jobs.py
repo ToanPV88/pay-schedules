@@ -274,10 +274,14 @@ def occupation(p: RawPosting) -> str | None:
         if sport and not NOT_SPORT_COACH.search(title):
             return "coach"
         return None
-    if re.search(r"\bnurse\b", p.position_type, re.I) and not re.search(r"aide", title, re.I):
+    if re.search(r"\bnurse\b", p.position_type, re.I) and not re.search(
+        r"aide|assistant|\bCNA\b", title, re.I
+    ):
         return "nurse"
     if re.search(r"\bteacher\b|\bteaching\b|\binstructor\b", both, re.I):
         if NOT_TEACHING.search(title) or re.search(r"substitute", p.position_type, re.I):
+            return None
+        if re.search(r"swim|lifeguard|aquatic|fitness|driv(?:er|ing)", title, re.I):
             return None
         return "teacher" if re.search(r"teach|instructor", title, re.I) else None
     return None
