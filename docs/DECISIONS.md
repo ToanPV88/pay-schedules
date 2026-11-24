@@ -1690,3 +1690,13 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   Actions miễn phí. Nếu repo chuyển private, mỗi lần chạy khoảng 20–60 phút, tính vào budget $9;
   khi đó nên đổi lịch thưa hơn.
 - Không có secret mới; dùng CLOUDFLARE_API_TOKEN sẵn có ở bước wrangler.
+
+## D-138: Gọn menu chính, thêm Jobs
+
+- Ngày: 2026-11-24. Chủ dự án đồng ý đưa Jobs lên menu (`JOBS_IN_MENU=true`) và muốn menu gọn hơn.
+- Menu chính: States ▾, Search, Compare, Calculator, Rankings, Jobs, More pay ▾.
+  - "More pay" là menu thả xuống (thẻ `<details>`, dùng lại kiểu của States, không cần
+    JavaScript): Coaching stipends, Substitute teacher pay, Nurse pay, Federal pay.
+  - "Recently updated" chuyển xuống chân trang; "Methodology" vốn đã có ở chân trang.
+- Các link vẫn nằm trong HTML mọi trang (menu thả xuống và chân trang), nên liên kết nội bộ cho
+  Google không mất trang nào.
