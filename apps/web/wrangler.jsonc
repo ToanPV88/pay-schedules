@@ -37,6 +37,8 @@
     "AD_SLOTS": "false",
     // Mục Jobs (D-135): bật khi đã đặt secret USAJOBS_API_KEY và USAJOBS_EMAIL.
     "JOBS_ENABLED": "false",
+    // Trang /insights (D-136): tắt cho tới khi chủ dự án xem bản xem trước.
+    "INSIGHTS_ENABLED": "false",
     // Turnstile widget "pay-schedules report form", hostname payschedules.org (D-114). Form báo lỗi
     // chỉ bật khi có thêm secret TURNSTILE_SECRET_KEY (chủ dự án đặt; D-104).
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGEtWF5BQCsp2laT",
@@ -81,6 +83,7 @@
         "AD_SLOTS": "true",
         // Bản xem trước hiện mục Jobs (chưa có tin vì không chạy cron) để kiểm giao diện.
         "JOBS_ENABLED": "true",
+        "INSIGHTS_ENABLED": "true",
         "TURNSTILE_SITE_KEY": "",
         "CONTACT_EMAIL": ""
       },

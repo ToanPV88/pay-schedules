@@ -25,6 +25,8 @@ export type Env = {
   CONTACT_EMAIL?: string;
   /** "true": hiện mục Jobs (/jobs) và link trên menu (D-135). */
   JOBS_ENABLED?: string;
+  /** "true": bật trang /insights (D-136). */
+  INSIGHTS_ENABLED?: string;
   /** Bí mật: key USAJOBS Search API và email đã đăng ký key (gửi trong User-Agent). */
   USAJOBS_API_KEY?: string;
   USAJOBS_EMAIL?: string;
@@ -58,4 +60,8 @@ export function reportsEnabled(env: Env): boolean {
 
 export function jobsEnabled(env: Env): boolean {
   return env.JOBS_ENABLED === "true";
+}
+
+export function insightsEnabled(env: Env): boolean {
+  return env.INSIGHTS_ENABLED === "true";
 }

@@ -24,6 +24,7 @@ export default defineConfig(async () => {
             CONTACT_EMAIL: "",
             GTM_ID: "",
             JOBS_ENABLED: "",
+            INSIGHTS_ENABLED: "",
           },
         },
       }),

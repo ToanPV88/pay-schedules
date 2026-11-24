@@ -1630,3 +1630,22 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Bước sau (chưa làm):** đọc JobPosting (schema.org) trên trang tuyển dụng của học khu để ghép
   tin với bảng lương. Cần kiểm robots.txt của AppliTrack/Frontline, SchoolSpring, EdJoin trước.
   Publisher có chia tiền (Talroo, Jooble) cân nhắc khi có lượng truy cập.
+
+## D-136: Trang Insights tính từ dữ liệu của site
+
+- Ngày: 2026-11-24. Chủ dự án muốn có mục "Career Insights". Nội dung chỉ lấy từ chính các bảng
+  lương published trên site, không viết bài chung chung.
+- **Trang `/insights`** gồm:
+  - trung vị lương khởi điểm, MA bậc 10 và mức tối đa;
+  - bội số "mức tối đa ÷ lương khởi điểm";
+  - tăng lương so với năm học liền trước: chỉ học khu có hai năm học liền nhau; có tỷ lệ học khu
+    tăng, trung vị % và 10 học khu tăng nhiều nhất;
+  - trung vị theo bang, chỉ bang có ít nhất 5 học khu.
+- **Cách tính:** trang ghi rõ đây là trung vị theo học khu (không theo số giáo viên) và học khu
+  trên site không phải mẫu đại diện. Truy vấn mới `listSummaryChanges` lấy hai năm gần nhất của mỗi
+  học khu từ `district_summary`.
+- **Bật tắt:** `INSIGHTS_ENABLED`.
+  - Production là "false": trang 404, menu và sitemap không đổi, nên các trang đang được index
+    giữ nguyên.
+  - Bản xem trước là "true".
+  - Chủ dự án xem bản xem trước rồi quyết định bật và có thêm link từ menu hay không.
