@@ -1750,3 +1750,6 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Không lưu:** mô tả và email liên hệ (EdJoin có ghi email trong khối JobPosting).
 - **Sửa kèm:** phân loại y tá trước đây phân biệt hoa thường ("School Nurse" chỉ được nhận nhờ
   loại vị trí); nay không phân biệt.
+- D-140, cập nhật 2026-11-24: workflow có thêm input `edjoin_minutes` (≤300) và `applitrack`
+  (yes/no) để chạy riêng một lượt EdJoin dài, lấy hết khoảng 14.800 tin trong một lần thay vì
+  3.000 tin mỗi ngày.
