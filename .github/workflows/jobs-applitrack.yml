@@ -1,0 +1,100 @@
+# Tin tuyển dụng từ bảng tin AppliTrack của học khu (D-137): dò bảng tin trên website học khu
+# (mỗi lần một phần, học khu đã dò thì 30 ngày sau mới dò lại), rồi đọc tin của mọi bảng đã biết.
+# CLOUDFLARE_API_TOKEN chỉ ở bước gọi wrangler. Production chỉ chạy commit đã có trên main.
+name: Jobs AppliTrack
+
+on:
+  schedule:
+    - cron: "23 10 * * *"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: preview hoặc production
+        default: production
+      discover:
+        description: Số học khu tối đa được dò bảng tin lần này
+        default: "300"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jobs-applitrack
+  cancel-in-progress: false
+
+env:
+  TARGET: ${{ github.event_name == 'schedule' && 'production' || inputs.target }}
+  DISCOVER: ${{ github.event_name == 'schedule' && '300' || inputs.discover }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  jobs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check inputs
+        run: |
+          [[ "$TARGET" =~ ^(preview|production)$ ]] || { echo "::error::target sai"; exit 1; }
+          [[ "$DISCOVER" =~ ^[0-9]+$ ]] || { echo "::error::discover sai"; exit 1; }
+          if [ "$TARGET" = production ]; then
+            git fetch -q origin main
+            git merge-base --is-ancestor HEAD origin/main || { echo "::error::production chỉ từ main"; exit 1; }
+          fi
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          (cd pipeline && uv sync --locked --no-dev)
+      - name: Read discovery queue from D1
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ "$TARGET" = production ]; then db=pay-schedules; flag=""; else db=pay-schedules-preview; flag="--env preview"; fi
+          mkdir -p "$RUNNER_TEMP/jobs"
+          npx wrangler d1 execute "$db" $flag --remote --json --command \
+            "SELECT d.id, d.website FROM districts d LEFT JOIN district_job_boards b ON b.district_id = d.id WHERE d.active = 1 AND d.employer_type = 'school_district' AND d.website IS NOT NULL AND d.website <> '' AND (b.district_id IS NULL OR b.checked_at < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-30 days')) ORDER BY EXISTS (SELECT 1 FROM schedules s WHERE s.district_id = d.id AND s.status = 'published' AND s.schedule_type = 'teacher') DESC, d.enrollment IS NULL, d.enrollment DESC LIMIT $DISCOVER" \
+            > "$RUNNER_TEMP/jobs/queue.json"
+      - name: Discover boards
+        working-directory: pipeline
+        run: |
+          uv run --no-dev pay-pipeline jobs-discover --queue "$RUNNER_TEMP/jobs/queue.json" \
+            --sql "$RUNNER_TEMP/jobs/boards.sql" --deadline-minutes 45 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save boards and read them back
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$TARGET" = production ]; then db=pay-schedules; flag=""; else db=pay-schedules-preview; flag="--env preview"; fi
+          if grep -q INSERT "$RUNNER_TEMP/jobs/boards.sql"; then
+            npx wrangler d1 execute "$db" $flag --remote --file "$RUNNER_TEMP/jobs/boards.sql"
+          fi
+          npx wrangler d1 execute "$db" $flag --remote --json --command \
+            "SELECT b.district_id, b.board, d.name, d.state, d.city FROM district_job_boards b JOIN districts d ON d.id = b.district_id WHERE b.board IS NOT NULL" \
+            > "$RUNNER_TEMP/jobs/boards.json"
+      - name: Read job postings
+        working-directory: pipeline
+        run: |
+          uv run --no-dev pay-pipeline jobs-applitrack --boards "$RUNNER_TEMP/jobs/boards.json" \
+            --sql "$RUNNER_TEMP/jobs/postings.sql" --deadline-minutes 80 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Load into D1
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$TARGET" = production ]; then db=pay-schedules; flag=""; else db=pay-schedules-preview; flag="--env preview"; fi
+          npx wrangler d1 execute "$db" $flag --remote --file "$RUNNER_TEMP/jobs/postings.sql"
+          npx wrangler d1 execute "$db" $flag --remote --json --command \
+            "SELECT source, occupation, COUNT(*) AS jobs FROM job_postings GROUP BY source, occupation" \
+            | tee -a "$GITHUB_STEP_SUMMARY"

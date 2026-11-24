@@ -1,11 +1,13 @@
+import { displayName } from "./names";
+
 /**
- * Tin tuyển dụng (D-135). Mỗi lần lấy tin ghi đè theo (source, source_id); tin không còn trong lần
+ * Tin tuyển dụng (D-135, D-137). Mỗi lần lấy tin ghi đè theo (source, source_id); tin không còn trong lần
  * lấy đầy đủ gần nhất hoặc đã quá hạn nộp đơn thì bị xóa, nên bảng chỉ chứa tin đang mở.
  */
 
 export const JOB_OCCUPATIONS = ["teacher", "coach", "nurse"] as const;
 export type JobOccupation = (typeof JOB_OCCUPATIONS)[number];
-export type JobSource = "usajobs";
+export type JobSource = "usajobs" | "applitrack";
 export type PayPeriod = "year" | "hour" | "other";
 
 export interface JobPosting {
@@ -22,6 +24,8 @@ export interface JobPosting {
   postedOn: string;
   closesOn: string | null;
   url: string;
+  /** Học khu đăng tin (nguồn applitrack), để dẫn sang trang bảng lương khi học khu đã có bảng. */
+  district?: { name: string; path: string; hasSchedule: boolean } | null;
 }
 
 /** D1 giới hạn số câu lệnh mỗi batch; chia nhỏ cho chắc. */
@@ -115,21 +119,44 @@ function where(filter: Omit<JobFilter, "limit" | "offset">): [string, string[]] 
   return [parts.length ? `WHERE ${parts.join(" AND ")}` : "", args];
 }
 
+interface JobRow extends Omit<JobPosting, "district"> {
+  districtName: string | null;
+  districtSlug: string | null;
+  stateSlug: string | null;
+  hasSchedule: number | null;
+}
+
 /** Tin mới đăng trước, cùng ngày thì theo tiêu đề. */
 export async function listJobPostings(db: D1Database, filter: JobFilter): Promise<JobPosting[]> {
   const [clause, args] = where(filter);
   const { results } = await db
     .prepare(
-      `SELECT source, source_id AS sourceId, occupation, title, employer, state, location,
-              pay_min_cents AS payMinCents, pay_max_cents AS payMaxCents, pay_period AS payPeriod,
-              posted_on AS postedOn, closes_on AS closesOn, url
-         FROM job_postings ${clause}
-        ORDER BY posted_on DESC, title, source_id
+      `SELECT j.source, j.source_id AS sourceId, j.occupation, j.title, j.employer, j.state,
+              j.location, j.pay_min_cents AS payMinCents, j.pay_max_cents AS payMaxCents,
+              j.pay_period AS payPeriod, j.posted_on AS postedOn, j.closes_on AS closesOn, j.url,
+              d.name AS districtName, d.slug AS districtSlug, st.slug AS stateSlug,
+              EXISTS (SELECT 1 FROM schedules s WHERE s.district_id = d.id
+                        AND s.status = 'published' AND s.schedule_type = 'teacher') AS hasSchedule
+         FROM job_postings j
+         LEFT JOIN districts d ON d.id = j.district_id
+         LEFT JOIN states st ON st.code = d.state
+         ${clause.replace("occupation", "j.occupation").replace("state =", "j.state =")}
+        ORDER BY j.posted_on DESC, j.title, j.source_id
         LIMIT ? OFFSET ?`,
     )
     .bind(...args, filter.limit, filter.offset)
-    .all<JobPosting>();
-  return results;
+    .all<JobRow>();
+  return results.map(({ districtName, districtSlug, stateSlug, hasSchedule, ...p }) => ({
+    ...p,
+    district:
+      districtName && districtSlug && stateSlug
+        ? {
+            name: displayName(districtName),
+            path: `/${stateSlug}/${districtSlug}`,
+            hasSchedule: hasSchedule === 1,
+          }
+        : null,
+  }));
 }
 
 export async function countJobPostings(

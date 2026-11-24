@@ -434,6 +434,43 @@ def _cmd_extra_pay_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_jobs_discover(args: argparse.Namespace) -> int:
+    from pay_pipeline import jobs
+
+    rows = _wrangler_rows(Path(args.queue))
+    found = jobs.discover(rows, user_agent(), deadline_seconds=args.deadline_minutes * 60)
+    checked_at = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    Path(args.sql).write_text(
+        "\n".join(jobs.boards_sql(found, checked_at)) + "\n", encoding="utf-8"
+    )
+    counts: dict[str, int] = {}
+    for d in found:
+        counts[d.status] = counts.get(d.status, 0) + 1
+    print(f"Dò bảng tin AppliTrack: {len(found)}/{len(rows)} học khu, {counts}")
+    return 0
+
+
+def _cmd_jobs_applitrack(args: argparse.Namespace) -> int:
+    from pay_pipeline import jobs
+
+    rows = _wrangler_rows(Path(args.boards))
+    now = dt.datetime.now(dt.UTC)
+    sql, results = jobs.fetch_boards(
+        rows, user_agent(), now.date(), now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        deadline_seconds=args.deadline_minutes * 60,
+    )  # fmt: skip
+    Path(args.sql).write_text("\n".join(sql) + "\n", encoding="utf-8")
+    counts: dict[str, int] = {}
+    for r in results:
+        counts[r.status] = counts.get(r.status, 0) + 1
+    kept = sum(r.kept for r in results)
+    seen = sum(r.postings for r in results)
+    print(
+        f"Bảng tin AppliTrack: {len(results)} bảng {counts}; {seen} tin, giữ {kept} tin GV/HLV/y tá"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pay-pipeline")
     parser.add_argument("--version", action="version", version=__version__)
@@ -610,6 +647,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--kind", choices=["stipend", "substitute"], default="stipend")
     p.add_argument("--report", required=True)
     p.set_defaults(func=_cmd_extra_pay_build)
+
+    p = sub.add_parser("jobs-discover", help="Tìm bảng tin AppliTrack trên website học khu (D-137)")
+    p.add_argument("--queue", required=True, help="id, website từ D1 (JSON wrangler)")
+    p.add_argument("--sql", required=True, help="Tệp SQL ghi district_job_boards")
+    p.add_argument("--deadline-minutes", type=float, default=60)
+    p.set_defaults(func=_cmd_jobs_discover)
+
+    p = sub.add_parser("jobs-applitrack", help="Đọc tin GV/HLV/y tá từ bảng AppliTrack (D-137)")
+    p.add_argument("--boards", required=True, help="district_id, board, name, state, city (JSON)")
+    p.add_argument("--sql", required=True, help="Tệp SQL ghi job_postings")
+    p.add_argument("--deadline-minutes", type=float, default=90)
+    p.set_defaults(func=_cmd_jobs_applitrack)
     return parser
 
 
