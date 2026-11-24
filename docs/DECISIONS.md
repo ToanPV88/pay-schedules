@@ -1772,3 +1772,22 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - bật ô quảng cáo `AD_SLOTS` hoặc Auto ads: chờ AdSense duyệt site;
   - bảng hỏi đồng ý (Privacy & messaging trong AdSense): chủ dự án bật trong tài khoản trước khi
     hiện quảng cáo.
+
+## D-142: Đọc lại 2.550 học khu chưa có bảng 2026-27
+
+- Ngày: 2026-11-24. Search Console cho thấy truy vấn tăng mạnh dạng "[học khu] pay scale 26 27".
+  Thống kê lúc 2026-11-24:
+  - 1.357 học khu đã có bảng 2026-27 trở lên;
+  - 1.263 học khu mới nhất là 2025-26;
+  - 1.061 học khu mới nhất là 2024-25;
+  - 226 học khu còn cũ hơn.
+- Chủ dự án đồng ý làm ngay, không chờ hạn 180 ngày của lịch hằng tuần (D-032).
+- **Danh sách:** `pipeline/sources/refresh-20261124-2026-27.csv`, 2.550 học khu có bảng published
+  mới nhất trước 2026-27, xếp theo số học sinh. Cột `latest_year` để so sau lượt chạy.
+- **Cách chạy:**
+  1. `unpublish.yml` với `DUE_IDS` = danh sách trên: đặt các học khu này đến hạn ngay (D-069).
+  2. `pdf-pipeline-run.json`: `ids_file` = danh sách, 20 lô, hạn 270 phút, `limit` 3000.
+- Tài liệu đã đọc (url + sha256 trong `known.json`) được bỏ qua, nên chỉ tài liệu mới được đọc.
+  Bảng cũ hơn bản published bị Validate giữ lại như cũ.
+- Thống kê `stats-tmp` có thêm dòng `YEAR` (phân bố năm mới nhất) và `OLD` (học khu chưa có
+  2026-27) để đo lại sau lượt chạy.
