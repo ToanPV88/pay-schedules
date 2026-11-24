@@ -130,7 +130,7 @@ describe("USAJOBS (D-135)", () => {
     expect(await countJobPostings(db, {})).toBe(1);
   });
 
-  it("trang Jobs: tắt thì 404 và không có trên menu; bật thì lọc nghề, bang, noindex", async () => {
+  it("trang Jobs: tắt thì 404; link menu bật riêng; lọc nghề, bang, noindex", async () => {
     expect((await request("/jobs")).status).toBe(404);
     expect(await page("/")).not.toContain('href="/jobs"');
     const fake = (async (url: string) => {
@@ -141,7 +141,8 @@ describe("USAJOBS (D-135)", () => {
     }) as typeof fetch;
     await refreshUsajobs(KEYS, new Date("2026-11-24T09:41:00Z"), fake);
     const all = await page("/jobs", ON);
-    expect(all).toContain('href="/jobs"');
+    expect(all).not.toContain('<a href="/jobs">Jobs</a>');
+    expect(await page("/", { ...ON, JOBS_IN_MENU: "true" })).toContain('<a href="/jobs">Jobs</a>');
     expect(all).toContain("Math Teacher");
     expect(all).toContain("Staff Nurse");
     expect(all).toContain('content="noindex');
