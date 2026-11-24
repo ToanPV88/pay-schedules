@@ -1658,3 +1658,35 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - D-135, cập nhật 2026-11-24: thêm `POST /internal/jobs-refresh` (cùng token PURGE_TOKEN) và workflow bấm
   tay "Jobs refresh" để lấy tin ngay. Kiểm tra secret trong `test_repo_consistency.py` cho phép
   PURGE_TOKEN ở bước chỉ gọi đúng địa chỉ này của site.
+
+## D-137: Jobs bước 2: tin từ bảng tin AppliTrack (Frontline) của học khu
+
+- Ngày: 2026-11-24. NLx/CareerOneStop đang dừng nhận đơn tới 2027, nên lấy tin trực tiếp từ hệ
+  thống tuyển dụng học khu dùng nhiều nhất là AppliTrack (Frontline).
+  - robots.txt của applitrack.com chỉ chặn `/*/onlineapp/admin`.
+  - Trang danh sách công khai `<board>/jobpostings/Output.asp?all=1` là script học khu nhúng vào
+    website của mình.
+  - AppliTrack không gắn JobPosting (schema.org), nên đọc thẳng HTML danh sách.
+- **Dò bảng tin** (`pay-pipeline jobs-discover`):
+  - tìm link `applitrack.com/<client>/onlineapp` trên trang chủ và tối đa 8 trang
+    Employment/HR/Careers cùng site;
+  - tôn trọng robots.txt, cách 2 giây mỗi host;
+  - ghi vào bảng `district_job_boards`, kể cả khi không thấy (board NULL); dò lại sau 30 ngày;
+  - ưu tiên học khu đã có bảng lương, rồi học khu đông học sinh; mỗi lần chạy tối đa 300 học khu.
+- **Đọc tin** (`pay-pipeline jobs-applitrack`):
+  - mỗi bảng một lần, cách 1,5 giây (cùng host applitrack.com);
+  - chỉ giữ tin giáo viên, HLV thể thao, y tá. Bỏ dạy thay, trợ giảng, instructional coach;
+  - bỏ tin đã quá hạn nộp;
+  - bảng dùng chung cho nhiều học khu (quận, liên hiệp) bị bỏ qua vì không ghép được một học khu.
+- **Lưu gì:**
+  - tiêu đề, trường hay địa điểm, ngày đăng, hạn nộp, link tới tin trên AppliTrack;
+  - lương chỉ khi tin ghi rõ ("Salary/Pay rate ... $X"), theo năm (≥ $20.000) hoặc theo giờ
+    (≤ $150);
+  - không lưu mô tả, tên hay email người liên hệ, file đính kèm.
+- **Bảng job_postings** được dựng lại (migration 0017): thêm nguồn `applitrack` và cột
+  `district_id`. Trang /jobs hiện tên học khu và link "See the … teacher salary schedule" khi học
+  khu đã có bảng lương; trang học khu (đang được index) không đổi.
+- **Chạy:** workflow "Jobs AppliTrack" hằng ngày (10:23 UTC) và bấm tay. Với repo public,
+  Actions miễn phí. Nếu repo chuyển private, mỗi lần chạy khoảng 20–60 phút, tính vào budget $9;
+  khi đó nên đổi lịch thưa hơn.
+- Không có secret mới; dùng CLOUDFLARE_API_TOKEN sẵn có ở bước wrangler.

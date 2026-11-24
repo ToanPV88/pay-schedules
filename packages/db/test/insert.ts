@@ -109,6 +109,7 @@ export async function resetData(db: D1Database): Promise<void> {
   await db.batch(
     [
       "job_postings",
+      "district_job_boards",
       "state_nurse_classes",
       "nurse_cells",
       "nurse_tables",

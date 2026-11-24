@@ -1255,7 +1255,7 @@ async function jobsRoute(c: Context<AppEnv>, occupation: JobOccupation | null) {
       `${info ? info.plural : "Teacher, coach and nurse jobs"}${state ? ` in ${state.name}` : ""}`,
     ),
     description:
-      "Open federal teacher, coach and nurse positions with their advertised pay, from USAJOBS.",
+      "Open teacher, coach and nurse positions from school district job boards and USAJOBS, with advertised pay.",
     canonicalPath: jobsPath(occupation),
     // D-135: chưa cho lập chỉ mục lúc đầu (tin lấy lại từ USAJOBS, chưa có nội dung riêng).
     noindex: true,

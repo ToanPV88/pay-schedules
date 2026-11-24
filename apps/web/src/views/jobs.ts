@@ -100,10 +100,15 @@ function stateFilter(data: JobsPageData): Html {
 
 function postingRow(p: JobPosting): Html {
   const closes = p.closesOn ? html`Closes ${shortDate(p.closesOn)}` : html`Open until filled`;
+  const employer = p.district ? p.district.name : p.employer;
+  const schedule = p.district?.hasSchedule
+    ? html`<p class="job-meta"><a href="${p.district.path}">See the ${p.district.name} teacher salary schedule</a></p>`
+    : "";
   return html`<li class="job">
 <h3><a href="${p.url}" rel="nofollow noopener" target="_blank">${p.title}</a></h3>
-<p class="job-meta">${p.employer} · ${p.location}</p>
+<p class="job-meta">${employer} · ${p.location}</p>
 <p class="job-meta"><strong>${payText(p)}</strong> · Posted ${shortDate(p.postedOn)} · ${closes}</p>
+${schedule}
 </li>`;
 }
 
@@ -139,13 +144,15 @@ ${pager.length > 0 ? html`<nav class="pagination" aria-label="Pages">${pager}</n
       : html`<p>No open listings right now. Listings are refreshed once a day.</p>`;
   return html`${crumbs}
 <h1>${heading}</h1>
-<p class="lead">Open federal government positions for teachers, coaches and nurses, with the
-advertised pay range. Click a listing to read the full announcement and apply on USAJOBS.</p>
+<p class="lead">Open teacher, coach and nurse positions from public school districts’ own job
+boards and from federal agencies, with the advertised pay when the posting states it. Click a
+listing to read the full posting and apply on the employer’s site.</p>
 ${tabs(data.occupation, data.state?.code)}
 ${stateFilter(data)}
 ${list}
-<p class="job-note">Listings come from <a href="https://www.usajobs.gov/" rel="nofollow noopener">USAJOBS</a>,
-the federal government’s job site, and are refreshed daily. This site is not affiliated with USAJOBS, OPM or any hiring agency;
-the announcement on USAJOBS is the official version. For federal pay scales, see
+<p class="job-note">Listings come from school districts’ job boards and from
+<a href="https://www.usajobs.gov/" rel="nofollow noopener">USAJOBS</a>, the federal government’s job site,
+and are refreshed daily. This site is not affiliated with USAJOBS, OPM, any school district or hiring agency;
+the employer’s posting is the official version. For federal pay scales, see
 <a href="/federal-pay">federal pay tables</a> and <a href="/va-nurse-pay">VA nurse pay</a>.</p>`;
 }

@@ -172,4 +172,30 @@ describe("USAJOBS (D-135)", () => {
     expect((await post("Bearer wrong")).status).toBe(401);
     expect((await post("Bearer t0ken")).status).toBe(501);
   });
+
+  it("tin của học khu (applitrack): tên học khu và link sang bảng lương khi đã có bảng", async () => {
+    const idOf = async (slug: string) =>
+      (
+        await db
+          .prepare("SELECT id FROM districts WHERE slug = ?")
+          .bind(slug)
+          .first<{ id: number }>()
+      )?.id;
+    const insert = db.prepare(
+      `INSERT INTO job_postings (source, source_id, occupation, title, employer, state, location,
+         posted_on, url, fetched_at, district_id)
+       VALUES ('applitrack', ?, 'teacher', ?, 'RAW NAME', 'ZZ', 'Lincoln Elementary', '2026-11-20',
+               'https://www.applitrack.com/x/onlineapp/default.aspx?AppliTrackJobId=1', '2026-11-24T00:00:00Z', ?)`,
+    );
+    await insert.bind("x:1", "Grade 3 Teacher", await idOf("test-valley-unified")).run();
+    await insert.bind("x:2", "Art Teacher", await idOf("test-ridge")).run();
+    const html = await page("/jobs/teacher", ON);
+    expect(html).toContain("Grade 3 Teacher");
+    expect(html).toContain(
+      'href="/test-state/test-valley-unified">See the Test Valley Unified School District teacher salary schedule',
+    );
+    expect(html).toContain("Art Teacher");
+    expect(html).not.toContain("See the Test Ridge");
+    expect(html).not.toContain("RAW NAME");
+  });
 });
