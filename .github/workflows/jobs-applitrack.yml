@@ -14,6 +14,9 @@ on:
       discover:
         description: Số học khu tối đa được dò bảng tin lần này (20000 = dò hết một lượt)
         default: "300"
+      edjoin_max:
+        description: Số trang tin EdJoin mới tối đa được tải lần này (D-140)
+        default: "3000"
       discover_minutes:
         description: Thời gian tối đa cho bước dò (phút); dò hết một lượt cần khoảng 200
         default: "45"
@@ -29,6 +32,7 @@ env:
   TARGET: ${{ github.event_name == 'schedule' && 'production' || inputs.target }}
   DISCOVER: ${{ github.event_name == 'schedule' && '300' || inputs.discover }}
   DISCOVER_MINUTES: ${{ github.event_name == 'schedule' && '45' || inputs.discover_minutes }}
+  EDJOIN_MAX: ${{ github.event_name == 'schedule' && '3000' || inputs.edjoin_max }}
   CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
 
 jobs:
@@ -43,6 +47,7 @@ jobs:
         run: |
           [[ "$TARGET" =~ ^(preview|production)$ ]] || { echo "::error::target sai"; exit 1; }
           [[ "$DISCOVER" =~ ^[0-9]+$ ]] || { echo "::error::discover sai"; exit 1; }
+          [[ "$EDJOIN_MAX" =~ ^[0-9]+$ ]] || { echo "::error::edjoin_max sai"; exit 1; }
           [[ "$DISCOVER_MINUTES" =~ ^[0-9]+$ && "$DISCOVER_MINUTES" -le 220 ]] || { echo "::error::discover_minutes sai"; exit 1; }
           if [ "$TARGET" = production ]; then
             git fetch -q origin main
@@ -103,6 +108,37 @@ jobs:
           set -euo pipefail
           if [ "$TARGET" = production ]; then db=pay-schedules; flag=""; else db=pay-schedules-preview; flag="--env preview"; fi
           npx wrangler d1 execute "$db" $flag --remote --file "$RUNNER_TEMP/jobs/postings.sql"
+          npx wrangler d1 execute "$db" $flag --remote --json --command \
+            "SELECT source, occupation, COUNT(*) AS jobs FROM job_postings GROUP BY source, occupation" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Read EdJoin inputs from D1
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ "$TARGET" = production ]; then db=pay-schedules; flag=""; else db=pay-schedules-preview; flag="--env preview"; fi
+          npx wrangler d1 execute "$db" $flag --remote --json --command \
+            "SELECT source_id FROM job_postings WHERE source = 'edjoin' UNION SELECT source_id FROM job_ignored WHERE source = 'edjoin'" \
+            > "$RUNNER_TEMP/jobs/edjoin-known.json"
+          npx wrangler d1 execute "$db" $flag --remote --json --command \
+            "SELECT d.id, d.name, d.state, s.name AS state_name, d.city FROM districts d JOIN states s ON s.code = d.state WHERE d.active = 1 AND d.employer_type = 'school_district'" \
+            > "$RUNNER_TEMP/jobs/catalog.json"
+      - name: Read EdJoin postings
+        working-directory: pipeline
+        run: |
+          uv run --no-dev pay-pipeline jobs-edjoin --known "$RUNNER_TEMP/jobs/edjoin-known.json" \
+            --catalog "$RUNNER_TEMP/jobs/catalog.json" --sql "$RUNNER_TEMP/jobs/edjoin.sql" \
+            --report "$RUNNER_TEMP/jobs/edjoin-report.md" --max-new "$EDJOIN_MAX" \
+            --deadline-minutes 100 | tee -a "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/jobs/edjoin-report.md" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Load EdJoin into D1
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$TARGET" = production ]; then db=pay-schedules; flag=""; else db=pay-schedules-preview; flag="--env preview"; fi
+          npx wrangler d1 execute "$db" $flag --remote --file "$RUNNER_TEMP/jobs/edjoin.sql"
           npx wrangler d1 execute "$db" $flag --remote --json --command \
             "SELECT source, occupation, COUNT(*) AS jobs FROM job_postings GROUP BY source, occupation" \
             | tee -a "$GITHUB_STEP_SUMMARY"

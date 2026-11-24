@@ -475,6 +475,30 @@ def _cmd_jobs_applitrack(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_jobs_edjoin(args: argparse.Namespace) -> int:
+    from pay_pipeline import jobs, jobs_edjoin
+
+    known = {str(r["source_id"]) for r in _wrangler_rows(Path(args.known))}
+    catalog = _wrangler_rows(Path(args.catalog))
+    now = dt.datetime.now(dt.UTC)
+    sql, stats, titles = jobs_edjoin.fetch_edjoin(
+        known, catalog, user_agent(), now.date(), now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        max_new=args.max_new, deadline_seconds=args.deadline_minutes * 60,
+    )  # fmt: skip
+    Path(args.sql).write_text("\n".join(sql) + "\n", encoding="utf-8")
+    if args.report:
+        result = jobs.BoardResult(
+            jobs_edjoin.EDJOIN, "ok", stats.fetched, stats.kept, titles=titles
+        )
+        Path(args.report).write_text(jobs.report([result]).replace(
+            "# Bảng tin AppliTrack", "# EdJoin"), encoding="utf-8")  # fmt: skip
+    print(
+        f"EdJoin: sitemap {stats.sitemap} tin, đã biết {stats.known}, "
+        f"tải {stats.fetched} trang mới, giữ {stats.kept}, bỏ {stats.ignored}, lỗi {stats.errors}"
+    )
+    return 0 if stats.complete else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pay-pipeline")
     parser.add_argument("--version", action="version", version=__version__)
@@ -665,6 +689,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--report", help="Tệp Markdown: tiêu đề được giữ và bị loại, để soát phân loại")
     p.add_argument("--deadline-minutes", type=float, default=90)
     p.set_defaults(func=_cmd_jobs_applitrack)
+
+    p = sub.add_parser("jobs-edjoin", help="Đọc tin GV/HLV/y tá từ EdJoin (D-140)")
+    p.add_argument("--known", required=True, help="source_id EdJoin đã có trong D1 (JSON)")
+    p.add_argument("--catalog", required=True, help="id, name, state, state_name, city (JSON)")
+    p.add_argument("--sql", required=True)
+    p.add_argument("--report")
+    p.add_argument("--max-new", type=int, default=3000, help="Số trang tin mới tối đa mỗi lần")
+    p.add_argument("--deadline-minutes", type=float, default=90)
+    p.set_defaults(func=_cmd_jobs_edjoin)
     return parser
 
 

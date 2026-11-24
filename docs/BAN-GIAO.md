@@ -212,7 +212,8 @@ Chủ dự án muốn menu có tin tuyển dụng giáo viên, HLV, y tá. Kết
   - Careerjet: bắt buộc IP của người xem, nên phải gọi trực tiếp khi có người xem; không hợp với
     cách lấy tin theo lịch.
 - **Không lấy:** NEOGOV/governmentjobs.com (robots.txt chặn), Indeed, LinkedIn.
-- **AppliTrack (Frontline):** robots.txt cho phép, đã làm (D-137). **Chưa kiểm tra:** SchoolSpring, EdJoin.
+- **AppliTrack (Frontline):** robots.txt cho phép, đã làm (D-137). **EdJoin:** đã làm (D-140).
+  **SchoolSpring:** không lấy (điều khoản cấm dùng thương mại).
 - **CareerOneStop/NLx:** NLx Research Hub dừng nhận đơn tới 2027; trang đăng ký CareerOneStop chặn IP Việt Nam.
 - **Tiền:** publisher thường nhận $0,05–0,35 mỗi lượt nhấp. Ước tính với lượng truy cập hiện tại là
   $12–75 mỗi tháng.

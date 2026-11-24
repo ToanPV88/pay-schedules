@@ -267,7 +267,7 @@ def occupation(p: RawPosting) -> str | None:
     """teacher / coach / nurse, from the title and position type; None for other jobs."""
     title = p.title
     both = f"{p.title} {p.position_type}"
-    if re.search(r"\bnurse\b|\bnursing\b|\b(?:RN|LPN|LVN)\b", title):
+    if re.search(r"\b(?:nurse|nursing)\b", title, re.I) or re.search(r"\b(?:RN|LPN|LVN)\b", title):
         return None if re.search(r"\b(aide|assistant)\b", title, re.I) else "nurse"
     if re.search(r"\bcoach(?:es|ing)?\b", title, re.I):
         sport = SPORT_WORDS.search(title) or re.search(r"athletic|sport", p.position_type, re.I)
@@ -338,6 +338,17 @@ class BoardResult:
     titles: list[tuple[str, str]] = field(default_factory=list)
 
 
+POSTINGS_HEAD = ("INSERT INTO job_postings (source, source_id, occupation, title, employer, state, "
+    "location, pay_min_cents, pay_max_cents, pay_period, posted_on, closes_on, url, "
+    "fetched_at, district_id)")  # fmt: skip
+POSTINGS_TAIL = (" ON CONFLICT (source, source_id) DO UPDATE SET occupation = excluded.occupation, "
+    "title = excluded.title, employer = excluded.employer, state = excluded.state, "
+    "location = excluded.location, pay_min_cents = excluded.pay_min_cents, "
+    "pay_max_cents = excluded.pay_max_cents, pay_period = excluded.pay_period, "
+    "posted_on = excluded.posted_on, closes_on = excluded.closes_on, url = excluded.url, "
+    "fetched_at = excluded.fetched_at, district_id = excluded.district_id")  # fmt: skip
+
+
 def fetch_boards(
     boards: list[dict[str, Any]],
     user_agent: str,
@@ -362,15 +373,7 @@ def fetch_boards(
     statements: list[str] = []
     results: list[BoardResult] = []
     start = time.monotonic()
-    head = ("INSERT INTO job_postings (source, source_id, occupation, title, employer, state, "
-            "location, pay_min_cents, pay_max_cents, pay_period, posted_on, closes_on, url, "
-            "fetched_at, district_id)")  # fmt: skip
-    tail = (" ON CONFLICT (source, source_id) DO UPDATE SET occupation = excluded.occupation, "
-            "title = excluded.title, employer = excluded.employer, state = excluded.state, "
-            "location = excluded.location, pay_min_cents = excluded.pay_min_cents, "
-            "pay_max_cents = excluded.pay_max_cents, pay_period = excluded.pay_period, "
-            "posted_on = excluded.posted_on, closes_on = excluded.closes_on, url = excluded.url, "
-            "fetched_at = excluded.fetched_at, district_id = excluded.district_id")  # fmt: skip
+    head, tail = POSTINGS_HEAD, POSTINGS_TAIL
     with PoliteFetcher(policy, transport=transport, sleep=sleep, max_retries=1,
                        max_bytes=20 * 1024 * 1024) as fetcher:  # fmt: skip
         for board, rows in sorted(owners.items()):

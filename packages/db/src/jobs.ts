@@ -7,7 +7,7 @@ import { displayName } from "./names";
 
 export const JOB_OCCUPATIONS = ["teacher", "coach", "nurse"] as const;
 export type JobOccupation = (typeof JOB_OCCUPATIONS)[number];
-export type JobSource = "usajobs" | "applitrack";
+export type JobSource = "usajobs" | "applitrack" | "edjoin";
 export type PayPeriod = "year" | "hour" | "other";
 
 export interface JobPosting {

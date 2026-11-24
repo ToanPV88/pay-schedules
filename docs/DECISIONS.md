@@ -1721,3 +1721,32 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
     vẫn cách 2 giây mỗi host.
   - Lượt đầu chạy tay với discover=20000. Lịch hằng ngày vẫn dò 300 học khu: học khu mới, hoặc
     học khu đã dò quá 30 ngày.
+
+## D-140: Jobs bước 3: EdJoin; không lấy SchoolSpring
+
+- Ngày: 2026-11-24.
+- **SchoolSpring: không lấy.** robots.txt cho phép, nhưng Terms of Use (PowerSchool) cấm dùng nội
+  dung cho tác phẩm phái sinh có mục đích thương mại, và cấm sao chép, đăng lại khi chưa có văn
+  bản đồng ý.
+- **EdJoin: lấy.**
+  - EdJoin là trang tuyển dụng giáo dục do CCSESA (hội Sở giáo dục các quận California) sở hữu,
+    San Joaquin COE vận hành.
+  - robots.txt `Allow: /` và có sitemap liệt kê mọi tin đang mở; site chỉ có Privacy Statement,
+    không thấy điều khoản cấm.
+  - Mỗi trang tin có khối JobPosting (schema.org) dành cho máy tìm kiếm. Không dùng API nội bộ
+    của trang tìm kiếm.
+- **Cách lấy** (`pay-pipeline jobs-edjoin`, chạy trong workflow "Jobs AppliTrack" sau bước
+  AppliTrack):
+  - đọc sitemap; chỉ tải trang của tin chưa gặp, tối đa 3.000 trang mỗi lần, cách 1,5 giây;
+  - tin đã đọc nhưng không giữ được nhớ trong bảng `job_ignored` (migration 0018) để không tải
+    lại;
+  - tin rời sitemap bị xóa khỏi `job_postings` và `job_ignored`.
+- **Giữ gì:**
+  - chỉ tin giáo viên, HLV, y tá của học khu công lập có trong danh mục, khớp tên
+    hiringOrganization (bỏ đuôi "School District"/"SD") và bang;
+  - bỏ trường tư, dạy thay, tin đã hết hạn;
+  - lương chỉ khi baseSalary theo năm hoặc giờ (lương theo tháng, phổ biến ở California, không
+    hiện).
+- **Không lưu:** mô tả và email liên hệ (EdJoin có ghi email trong khối JobPosting).
+- **Sửa kèm:** phân loại y tá trước đây phân biệt hoa thường ("School Nurse" chỉ được nhận nhờ
+  loại vị trí); nay không phân biệt.
