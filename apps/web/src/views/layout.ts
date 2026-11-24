@@ -81,6 +81,18 @@ ${raw(`<script>${GTM_SCRIPT_BODY}</script>`)}
 `;
 }
 
+/**
+ * Mã AdSense (D-141) trong <head>: Google dùng để xác minh site và (khi bật) Auto ads. Chỉ gắn khi
+ * ADSENSE_CLIENT hợp lệ (production).
+ */
+export function adsenseSnippet(client: string | undefined): Html {
+  if (!client || !/^ca-pub-\d{16}$/.test(client)) {
+    return html``;
+  }
+  return html`<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}" crossorigin="anonymous"></script>
+`;
+}
+
 export interface Crumb {
   label: string;
   href?: string;
@@ -147,7 +159,7 @@ ${head}${share}<meta name="theme-color" content="#9f224e">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/style.css">
-${gtmSnippet(site.env.GTM_ID)}</head>
+${gtmSnippet(site.env.GTM_ID)}${adsenseSnippet(site.env.ADSENSE_CLIENT)}</head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">

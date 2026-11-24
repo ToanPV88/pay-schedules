@@ -62,7 +62,7 @@ const privacy: ContentPage = {
   title: "Privacy",
   description: `What ${SITE_NAME} collects from visitors.`,
   body: () => html`<h1>Privacy</h1>
-<p class="lede">This site does not use accounts. It uses Google Analytics to count visits, which sets cookies in your browser.</p>
+<p class="lede">This site does not use accounts. It uses Google Analytics to count visits and Google AdSense to show ads; both set cookies in your browser.</p>
 <h2>Analytics</h2>
 <p>We load Google Analytics through Google Tag Manager to learn which pages are visited and how people find the site. Google Analytics sets first-party cookies (such as <code>_ga</code>) and receives your IP address, browser details and the pages you view; we only see aggregated reports. Google processes this data as described in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>. You can block these cookies in your browser settings or install the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics opt-out browser add-on</a>; the site works the same without them.</p>
 <p>Our hosting provider’s analytics, Cloudflare Web Analytics, also counts page views. It does not set cookies or identify visitors.</p>
@@ -77,7 +77,8 @@ const privacy: ContentPage = {
 <p>The site runs on Cloudflare, which processes requests and keeps operational logs as described in <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare’s privacy policy</a>.</p>
 <p>To limit automated bulk downloading, the site counts requests from each IP address for one minute at a time. The count is kept in memory only and is not stored.</p>
 <h2>Advertising</h2>
-<p>The site does not show advertising yet. This page will be updated, including how to opt out of advertising cookies, before any advertising is added.</p>`,
+<p>The site uses Google AdSense to show ads. Google and its partners use cookies and similar technologies to serve ads based on your visits to this site and other sites, to limit how often you see an ad and to measure ads. Google’s use of advertising cookies is described in <a href="https://policies.google.com/technologies/ads" rel="noopener">how Google uses cookies in advertising</a>.</p>
+<p>You can turn off personalized ads from Google in <a href="https://adssettings.google.com/" rel="noopener">My Ad Center</a>, and opt out of personalized ads from many other companies at <a href="https://optout.aboutads.info/" rel="noopener">aboutads.info</a>. Visitors from the European Economic Area, the United Kingdom and Switzerland are asked for consent before personalized ads are shown, and can change their choice at any time.</p>`,
 };
 
 /** Điều khoản sử dụng (DECISIONS.md D-112). */

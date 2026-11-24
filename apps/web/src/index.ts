@@ -326,6 +326,17 @@ app.get("/healthz", async (c) => {
   return c.json({ ok: migrations !== null, environment: c.env.ENVIRONMENT, migrations });
 });
 
+/** ads.txt (D-141): người bán quảng cáo được phép cho site, theo mã AdSense. */
+app.get("/ads.txt", async (c) => {
+  const client = c.env.ADSENSE_CLIENT ?? "";
+  const m = /^ca-(pub-\d{16})$/.exec(client);
+  if (!m) {
+    return notFound(c);
+  }
+  c.header("Cache-Control", "public, max-age=3600");
+  return c.text(`google.com, ${m[1]}, DIRECT, f08c47fec0942fa0\n`);
+});
+
 app.get("/robots.txt", (c) => {
   c.header("Cache-Control", "public, max-age=300");
   if (!isIndexable(c.env)) {

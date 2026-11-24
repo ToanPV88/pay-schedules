@@ -6,7 +6,8 @@
  * script nội tuyến khác thì không. JSON-LD (type="application/ld+json") là khối dữ liệu, CSP không chặn.
  * Google Tag Manager và Google Analytics (D-117): script, kết nối, ảnh từ các domain của Google; mã
  * khởi tạo nội tuyến theo hash. Thẻ "Custom HTML" trong GTM chạy mã nội tuyến nên sẽ bị CSP chặn.
- * Khi gắn AdSense (Công đoạn 8) phải thêm nguồn của nó vào đây.
+ * AdSense (D-141): script, khung quảng cáo, kết nối từ các domain quảng cáo của Google; ảnh quảng
+ * cáo có thể từ bất kỳ máy chủ https nào nên img-src mở cho https:.
  */
 
 /** sha256 (base64) của NAV_SCRIPT_BODY trong views/layout.ts. Test kiểm tra giá trị này còn khớp. */
@@ -21,16 +22,25 @@ const GOOGLE_ANALYTICS = "https://*.google-analytics.com https://*.analytics.goo
 /** Cloudflare Web Analytics: zone tự chèn beacon vào trang (không cookie). */
 const CF_INSIGHTS_SCRIPT = "https://static.cloudflareinsights.com";
 const CF_INSIGHTS_REPORT = "https://cloudflareinsights.com";
+/** Google AdSense và bảng hỏi đồng ý (Funding Choices) của Google. */
+const GOOGLE_ADS = [
+  "https://*.googlesyndication.com",
+  "https://*.doubleclick.net",
+  "https://*.google.com",
+  "https://*.gstatic.com",
+  "https://*.googleadservices.com",
+  "https://*.adtrafficquality.google",
+].join(" ");
 
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' '${NAV_SCRIPT_HASH}' '${GTM_SCRIPT_HASH}' ${TURNSTILE_ORIGIN} ${GOOGLE_TAG} ${CF_INSIGHTS_SCRIPT}`,
+  `script-src 'self' '${NAV_SCRIPT_HASH}' '${GTM_SCRIPT_HASH}' ${TURNSTILE_ORIGIN} ${GOOGLE_TAG} ${CF_INSIGHTS_SCRIPT} ${GOOGLE_ADS}`,
   "style-src 'self'",
   "style-src-attr 'unsafe-inline'",
-  `img-src 'self' data: ${GOOGLE_TAG} ${GOOGLE_ANALYTICS}`,
+  "img-src 'self' data: https:",
   "font-src 'self'",
-  `connect-src 'self' ${TURNSTILE_ORIGIN} ${GOOGLE_TAG} ${GOOGLE_ANALYTICS} ${CF_INSIGHTS_REPORT}`,
-  `frame-src ${TURNSTILE_ORIGIN}`,
+  `connect-src 'self' ${TURNSTILE_ORIGIN} ${GOOGLE_TAG} ${GOOGLE_ANALYTICS} ${CF_INSIGHTS_REPORT} ${GOOGLE_ADS}`,
+  `frame-src ${TURNSTILE_ORIGIN} ${GOOGLE_ADS}`,
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",

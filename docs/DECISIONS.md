@@ -1753,3 +1753,22 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - D-140, cập nhật 2026-11-24: workflow có thêm input `edjoin_minutes` (≤300) và `applitrack`
   (yes/no) để chạy riêng một lượt EdJoin dài, lấy hết khoảng 14.800 tin trong một lần thay vì
   3.000 tin mỗi ngày.
+
+## D-141: Đăng ký Google AdSense, gắn mã xác minh và ads.txt
+
+- Ngày: 2026-11-24. Chủ dự án đồng ý. Tài khoản AdSense tạo bằng toankhmt@gmail.com, quốc gia
+  thanh toán Việt Nam, mã nhà xuất bản `pub-8299183709777846` (công khai, không phải bí mật).
+  - Thông tin nhận tiền, ngân hàng, thuế: chủ dự án tự khai.
+- **Site:**
+  - biến `ADSENSE_CLIENT` (production `ca-pub-8299183709777846`, preview và test rỗng);
+  - script `adsbygoogle.js` async trong `<head>` mọi trang;
+  - `/ads.txt` với dòng `google.com, pub-…, DIRECT, f08c47fec0942fa0`.
+- **CSP:** script-src, connect-src, frame-src thêm các domain quảng cáo của Google
+  (googlesyndication, doubleclick, google.com, gstatic, googleadservices, adtrafficquality);
+  img-src mở `https:` vì ảnh quảng cáo đến từ nhiều máy chủ.
+- **Privacy:** mục Advertising viết lại: AdSense, cookie quảng cáo, cách tắt quảng cáo cá nhân
+  hoá, hỏi đồng ý với khách EEA/UK/Thụy Sĩ.
+- **Chưa làm:**
+  - bật ô quảng cáo `AD_SLOTS` hoặc Auto ads: chờ AdSense duyệt site;
+  - bảng hỏi đồng ý (Privacy & messaging trong AdSense): chủ dự án bật trong tài khoản trước khi
+    hiện quảng cáo.
