@@ -35,10 +35,9 @@
     "INDEXABLE": "true",
     // Chừa chỗ quảng cáo: bật ở Công đoạn 8 khi có mã quảng cáo.
     "AD_SLOTS": "false",
-    // Mục Jobs (D-135): đã đặt secret USAJOBS_API_KEY và USAJOBS_EMAIL (2026-11-24). Trang bật nhưng
-    // chưa có link trên menu, để các trang đang được index không đổi.
+    // Mục Jobs (D-135, D-137): trang bật và có link trên menu (chủ dự án duyệt 2026-11-24).
     "JOBS_ENABLED": "true",
-    "JOBS_IN_MENU": "false",
+    "JOBS_IN_MENU": "true",
     // Trang /insights (D-136): tắt cho tới khi chủ dự án xem bản xem trước.
     "INSIGHTS_ENABLED": "false",
     // Turnstile widget "pay-schedules report form", hostname payschedules.org (D-114). Form báo lỗi

@@ -157,16 +157,11 @@ ${gtmSnippet(site.env.GTM_ID)}</head>
 <nav class="site-nav" id="site-nav" aria-label="Main">
 ${statesMenu(site.menuStates)}
 <a href="/search">Search</a>
-<a href="/recently-updated">Recently updated</a>
 <a href="/compare">Compare</a>
 <a href="/calculator">Calculator</a>
 <a href="/rankings">Rankings</a>
 ${site.env.JOBS_IN_MENU === "true" ? html`<a href="/jobs">Jobs</a>` : ""}
-<a href="/coaching-stipends">Coaching stipends</a>
-<a href="/substitute-teacher-pay">Substitute pay</a>
-<a href="/nurse-pay">Nurse pay</a>
-<a href="/federal-pay">Federal pay</a>
-<a href="/methodology">Methodology</a>
+${MORE_PAY_MENU}
 </nav>
 ${NAV_SCRIPT}
 </div>
@@ -179,6 +174,7 @@ ${body}
 <p>Figures are for reference only. They are extracted automatically from public documents and may contain errors; the linked source document governs. Actual pay is set by each district. This site is not affiliated with any school district or government agency.</p>
 <p class="copyright">© ${new Date().getUTCFullYear()} ${SITE_NAME}. Pay figures come from public district documents; the compilation, checks and site text are our own.</p>
 <nav aria-label="Footer">
+<a href="/recently-updated">Recently updated</a>
 <a href="/about">About</a>
 <a href="/methodology">Methodology</a>
 <a href="/privacy">Privacy</a>
@@ -205,6 +201,18 @@ const MENU_STATES = [
 ] as const;
 
 /** Menu "States" bằng <details>: mở được bằng bàn phím, không cần JavaScript. */
+/** Các loại lương khác gom vào một menu thả xuống cho menu chính gọn (Recently updated và
+ * Methodology nằm ở chân trang). */
+const MORE_PAY_MENU = html`<details class="states-menu more-menu">
+<summary>More pay</summary>
+<ul>
+<li><a href="/coaching-stipends">Coaching stipends</a></li>
+<li><a href="/substitute-teacher-pay">Substitute teacher pay</a></li>
+<li><a href="/nurse-pay">Nurse pay</a></li>
+<li><a href="/federal-pay">Federal pay</a></li>
+</ul>
+</details>`;
+
 function statesMenu(states?: { name: string; slug: string }[]): Html {
   const list =
     states && states.length > 0 ? states : MENU_STATES.map(([name, slug]) => ({ name, slug }));

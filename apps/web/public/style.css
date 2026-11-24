@@ -380,6 +380,28 @@ main {
   font-weight: 600;
 }
 
+/* Menu "More pay": mở về phía phải, mục cuối không phải link "All states". */
+.more-menu ul {
+  right: 0;
+}
+
+.more-menu li:last-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.more-menu li:last-child a {
+  color: var(--text);
+  font-weight: inherit;
+}
+
+@media (max-width: 47.99rem) {
+  .js-nav.nav-open .more-menu ul {
+    columns: 1;
+  }
+}
+
 main {
   padding-top: 1.25rem;
   padding-bottom: 3rem;
