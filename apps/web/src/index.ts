@@ -444,6 +444,31 @@ ${urls.join("\n")}
  * Pipeline gọi sau khi publish để xóa cache các trang liên quan (DECISIONS.md D-102).
  * Body: `{"districtIds": [1, 2]}`. Header: `Authorization: Bearer <PURGE_TOKEN>`.
  */
+/**
+ * Lấy tin USAJOBS ngay, không chờ lịch hằng ngày (D-135). Cùng token với /internal/purge; gọi từ
+ * workflow "Jobs refresh" (bấm tay).
+ */
+app.post("/internal/jobs-refresh", async (c) => {
+  c.header("Cache-Control", NO_STORE);
+  const expected = c.env.PURGE_TOKEN;
+  const given = (c.req.header("Authorization") ?? "").replace(/^Bearer /, "");
+  if (!expected || !(await tokensMatch(given, expected))) {
+    return c.json({ ok: false, error: "unauthorized" }, 401);
+  }
+  const result = await refreshUsajobs(c.env, new Date());
+  if (!result) {
+    return c.json({ ok: false, error: "USAJOBS secrets are not set" }, 501);
+  }
+  let ctx: unknown = null;
+  try {
+    ctx = c.executionCtx;
+  } catch {
+    ctx = null;
+  }
+  const purged = (await cachePurger(ctx)?.purge({ tags: [TAG_JOBS] })) ?? null;
+  return c.json({ ok: true, ...result, purged });
+});
+
 app.post("/internal/purge", async (c) => {
   c.header("Cache-Control", NO_STORE);
   const expected = c.env.PURGE_TOKEN;

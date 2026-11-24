@@ -158,4 +158,18 @@ describe("USAJOBS (D-135)", () => {
     expect(bad.headers.get("Location")).toBe("/jobs");
     expect(canonicalSearch(new URL("https://x.invalid/jobs/nurse?state=ZZ&p=2"))).toBeNull();
   });
+
+  it("/internal/jobs-refresh: cần token; thiếu key USAJOBS thì 501", async () => {
+    const post = (auth: string, extra = {}) =>
+      request(
+        "/internal/jobs-refresh",
+        { method: "POST", headers: { Authorization: auth } },
+        {
+          PURGE_TOKEN: "t0ken",
+          ...extra,
+        },
+      );
+    expect((await post("Bearer wrong")).status).toBe(401);
+    expect((await post("Bearer t0ken")).status).toBe(501);
+  });
 });

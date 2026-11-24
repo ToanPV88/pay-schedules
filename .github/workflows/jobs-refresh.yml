@@ -1,0 +1,25 @@
+# Lấy tin USAJOBS ngay trên production, không chờ lịch hằng ngày của Worker (D-135). Bấm tay.
+name: Jobs refresh
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Gọi /internal/jobs-refresh
+        env:
+          PURGE_TOKEN: ${{ secrets.PURGE_TOKEN }}
+        run: |
+          if [ -z "$PURGE_TOKEN" ]; then
+            echo "::error::Chưa có secret PURGE_TOKEN."
+            exit 1
+          fi
+          curl -sS --fail-with-body --max-time 120 -X POST \
+            -H "Authorization: Bearer $PURGE_TOKEN" \
+            https://payschedules.org/internal/jobs-refresh
