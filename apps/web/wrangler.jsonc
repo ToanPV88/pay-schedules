@@ -35,6 +35,8 @@
     "INDEXABLE": "true",
     // Chừa chỗ quảng cáo: bật ở Công đoạn 8 khi có mã quảng cáo.
     "AD_SLOTS": "false",
+    // Mục Jobs (D-135): bật khi đã đặt secret USAJOBS_API_KEY và USAJOBS_EMAIL.
+    "JOBS_ENABLED": "false",
     // Turnstile widget "pay-schedules report form", hostname payschedules.org (D-114). Form báo lỗi
     // chỉ bật khi có thêm secret TURNSTILE_SECRET_KEY (chủ dự án đặt; D-104).
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGEtWF5BQCsp2laT",
@@ -77,6 +79,8 @@
         "INDEXABLE": "false",
         // Bản xem trước hiện khung quảng cáo rỗng để kiểm bố cục và Lighthouse.
         "AD_SLOTS": "true",
+        // Bản xem trước hiện mục Jobs (chưa có tin vì không chạy cron) để kiểm giao diện.
+        "JOBS_ENABLED": "true",
         "TURNSTILE_SITE_KEY": "",
         "CONTACT_EMAIL": ""
       },
