@@ -6,7 +6,7 @@
   "shards": 1,
   "deadline_minutes": 45,
   "seeded_only": false,
-  "ids_file": "pipeline/sources/refresh-20261125-seeds.csv",
+  "ids_file": "pipeline/sources/refresh-20261125-seeds-b.csv",
   "manual_release": "",
   "reread_drafts": false,
   "extra_docs": false

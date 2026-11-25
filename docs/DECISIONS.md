@@ -1813,3 +1813,6 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
     thêm: Hillsborough FL, Duval FL, Pasco FL, Seattle WA, Conroe TX, San Antonio TX, Baltimore
     City MD, Detroit MI, Charleston SC, Lewisville TX.
   - Không dùng bản chép lại của site khác (vd. salaryschedule.org).
+  - **Đợt 2 (2026-11-25):** thêm link cho LAUSD, Long Beach, San Francisco, Glendale (CA). Chưa thấy
+    bảng 2026-27 chính thức: San Diego, Boston, Granite, Corona-Norco, Collier, Clovis, Jefferson
+    Parish, San Bernardino, Kern High.
