@@ -154,11 +154,13 @@ def discover(
 
 def boards_sql(found: Iterable[Discovery], checked_at: str) -> list[str]:
     """Upsert one row per checked district (board NULL when none was found, so it is not
-    checked again until the row is old). Errors and unreachable sites are not recorded."""
+    checked again until the row is old). Errors are not recorded."""
     rows = [
         (d.district_id, "applitrack" if d.board else None, d.board, d.found_on, checked_at)
         for d in found
-        if d.status in ("found", "none")
+        # Unreachable or no-website districts are recorded too (board NULL), so the daily run
+        # retries them after 30 days instead of every day. Errors are not recorded.
+        if d.status in ("found", "none", "unreachable", "no_website")
     ]
     head = ("INSERT INTO district_job_boards (district_id, provider, board, found_on, "
             "checked_at)")  # fmt: skip

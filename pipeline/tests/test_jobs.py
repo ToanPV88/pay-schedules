@@ -166,7 +166,7 @@ def test_discover_follows_employment_pages_and_respects_robots() -> None:
     assert f"{SITE}/private/jobs" not in seen
     sql = "\n".join(jobs.boards_sql(found, "2026-11-24T10:00:00Z"))
     assert "district_job_boards" in sql and BOARD in sql
-    assert "(8," not in sql  # không có website: không ghi
+    assert "(8, NULL, NULL, NULL," in sql  # không có website: ghi, 30 ngày sau mới dò lại
 
 
 def test_fetch_boards_keeps_only_teacher_coach_nurse_without_descriptions() -> None:

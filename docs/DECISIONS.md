@@ -1801,3 +1801,6 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
     học khu trong danh sách chưa có dòng nào.
   - Bảng website cùng năm với bảng của bang thành bản nháp song song (D-012); bảng cũ hơn bị
     Validate giữ lại.
+- D-137, cập nhật 2026-11-25: `jobs-discover` ghi cả học khu không mở được website hoặc không có
+  website (board NULL), để 30 ngày sau mới dò lại. Trước đây không ghi nên ngày nào cũng dò lại:
+  lần chạy 2026-11-24 có 283/300 học khu là loại này.
