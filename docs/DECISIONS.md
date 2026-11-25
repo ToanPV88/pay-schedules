@@ -1804,3 +1804,12 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - D-137, cập nhật 2026-11-25: `jobs-discover` ghi cả học khu không mở được website hoặc không có
   website (board NULL), để 30 ngày sau mới dò lại. Trước đây không ghi nên ngày nào cũng dò lại:
   lần chạy 2026-11-24 có 283/300 học khu là loại này.
+- D-142, cập nhật 2026-11-25: sau hai lượt đọc lại, số học khu có bảng 2026-27 trở lên tăng
+  1.357 → 1.564; còn 2.343 học khu chưa có.
+  - **Tìm tay:** link 2026-27 trên site chính thức của các học khu lớn nhất còn thiếu được thêm
+    vào `schedule-urls.csv`: Montgomery MD, Prince George's MD, Jefferson KY, Memphis-Shelby TN,
+    Jeffco CO.
+  - **Chưa có bảng 2026-27 trên site chính thức** (đang thương lượng hoặc chưa đăng) nên chưa
+    thêm: Hillsborough FL, Duval FL, Pasco FL, Seattle WA, Conroe TX, San Antonio TX, Baltimore
+    City MD, Detroit MI, Charleston SC, Lewisville TX.
+  - Không dùng bản chép lại của site khác (vd. salaryschedule.org).
