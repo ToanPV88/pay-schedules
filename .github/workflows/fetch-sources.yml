@@ -71,5 +71,7 @@ jobs:
             cat dist/manifest.json
             echo '```'
           } > notes.md
+          # GitHub không nhận asset 0 byte (vd. trang không có tài liệu); manifest.json vẫn ghi lại.
+          find dist -type f -size 0 -print -delete
           gh release create "$tag" dist/* --repo "$REPO" --title "$tag" --notes-file notes.md
           echo "Release: $tag" >> "$GITHUB_STEP_SUMMARY"

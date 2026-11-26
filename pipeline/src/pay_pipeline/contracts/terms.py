@@ -217,7 +217,7 @@ _SICK_MONTH = re.compile(
 _NOT_REGULAR = re.compile(
     r"minimum\s+of|famil|funeral|extended|unrestricted|exchange|beginning|first\s+\w+\s+years|"
     r"exhausted|newly|foster|illness\s+of|assistant|COTA|therapist|probationary|additional|contribut|"
-    r"\bextra\b|use\s+up\s+to|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|counselor|psycholog|"
+    r"\bextra\b|use\s+up\s+to|identified\s+in\s+section|with\s+the\s+exception|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|counselor|psycholog|"
     r"secretar|clerk|custodian|bus\s|aides?\b|(?:twelve|eleven)\s*(?:\(\d+\)\s*)?[- ]?months?|"
     r"1[12][- ]?months?|grandfather|first\s*(?:\(\d\)\s*)?years?\s+of\s+employ|"
     r"retire[ed]? (?:teacher|employee)|"
@@ -323,9 +323,9 @@ _WORK_YEAR = re.compile(
 )
 _NOT_TEACHER_YEAR = re.compile(
     r"classified|bus\s|secretar|custodian|tutor|counselor|psycholog|nurse|librarian|ISGI|assistant|aide|"
-    r"para(?:professional|educator)|"
+    r"para-?(?:professional|educator)|"
     r"per\s+diem|divided\s+by|"
-    r"extended|supplemental|summer|seniority|accrue|accumulat|leave|buy-?out|present\s+value|expul|suspen|including\s+(?:legal\s+)?holidays|substitute|days\s+students|students\s+are|"
+    r"extended|supplemental|summer|seniority|accrue|accumulat|leave|buy-?out|present\s+value|expul|suspen|holidays|no\s+longer\s+than|acting|instructional\s+year|identified\s+in\s+section|substitute|days\s+students|students\s+are|"
     r"2023-2024|2022-2023|maximum\s+use|use\s+in\s+any|sick",
     re.I,
 )
@@ -333,7 +333,7 @@ _NOT_TEACHER_YEAR = re.compile(
 # teacher work year.
 _STUDENT_DAYS_AFTER = re.compile(
     r"\s*\)?\s*(?:\w+\s+)?(?:days?\s+)?(?:(?:of|with)\s+(?:student\s+|pupil\s+)?"
-    r"(?:instruction|students?|pupils?)|instructional|in\s+session"
+    r"(?:direct\s+)?(?:instruction|students?|pupils?)|instructional|in\s+session"
     r"|(?:student|pupil)\s+(?:contact\s+|attendance\s+|instructional\s+)?days)",
     re.I,
 )
@@ -341,7 +341,9 @@ _TOTAL_AFTER = re.compile(
     rf"^{FILL}{{0,160}}?\bfor\s+a\s+total\s+of\s+(?P<t>{NUM})\s*(?:\w+\s+)?days", re.I
 )
 _PLUS_AFTER = re.compile(
-    rf"^\s*(?:\w+\s+){{0,6}}?plus\s+(?P<p>{NUM})\s*(?:\w+\s+){{0,2}}?days", re.I
+    rf"^\s*(?:\w+\s+){{0,6}}?(?:plus\s+(?P<p>{NUM})\s*(?:\w+\s+){{0,2}}?days"
+    rf"|and\s+(?P<q>{NUM})\s*(?:additional\s+)?days?\s+(?:of\s+)?(?:teacher|professional|in-?service|staff|work|training))",
+    re.I,
 )
 _RETURNING_AFTER = re.compile(
     rf"^{FILL}{{0,40}}?\bwith\s+(?:{WORDS}\s+(?=\d))?(?P<r>{NUM})\s*days\s+for\s+returning", re.I
@@ -364,7 +366,11 @@ def _adjust_work_days(text: str, end: int, n: int) -> int:
         and 175 <= r <= 200
     ):
         return r
-    if (m := _PLUS_AFTER.match(after)) and (p := to_int(m.group("p"))) is not None and 1 <= p <= 15:
+    if (
+        (m := _PLUS_AFTER.match(after))
+        and (p := to_int(m.group("p") or m.group("q"))) is not None
+        and 1 <= p <= 15
+    ):
         return n + p
     return n
 
@@ -387,6 +393,10 @@ def work_days(pages: Sequence[Page]) -> Term | None:
         # "their 184 or 185 contracted days": no single figure.
         before = page.text[max(0, m.start(group) - 12) : m.start(group)]
         if re.search(r"\bor\s*$", before) or re.match(r"\s*or\s+\d", page.text[m.end(group) :]):
+            continue
+        # Two-column scans interleave clauses: "the title 'Acting' for no longer than one hundred
+        # ... eighty (180) work days" belongs to an acting appointment, not the work year.
+        if re.search(r"\bActing\b|no\s+longer\s+than", sentence_at(page.text, m.start(), m.end())):
             continue
         adjusted = _adjust_work_days(page.text, m.end(), n)
         # Days with students only count when the clause goes on to give the total.
@@ -430,7 +440,7 @@ _NOT_PERSONAL_GRANT = re.compile(
     r"association|union\b|president|representative|\busing\b|\bor\s+(?:two|three|more)\b|advance|"
     r"additional|exchange|contribut|half|emergency|extend|field\s+trip|bonus|refund|tutor|religious|"
     r"in\s+addition|\bearn|rate\s+of|apply|may\s+use|use\s+up\s+to|in\s+lieu|sick\s+day|"
-    r"reduction|interview|lay-?off|borrow|substitute|\baddition\b|bereave|funeral|death|in\s+a\s+row|consecutive|adoption|"
+    r"reduction|interview|lay-?off|borrow|substitute|identified\s+in\s+section|with\s+the\s+exception|\baddition\b|bereave|funeral|death|in\s+a\s+row|consecutive|adoption|"
     r"first\s*(?:\(\d\)\s*)?year|illness|trade|maximum\s+allowed|coordinator|director|supervisor|"
     r"administrator|principal|secretar|clerk|custodian|\baides?\b|nurse",
     re.I,
