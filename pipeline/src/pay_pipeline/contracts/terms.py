@@ -217,7 +217,7 @@ _SICK_MONTH = re.compile(
 _NOT_REGULAR = re.compile(
     r"minimum\s+of|famil|funeral|extended|unrestricted|exchange|beginning|first\s+\w+\s+years|"
     r"exhausted|newly|foster|illness\s+of|assistant|COTA|therapist|probationary|additional|contribut|"
-    r"\bextra\b|use\s+up\s+to|tutors?\b|title\s+(?:one|i)\b|identified\s+in\s+section|with\s+the\s+exception|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|counselor|psycholog|"
+    r"\bextra\b|use\s+up\s+to|trade|tutors?\b|title\s+(?:one|i)\b|identified\s+in\s+section|with\s+the\s+exception|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|counselor|psycholog|"
     r"secretar|clerk|custodian|bus\s|aides?\b|(?:twelve|eleven)\s*(?:\(\d+\)\s*)?[- ]?months?|"
     r"1[12][- ]?months?|grandfather|first\s*(?:\(\d\)\s*)?years?\s+of\s+employ|"
     r"retire[ed]? (?:teacher|employee)|"
