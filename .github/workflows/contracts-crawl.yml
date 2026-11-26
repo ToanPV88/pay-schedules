@@ -1,0 +1,157 @@
+# Tìm hợp đồng giáo viên trên website học khu ở các bang chưa có kho hợp đồng tập trung (D-153).
+# Crawler lịch sự như pipeline PDF: robots.txt, giãn cách theo host, giới hạn kích thước. Chỉ giữ
+# tài liệu là hợp đồng giáo viên; lưu ở Release docs-contract-<run>-s<lô>. Không gọi API trả phí,
+# không ghi D1 (nạp qua Contracts collect rồi Contracts import). CLOUDFLARE_API_TOKEN chỉ ở bước
+# đọc hàng đợi. Chạy: đẩy commit đã có trên main lên nhánh `run/contracts-crawl`.
+name: Contracts crawl
+
+on:
+  push:
+    branches: ["run/contracts-crawl"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contracts-crawl
+  cancel-in-progress: false
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+  SHARDS: 20
+  LIMIT: 4000
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Only from main
+        run: |
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::chỉ chạy commit đã có trên main"; exit 1; }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+      - run: |
+          npm ci --no-audit --no-fund
+          (cd pipeline && uv sync --locked --no-dev)
+      - name: Known salary pages (work.json of the docs Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/work" "$GITHUB_WORKSPACE/inputs"
+          gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/docs-production-" --paginate --jq '.[].ref' \
+            | sed 's#refs/tags/##' | while read -r tag; do
+              gh release download "$tag" -R "$GITHUB_REPOSITORY" -p work.json -O "$RUNNER_TEMP/work/$tag.json" 2>/dev/null || true
+            done
+          (cd pipeline && uv run --no-dev pay-pipeline extra-pay-seeds --work-dir "$RUNNER_TEMP/work" \
+            --out "$GITHUB_WORKSPACE/inputs/seeds.json") | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Read queue from D1
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          # Bang đã có kho hợp đồng tập trung (OH, NJ, IA, IN, NY, MI, MA) không cần tìm.
+          npx wrangler d1 execute pay-schedules --remote --json --command \
+            "SELECT d.nces_id, d.website FROM districts d WHERE d.active = 1 AND d.employer_type = 'school_district' AND d.website IS NOT NULL AND d.website <> '' AND d.state NOT IN ('OH','NJ','IA','IN','NY','MI','MA') AND NOT EXISTS (SELECT 1 FROM contract_terms t WHERE t.district_id = d.id) ORDER BY d.enrollment IS NULL, d.enrollment DESC LIMIT $LIMIT" \
+            > "$GITHUB_WORKSPACE/inputs/queue.json"
+          npx wrangler d1 execute pay-schedules --remote --json --command \
+            "SELECT DISTINCT url FROM source_documents" > "$GITHUB_WORKSPACE/inputs/known.json"
+          python3 -c 'import json,sys; print("Học khu trong hàng đợi:", len(json.load(open(sys.argv[1]))[0]["results"]))' \
+            "$GITHUB_WORKSPACE/inputs/queue.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inputs
+          path: inputs/
+          retention-days: 7
+          if-no-files-found: error
+
+  crawl:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env:
+      SHARD: ${{ matrix.shard }}
+      TAG: docs-contract-${{ github.run_id }}-s${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils tesseract-ocr
+          (cd pipeline && uv sync --locked --no-dev)
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: inputs
+          path: inputs
+      - name: Crawl
+        working-directory: pipeline
+        env:
+          # Tệp Google Drive/Docs công khai đọc qua Drive API (robots.txt của drive.google.com chặn
+          # bot), như pipeline PDF (D-059). Không có khoá thì các link này bị bỏ qua.
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          uv run --no-dev pay-pipeline contracts-crawl --queue "$GITHUB_WORKSPACE/inputs/queue.json" \
+            --known "$GITHUB_WORKSPACE/inputs/known.json" --seeds "$GITHUB_WORKSPACE/inputs/seeds.json" \
+            --shard "$SHARD" --shards "$SHARDS" --out "$RUNNER_TEMP/out" --deadline-minutes 290 \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Pack documents
+        run: |
+          set -euo pipefail
+          docs="$RUNNER_TEMP/out/docs"; pack="$RUNNER_TEMP/pack"; mkdir -p "$pack"
+          if find "$docs" -maxdepth 1 -name '*.pdf' | grep -q .; then
+            (cd "$docs" && find . -maxdepth 1 -name '*.pdf' -printf '%f\n' | sort | tar -cf "$pack/docs.tar" -T -)
+            cp "$docs/manifest.json" "$pack/"
+          fi
+          cp "$RUNNER_TEMP/out/crawl.json" "$pack/"
+          echo "$TAG" > "$pack/tag.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-${{ matrix.shard }}
+          path: ${{ runner.temp }}/pack/
+          retention-days: 7
+
+  archive:
+    needs: crawl
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: docs-*
+          path: packs
+      - name: Create releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for dir in packs/docs-*; do
+            [ -f "$dir/docs.tar" ] || continue
+            tag=$(cat "$dir/tag.txt")
+            [[ "$tag" =~ ^docs-contract-[0-9]+-s[0-9]+$ ]] || { echo "::error::tag sai: $tag"; exit 1; }
+            gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || \
+              gh release create "$tag" -R "$GITHUB_REPOSITORY" --title "$tag" --prerelease \
+                --notes "Hợp đồng giáo viên tìm trên website học khu (D-153)."
+            gh release upload "$tag" -R "$GITHUB_REPOSITORY" --clobber \
+              "$dir/docs.tar" "$dir/manifest.json" "$dir/crawl.json"
+            echo "Release: $tag" >> "$GITHUB_STEP_SUMMARY"
+          done

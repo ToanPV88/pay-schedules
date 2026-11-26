@@ -182,3 +182,28 @@ def test_discover_classifies_teacher_contracts():
     bus = "AGREEMENT between the BOARD and the BUS DRIVERS ASSOCIATION"
     assert not is_teacher_contract(bus, bus + " teacher " * 20 + " grievance", 40)
     assert not is_teacher_contract("Salary Schedule 2025-26", full, 40)
+
+
+def test_discover_scan_cover():
+    from pay_pipeline.contracts.discover import is_teacher_contract_cover
+
+    assert is_teacher_contract_cover(
+        "COLLECTIVE BARGAINING AGREEMENT between the BOARD OF EDUCATION and "
+        "the EDUCATION ASSOCIATION"
+    )
+    assert not is_teacher_contract_cover("AGREEMENT between the DISTRICT and the CUSTODIANS UNION")
+    assert not is_teacher_contract_cover("Salary schedule 2025-2026")
+
+
+def test_crawl_link_scores():
+    from pay_pipeline.contracts.crawl import MIN_SCORE, score_doc
+    from pay_pipeline.discover.crawl import Link
+
+    good = Link(
+        "https://d.k12.us/hr/Master%20Agreement%202024-2027.pdf", "Teacher Master Agreement"
+    )
+    bus = Link("https://d.k12.us/hr/bus-drivers-agreement.pdf", "Bus Drivers Agreement")
+    menu = Link("https://d.k12.us/lunch-menu.pdf", "Lunch menu")
+    assert score_doc(good) >= MIN_SCORE
+    assert score_doc(bus) < MIN_SCORE
+    assert score_doc(menu) < MIN_SCORE
