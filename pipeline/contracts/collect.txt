@@ -1,3 +1,3 @@
 # Nhóm cần gom chữ hợp đồng ở lượt chạy Contracts collect: "<nhóm> <tệp danh sách>".
-# Đã gom: ohio, nj/ia/in/ny, mi, ma, web, webscan. crawl: hợp đồng tìm trên website học khu (D-153).
-crawl web-crawl.csv
+# Đã gom: ohio, nj/ia/in/ny, mi, ma, web, webscan, crawl. crawlb: crawl lượt 2 (D-153).
+crawlb web-crawl-2.csv
