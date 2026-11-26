@@ -44,6 +44,7 @@ WRITE_JOBS = {
     ("extra-pay-crawl.yml", "archive"): {"contents": "write"},
     ("nurse-crawl.yml", "archive"): {"contents": "write"},
     ("contracts-collect.yml", "publish"): {"contents": "write"},
+    ("contracts-discover.yml", "publish"): {"contents": "write", "actions": "read"},
 }
 SECRET_REF = re.compile(r"secrets\.([A-Za-z0-9_]+)")
 PINNED = re.compile(r"^[\w.-]+/[\w.-]+(/[\w./-]+)?@[0-9a-f]{40}$")
