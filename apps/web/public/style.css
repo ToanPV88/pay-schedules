@@ -1363,6 +1363,24 @@ button:hover,
   border-radius: var(--radius);
 }
 
+/* Câu trích từ hợp đồng (trang /contract). */
+.contract-quote {
+  margin: 0.5rem 0 1.25rem;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--page);
+}
+
+.contract-quote p {
+  margin: 0;
+}
+
+.contract-quote footer {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
 /* Trang khấu trừ overtime: chú thích dưới từng ô. */
 .ot-form {
   align-items: flex-start;
