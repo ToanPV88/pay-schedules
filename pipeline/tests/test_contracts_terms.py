@@ -168,3 +168,17 @@ def test_build_picks_latest_useful_document_per_district():
     sql = build.build_sql([old, new, memo], terms, "t")
     assert len(sql) == 2
     assert "https://x.gov/new.pdf" in sql[0]
+
+
+def test_discover_classifies_teacher_contracts():
+    from pay_pipeline.contracts.discover import is_teacher_contract
+
+    cover = (
+        "MASTER AGREEMENT between the BOARD OF EDUCATION and the EDUCATION ASSOCIATION 2024-2027"
+    )
+    full = cover + " teacher " * 20 + " grievance procedure "
+    assert is_teacher_contract(cover, full, 60)
+    assert not is_teacher_contract(cover, full, 8)  # quá ngắn: bảng lương rời
+    bus = "AGREEMENT between the BOARD and the BUS DRIVERS ASSOCIATION"
+    assert not is_teacher_contract(bus, bus + " teacher " * 20 + " grievance", 40)
+    assert not is_teacher_contract("Salary Schedule 2025-26", full, 40)
