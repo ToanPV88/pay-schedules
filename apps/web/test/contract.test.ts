@@ -69,3 +69,53 @@ describe("trang hợp đồng", () => {
     expect(await page(A)).not.toContain(`${A}/contract`);
   });
 });
+
+describe("trang tổng hợp hợp đồng theo bang (D-147)", () => {
+  beforeEach(async () => {
+    await reset();
+    const { a } = await seed();
+    await insertTerms(a.districtId, { work_days: 184, sick_unlimited: 1, personal_days: 3 });
+    for (const [i, [work, personal]] of [
+      [185, 4],
+      [183, 2],
+      [182, 3],
+      [186, 5],
+    ].entries()) {
+      const r = await db
+        .prepare("INSERT INTO districts (name, slug, state) VALUES (?, ?, 'ZZ')")
+        .bind(`Extra ${i}`, `extra-${i}`)
+        .run();
+      await insertTerms(Number(r.meta.last_row_id), {
+        work_days: work,
+        personal_days: personal,
+        sick_days_max: 200 + i * 10,
+      });
+    }
+  });
+
+  it("bảng mọi học khu, trung vị, sắp xếp ở server, có trong sitemap phụ", async () => {
+    const html = await page("/teacher-contracts/test-state", { INDEXABLE: "true" });
+    expect(html).toContain("Test State Teacher Contracts");
+    expect(html).toContain('content="index, follow"');
+    expect(html).toContain("<dt>Median work year</dt><dd>184 days</dd>");
+    expect(html).toContain(`href="${A}/contract"`);
+    const sorted = await page("/teacher-contracts/test-state?sort=personal&dir=desc");
+    const order = [...sorted.matchAll(/>(Extra \d|Test Valley[^<]*)</g)].map((m) => m[1]);
+    expect(order[0]).toBe("Extra 3");
+    expect(sorted).toContain('content="noindex');
+    const hub = await page("/teacher-contracts");
+    expect(hub).toContain('href="/teacher-contracts/test-state"');
+    const sitemap = await page("/sitemap-extra-pay.xml");
+    expect(sitemap).toContain("/teacher-contracts/test-state</loc>");
+    expect(sitemap).toContain("/teacher-contracts</loc>");
+  });
+
+  it("bang ít hơn 5 học khu thì 404", async () => {
+    await db
+      .prepare(
+        "DELETE FROM contract_terms WHERE district_id IN (SELECT id FROM districts WHERE slug LIKE 'extra-%')",
+      )
+      .run();
+    expect((await request("/teacher-contracts/test-state")).status).toBe(404);
+  });
+});

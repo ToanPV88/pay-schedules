@@ -22,6 +22,7 @@ const ALLOWED_PARAMS: [RegExp, readonly string[]][] = [
   [/^\/jobs(\/[^/]+)?$/, ["state", "p"]],
   [/^\/recently-updated$/, ["page"]],
   [/^\/calculator$/, ["d", "q", "s", "lane", "step", "near"]],
+  [/^\/teacher-contracts\/[^/]+$/, ["sort", "dir"]],
   [
     /^\/no-tax-on-overtime-calculator$/,
     ["status", "rate", "hours", "weeks", "tt", "magi", "bracket"],

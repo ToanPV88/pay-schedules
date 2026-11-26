@@ -82,7 +82,12 @@ function compareCells(median: number, district: number): Html {
   return html`<td>${district} <span class="muted">(${note})</span></td><td>${median}</td>`;
 }
 
-function comparison(t: ContractTerms, stats: StateContractStats, stateName: string): Html {
+function comparison(
+  t: ContractTerms,
+  stats: StateContractStats,
+  stateName: string,
+  stateSlug: string,
+): Html {
   if (stats.districts < 5) {
     return html``;
   }
@@ -120,7 +125,7 @@ ${rows}
 </tbody>
 </table>
 </div>
-<p class="muted">Medians of the ${plural(stats.districts, "district", "districts")} whose contract we have read.${unlimited}</p>
+<p class="muted">Medians of the ${plural(stats.districts, "district", "districts")} whose contract we have read.${unlimited} <a href="/teacher-contracts/${stateSlug}">All ${stateName} districts</a>.</p>
 </section>`;
 }
 
@@ -191,7 +196,7 @@ ${facts}
 </dl>
 <p><a href="${base}">Teacher salary schedule for ${district.name}</a></p>
 ${adSlot(site, "below-summary")}
-${comparison(t, stats, district.state.name)}
+${comparison(t, stats, district.state.name, district.state.slug)}
 <section aria-labelledby="quotes-heading">
 <h2 id="quotes-heading">What the contract says</h2>
 ${quotes}
