@@ -1904,3 +1904,11 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - menu "More pay";
   - đoạn so sánh trên trang hợp đồng của từng học khu.
 
+## D-148: Ghi chú luật bang trên trang hợp đồng
+
+- Ngày: 2026-11-26.
+- **Ghi chú:** khi hợp đồng không ghi trần tích lũy nghỉ bệnh mà đọc được, trang hợp đồng NJ hiện một dòng ghi rõ là theo luật, không phải theo hợp đồng.
+  - Luật N.J.S.A. 18A:30-3: ngày nghỉ bệnh tối thiểu theo luật mà không dùng hết thì được cộng dồn sang các năm sau.
+  - Không ghi "không giới hạn", vì văn bản luật không dùng chữ đó.
+- **Phạm vi:** chỉ thêm ghi chú của một bang sau khi đã đối chiếu văn bản luật.
+

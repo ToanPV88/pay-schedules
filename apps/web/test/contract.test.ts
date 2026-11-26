@@ -119,3 +119,26 @@ describe("trang tổng hợp hợp đồng theo bang (D-147)", () => {
     expect((await request("/teacher-contracts/test-state")).status).toBe(404);
   });
 });
+
+describe("ghi chú luật bang (D-148)", () => {
+  it("chỉ NJ, chỉ khi hợp đồng không ghi trần", async () => {
+    const { stateNote } = await import("../src/views/contract");
+    const base = {
+      districtId: 1,
+      sourceUrl: "https://x",
+      sha256: SHA,
+      termStart: null,
+      termEnd: null,
+      workDays: 185,
+      sickDaysPerYear: null,
+      sickDaysMax: null,
+      sickUnlimited: false,
+      personalDays: null,
+      evidence: {},
+      readAt: "2026-11-26",
+    };
+    expect(String(stateNote("NJ", base))).toContain("18A:30-3");
+    expect(String(stateNote("NJ", { ...base, sickDaysMax: 200 }))).toBe("");
+    expect(String(stateNote("OH", base))).toBe("");
+  });
+});

@@ -160,6 +160,22 @@ function quote(e: Evidence | undefined): Html {
   return html`<blockquote class="contract-quote"><p>“${e.quote}”</p><footer>Page ${e.page}</footer></blockquote>`;
 }
 
+/**
+ * Ghi chú luật bang khi hợp đồng không ghi trần tích lũy. Chỉ ghi điều luật đã đối chiếu văn bản
+ * (D-148); đây là luật, không phải số đọc từ hợp đồng.
+ */
+const STATE_SICK_LAW: Record<string, string> = {
+  NJ: "New Jersey law (N.J.S.A. 18A:30-3) makes a teacher’s unused statutory sick days accumulate from year to year for later use.",
+};
+
+export function stateNote(stateCode: string, t: ContractTerms): Html {
+  const note = STATE_SICK_LAW[stateCode];
+  if (!note || t.sickDaysMax !== null || t.sickUnlimited) {
+    return html``;
+  }
+  return html`<p class="muted">The agreement does not state a sick leave cap that we could read. ${note}</p>`;
+}
+
 export function contractPage(
   site: Site,
   district: District,
@@ -194,6 +210,7 @@ ${quote(e)}`;
 <dl class="facts">
 ${facts}
 </dl>
+${stateNote(district.state.code, t)}
 <p><a href="${base}">Teacher salary schedule for ${district.name}</a></p>
 ${adSlot(site, "below-summary")}
 ${comparison(t, stats, district.state.name, district.state.slug)}
