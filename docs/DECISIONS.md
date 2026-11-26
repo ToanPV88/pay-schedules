@@ -1834,3 +1834,23 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - trang `/state/district/contract`;
   - sau đó mở rộng sang NJ, IA, IN, NY.
 
+## D-144: Trang tính khấu trừ "No tax on overtime"
+
+- Ngày: 2026-11-26. Chủ dự án yêu cầu làm song song với hướng hợp đồng (D-143).
+- **Trang:** `/no-tax-on-overtime-calculator`.
+  - Tính ở server từ tham số GET, không đọc D1, không cần JavaScript.
+  - Có tham số thì trang noindex.
+  - Có link trong menu "More pay".
+  - Không vào sitemap (trang công cụ, theo nghiệm thu sitemap).
+- **Luật:** 26 U.S.C. § 225 và Schedule 1-A Phần III, áp dụng cho năm thuế 2025–2028.
+  - Chỉ phần trả thêm FLSA: nửa lương giờ thường cho mỗi giờ làm thêm.
+  - Trần $12,500 ($25,000 khi khai chung).
+  - Trừ $100 cho mỗi $1,000 trọn MAGI vượt $150,000 ($300,000 khi khai chung); số $1,000 làm tròn xuống.
+  - Vợ chồng khai riêng không được khấu trừ.
+  - Có số W-2 ô 12 mã TT (từ 2026) thì dùng thay cho ước tính.
+- **Trang ghi rõ:**
+  - giáo viên hưởng lương năm thuộc diện miễn FLSA, nên phụ cấp và giờ dạy thêm không tính;
+  - làm thêm chỉ do hợp đồng hoặc luật bang không tính;
+  - khấu trừ không giảm FICA hay thuế bang;
+  - số tiết kiệm chỉ là ước tính theo thuế suất biên.
+
