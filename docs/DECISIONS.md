@@ -1889,3 +1889,26 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - Ngưỡng: `contracts-eval` không có ô sai trên cả năm bộ chuẩn.
 - **Báo cáo:** `docs/reports/contracts-4-states-2026-11-26.md`.
 
+## D-147: Trang tổng hợp hợp đồng theo bang
+
+- Ngày: 2026-11-26.
+- **Trang:**
+  - `/teacher-contracts`: danh sách các bang.
+  - `/teacher-contracts/{state}`: bảng mọi học khu có điều khoản (ngày làm việc, trần nghỉ bệnh, ngày nghỉ việc riêng, ngày hết hạn), kèm trung vị của bang.
+- **Sắp xếp:** bảng là thẻ table thật. site.js sắp xếp tại chỗ; không có JavaScript thì tham số `sort`/`dir` để server sắp.
+- **Hiển thị và index:**
+  - Có tham số thì trang noindex.
+  - Bang có dưới 5 học khu thì trả 404.
+  - Cả hai trang nằm trong `sitemap-extra-pay.xml`.
+- **Đường dẫn tới trang:**
+  - menu "More pay";
+  - đoạn so sánh trên trang hợp đồng của từng học khu.
+
+## D-148: Ghi chú luật bang trên trang hợp đồng
+
+- Ngày: 2026-11-26.
+- **Ghi chú:** khi hợp đồng không ghi trần tích lũy nghỉ bệnh mà đọc được, trang hợp đồng NJ hiện một dòng ghi rõ là theo luật, không phải theo hợp đồng.
+  - Luật N.J.S.A. 18A:30-3: ngày nghỉ bệnh tối thiểu theo luật mà không dùng hết thì được cộng dồn sang các năm sau.
+  - Không ghi "không giới hạn", vì văn bản luật không dùng chữ đó.
+- **Phạm vi:** chỉ thêm ghi chú của một bang sau khi đã đối chiếu văn bản luật.
+

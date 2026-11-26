@@ -1,7 +1,8 @@
 /**
  * Điều khoản hợp đồng giáo viên (bảng `contract_terms`, D-145): đọc cho trang
- * `/{state}/{district}/contract` và sitemap. Chỉ đọc.
+ * `/{state}/{district}/contract`, trang tổng hợp `/teacher-contracts` và sitemap. Chỉ đọc.
  */
+import { displayName, displayNameOrNull } from "./names";
 
 export type ContractField =
   | "term_start"
@@ -157,5 +158,71 @@ export async function listContractDistricts(
         ORDER BY st.slug, d.slug`,
     )
     .all<{ stateSlug: string; districtSlug: string; readAt: string }>();
+  return results;
+}
+
+/** Một học khu trong bảng tổng hợp hợp đồng của bang. */
+export interface StateContractRow {
+  name: string;
+  slug: string;
+  city: string | null;
+  termEnd: string | null;
+  workDays: number | null;
+  sickDaysMax: number | null;
+  sickUnlimited: boolean;
+  personalDays: number | null;
+}
+
+/** Học khu đang hoạt động của một bang có điều khoản hợp đồng, theo tên. */
+export async function listStateContracts(
+  db: D1Database,
+  stateCode: string,
+): Promise<StateContractRow[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT d.name, d.slug, d.city, t.term_end, t.work_days, t.sick_days_max, t.sick_unlimited,
+              t.personal_days
+         FROM contract_terms t
+         JOIN districts d ON d.id = t.district_id AND d.active = 1
+        WHERE d.state = ?
+        ORDER BY d.name`,
+    )
+    .bind(stateCode)
+    .all<{
+      name: string;
+      slug: string;
+      city: string | null;
+      term_end: string | null;
+      work_days: number | null;
+      sick_days_max: number | null;
+      sick_unlimited: number;
+      personal_days: number | null;
+    }>();
+  return results.map((r) => ({
+    name: displayName(r.name),
+    slug: r.slug,
+    city: displayNameOrNull(r.city),
+    termEnd: r.term_end,
+    workDays: r.work_days,
+    sickDaysMax: r.sick_days_max,
+    sickUnlimited: r.sick_unlimited === 1,
+    personalDays: r.personal_days,
+  }));
+}
+
+/** Bang có điều khoản hợp đồng và số học khu của mỗi bang. */
+export async function listContractStates(
+  db: D1Database,
+): Promise<{ code: string; name: string; slug: string; districts: number }[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT st.code, st.name, st.slug, COUNT(*) AS districts
+         FROM contract_terms t
+         JOIN districts d ON d.id = t.district_id AND d.active = 1
+         JOIN states st ON st.code = d.state
+        GROUP BY st.code
+        ORDER BY st.name`,
+    )
+    .all<{ code: string; name: string; slug: string; districts: number }>();
   return results;
 }

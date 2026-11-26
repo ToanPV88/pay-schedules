@@ -30,6 +30,7 @@ import {
   latestPayYear,
   listAsReportedChecks,
   listContractDistricts,
+  listContractStates,
   listDistrictsOfState,
   listExtraDutyDistricts,
   listExtraDutySchedules,
@@ -44,6 +45,7 @@ import {
   listPublishedSchedules,
   listRecentlyUpdated,
   listSitemapRows,
+  listStateContracts,
   listStateNursePlans,
   listStates,
   listStipendLines,
@@ -137,6 +139,17 @@ import {
   contractTitle,
   MIN_COMPARABLE,
 } from "./views/contract";
+import {
+  CONTRACT_SORTS,
+  CONTRACTS_PATH,
+  type ContractSort,
+  contractsHubPage,
+  contractsStateDescription,
+  contractsStatePage,
+  contractsStatePath,
+  contractsStateTitle,
+  MIN_CONTRACT_DISTRICTS,
+} from "./views/contracts-hub";
 import {
   type DistrictPageData,
   type DistrictRanks,
@@ -445,6 +458,10 @@ app.get("/sitemap-extra-pay.xml", async (c) => {
   const urls = [
     ...(await listExtraDutyDistricts(c.env.DB, "extra_duty")).map(entry(coachingPath)),
     ...(await listExtraDutyDistricts(c.env.DB, "substitute")).map(entry(substitutePath)),
+    ...(await listContractStates(c.env.DB))
+      .filter((s) => s.districts >= MIN_CONTRACT_DISTRICTS)
+      .flatMap((s, i) => [...(i === 0 ? [CONTRACTS_PATH] : []), contractsStatePath(s.slug)])
+      .map((p) => `<url><loc>${escapeXml(`${origin}${p}`)}</loc></url>`),
     ...(await listContractDistricts(c.env.DB)).map((r) =>
       entry(contractPath)({ ...r, publishedAt: r.readAt }),
     ),
@@ -1062,6 +1079,51 @@ app.get(`${COACHING_RANKING_PATH}/:state`, async (c) => {
   return page(c, meta, coachingStatePage(site(c), state, rows), {
     control: PAGE_CACHE,
     tags: [TAG_EXTRA_RANKINGS, stateTag(state.code)],
+  });
+});
+
+// Điều khoản hợp đồng theo bang (D-147).
+app.get(CONTRACTS_PATH, async (c) => {
+  const states = (await listContractStates(c.env.DB)).filter(
+    (s) => s.districts >= MIN_CONTRACT_DISTRICTS,
+  );
+  if (states.length === 0) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle("Teacher Contracts by State"),
+    description:
+      "Teacher work days, sick leave caps and personal days by school district, read from collective bargaining agreements.",
+    canonicalPath: CONTRACTS_PATH,
+    noindex: hasQuery(c),
+  };
+  return page(c, meta, contractsHubPage(site(c), states), { control: PAGE_CACHE });
+});
+
+app.get(`${CONTRACTS_PATH}/:state`, async (c) => {
+  const state = await getStateBySlug(c.env.DB, c.req.param("state"));
+  if (!state) {
+    return notFound(c);
+  }
+  const rows = await listStateContracts(c.env.DB, state.code);
+  if (rows.length < MIN_CONTRACT_DISTRICTS) {
+    return notFound(c);
+  }
+  const sortParam = c.req.query("sort") ?? "name";
+  const sort: ContractSort = CONTRACT_SORTS.includes(sortParam as ContractSort)
+    ? (sortParam as ContractSort)
+    : "name";
+  const dir = c.req.query("dir") === "desc" ? "desc" : "asc";
+  const stats = await stateContractStats(c.env.DB, state.code);
+  const meta = {
+    title: pageTitle(contractsStateTitle(state)),
+    description: contractsStateDescription(state, stats),
+    canonicalPath: contractsStatePath(state.slug),
+    noindex: hasQuery(c),
+  };
+  return page(c, meta, contractsStatePage(site(c), { state, rows, stats, sort, dir }), {
+    control: PAGE_CACHE,
+    tags: [stateTag(state.code)],
   });
 });
 
