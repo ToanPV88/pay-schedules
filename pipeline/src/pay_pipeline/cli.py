@@ -534,6 +534,15 @@ def _cmd_contracts_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_contracts_discover(args: argparse.Namespace) -> int:
+    from pay_pipeline.contracts import discover
+
+    found = discover.discover(Path(args.docs), Path(args.manifest), args.tag)
+    discover.write_candidates(found, Path(args.out))
+    print(f"{args.tag}: {len(found)} hợp đồng giáo viên")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pay-pipeline")
     parser.add_argument("--version", action="version", version=__version__)
@@ -750,6 +759,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--terms", required=True, help="JSON của contracts-read")
     p.add_argument("--sql", required=True)
     p.set_defaults(func=_cmd_contracts_build)
+
+    p = sub.add_parser("contracts-discover", help="Tìm hợp đồng GV trong tài liệu đã tải (D-152)")
+    p.add_argument("--docs", required=True, help="Thư mục giải nén docs.tar")
+    p.add_argument("--manifest", required=True)
+    p.add_argument("--tag", required=True)
+    p.add_argument("--out", required=True, help="CSV, ghi nối")
+    p.set_defaults(func=_cmd_contracts_discover)
     return parser
 
 

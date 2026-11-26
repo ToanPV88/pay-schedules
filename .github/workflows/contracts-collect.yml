@@ -29,7 +29,7 @@ jobs:
       - name: Install
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq poppler-utils
+          sudo apt-get install -y -qq poppler-utils pandoc
       - name: Extract listed files from release tars
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,11 +44,19 @@ jobs:
           cut -d, -f2 all.csv | sort -u > releases.txt
           echo "Release cần mở: $(wc -l < releases.txt)"
           while read -r release; do
-            gh release download "$release" --pattern docs.tar --output "$RUNNER_TEMP/docs.tar" --clobber
             awk -F, -v r="$release" '$2 == r {print $3}' all.csv | sort -u > members.txt
-            tar -xf "$RUNNER_TEMP/docs.tar" -C out/pdf --no-same-owner --no-same-permissions -T members.txt \
-              || echo "::warning::thiếu file trong ${release}"
-            rm -f "$RUNNER_TEMP/docs.tar"
+            if gh release download "$release" --pattern docs.tar --output "$RUNNER_TEMP/docs.tar" --clobber 2>/dev/null; then
+              tar -xf "$RUNNER_TEMP/docs.tar" -C out/pdf --no-same-owner --no-same-permissions -T members.txt \
+                || echo "::warning::thiếu file trong ${release}"
+              rm -f "$RUNNER_TEMP/docs.tar"
+            else
+              # Release của Fetch sources: mỗi tài liệu là một asset riêng, không có docs.tar.
+              while read -r asset; do
+                [[ "$asset" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::warning::tên asset lạ: $asset"; continue; }
+                gh release download "$release" --pattern "$asset" --dir out/pdf --clobber \
+                  || echo "::warning::thiếu $asset trong ${release}"
+              done < members.txt
+            fi
           done < releases.txt
           while read -r state list; do
             mkdir -p "out/$state"
@@ -56,7 +64,16 @@ jobs:
             while IFS=, read -r nces release asset sha url; do
               if [ -f "out/pdf/$asset" ] && echo "$sha  out/pdf/$asset" | sha256sum -c --quiet; then
                 ok=$((ok + 1))
-                pdftotext -layout "out/pdf/$asset" "out/$state/${asset%.*}.txt" || echo "::warning::pdftotext lỗi $asset"
+                stem="${asset%.pdf}"
+                case "$(file -b --mime-type "out/pdf/$asset")" in
+                  application/pdf)
+                    pdftotext -layout "out/pdf/$asset" "out/$state/$stem.txt" || echo "::warning::pdftotext lỗi $asset" ;;
+                  application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/zip)
+                    pandoc -f docx -t plain --wrap=none "out/pdf/$asset" -o "out/$state/$stem.txt" \
+                      || echo "::warning::pandoc lỗi $asset" ;;
+                  *)
+                    echo "::warning::bỏ qua $asset: $(file -b --mime-type "out/pdf/$asset")" ;;
+                esac
               else
                 bad=$((bad + 1)); echo "::warning::không có hoặc sai sha256: $asset"
               fi
@@ -86,7 +103,13 @@ jobs:
               state = txt.parent.parent.name
               dest = pathlib.Path(f"scan/{k}/{state}")
               dest.mkdir(exist_ok=True)
-              shutil.copy(f"out/pdf/{txt.stem}.pdf", dest / f"{txt.stem}.pdf")
+              src = pathlib.Path(f"out/pdf/{txt.stem}.pdf")
+              if not src.exists():
+                  src = pathlib.Path(f"out/pdf/{txt.stem}")
+              # Chỉ OCR được PDF; tài liệu Word không có chữ thì bỏ.
+              if src.read_bytes()[:4] != b"%PDF":
+                  continue
+              shutil.copy(src, dest / f"{txt.stem}.pdf")
           print(f"Tài liệu scan: {len(scans)}, trang mỗi máy: {load}")
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

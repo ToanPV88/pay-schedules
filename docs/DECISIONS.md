@@ -1941,3 +1941,29 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - Bộ chuẩn: `gold-mi.tsv`, `gold-ma.tsv`.
 - **Massachusetts:** muốn đủ khoảng 400 học khu thì phải tải thêm từ trang DESE. Việc này là bước sau và cần kiểm robots.txt trước.
 
+## D-151: Tải hợp đồng giáo viên Massachusetts từ DESE
+
+- Ngày: 2026-11-26.
+- **Nguồn:** trang `profiles.doe.mass.edu/statereport/educatorcontracts.aspx` đăng hợp đồng giáo viên (loại T) mới nhất của từng học khu. robots.txt không cấm `/statereport/`.
+- **Mã học khu:** orgcode = 4 chữ số trong ST_LEAID của NCES CCD + "0000" (ví dụ Andover: MA-0009 → 00090000).
+- **Cách tải:** dùng workflow Fetch sources với 3 manifest `pipeline/sources/ma-dese-contracts-{1,2,3}.json`.
+  - Chia 3 phần vì mỗi lượt tối đa 200 yêu cầu cho một host, mỗi yêu cầu cách nhau 5 giây.
+  - Học khu không nộp hợp đồng thì DESE trả tệp rỗng; Release bỏ tệp 0 byte.
+- **Gom chữ:** Contracts collect nay đọc được Release không có `docs.tar` (mỗi tài liệu là một asset) và tài liệu Word (chuyển bằng pandoc).
+
+## D-152: Tìm hợp đồng giáo viên trong tài liệu đã tải
+
+- Ngày: 2026-11-26. Áp dụng cho các bang không có kho hợp đồng tập trung.
+- **Cách tìm:** workflow `contracts-discover.yml` quét mọi Release `docs-*` và giữ tài liệu thỏa cả bốn điều kiện:
+  - có từ 15 trang trở lên;
+  - bìa gọi tên một thỏa ước giữa hội đồng/học khu và hội giáo viên;
+  - toàn văn có "grievance" và nói về giáo viên;
+  - không phải hợp đồng của nhóm nhân viên khác.
+- **Giới hạn:** bản scan không có chữ ở bìa nên chưa được tìm.
+- **Kết quả lượt đầu:** 361 tài liệu, 327 học khu, khoảng 25 bang. Nhiều nhất: IL, PA, WA, CA, MN, OR, KS.
+- **Kiểm tay:** 50 hợp đồng (`gold-web.tsv`).
+  - Mẫu đầu sai khoảng 8%, các lỗi gồm: điều khoản của nhóm nhân viên được liệt kê riêng, "180 days of direct student instruction", năm làm việc tính cả ngày lễ, trợ giảng (Para-Professionals), "student instructional year", bổ nhiệm tạm (Acting).
+  - Mẫu sau khi sửa còn 2 ô sai trên khoảng 50, cả hai đã được loại khỏi bộ chuẩn.
+  - Các bộ chuẩn khác vẫn 0 sai.
+- **Nhóm nạp:** `web` (Release `contracts-web-*`), dùng chung cho mọi bang.
+
