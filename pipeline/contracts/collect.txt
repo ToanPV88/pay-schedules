@@ -1,3 +1,3 @@
-# Bang cần gom chữ hợp đồng ở lượt chạy Contracts collect: "<nhóm> <tệp danh sách>".
-# Đã gom: ohio, nj/ia/in/ny, mi/ma (13). "web": hợp đồng tìm thấy trong tài liệu đã tải (D-152).
-web web-discovered.csv
+# Nhóm cần gom chữ hợp đồng ở lượt chạy Contracts collect: "<nhóm> <tệp danh sách>".
+# Đã gom: ohio, nj/ia/in/ny, mi, web (D-152). ma: DESE đầy đủ (D-151).
+ma ma-dese-full.csv
