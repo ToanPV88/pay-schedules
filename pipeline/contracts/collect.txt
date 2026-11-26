@@ -1,4 +1,3 @@
-# Bang cần gom chữ hợp đồng ở lượt chạy Contracts collect: "<bang> <tệp danh sách>".
-# Đã gom: ohio (contracts-ohio-20261126-45762856510), nj/ia/in/ny (…-45774427967).
-mi mi-mackinac.csv
-ma ma-dese.csv
+# Bang cần gom chữ hợp đồng ở lượt chạy Contracts collect: "<nhóm> <tệp danh sách>".
+# Đã gom: ohio, nj/ia/in/ny, mi/ma (13). "web": hợp đồng tìm thấy trong tài liệu đã tải (D-152).
+web web-discovered.csv
