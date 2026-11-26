@@ -1,0 +1,88 @@
+# Gom hợp đồng lao động giáo viên đã tải (D-047…) để đọc điều khoản (thời hạn, ngày làm việc, ngày
+# nghỉ ốm, ngày việc riêng). Không tải lại từ nguồn: lấy đúng file (kiểm sha256) trong docs.tar của
+# các Release pipeline, rồi xuất chữ (pdftotext -layout, trang ngăn bằng \f) và chỉ phát hành phần
+# chữ. Không secret, không ghi D1.
+# Danh sách: pipeline/contracts/<tên>.csv (nces_id,release,asset,sha256,url).
+# Chạy: đẩy commit lên nhánh `run/contracts-collect`.
+name: Contracts collect
+
+on:
+  push:
+    branches: ["run/contracts-collect"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contracts-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      LIST: pipeline/contracts/ohio-serb.csv
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+      - name: Extract listed files from release tars
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out/pdf out/text
+          tail -n +2 "$LIST" | cut -d, -f2 | sort -u > releases.txt
+          echo "Release cần mở: $(wc -l < releases.txt)"
+          while read -r release; do
+            gh release download "$release" --pattern docs.tar --output "$RUNNER_TEMP/docs.tar" --clobber
+            awk -F, -v r="$release" 'NR > 1 && $2 == r {print $3}' "$LIST" > members.txt
+            tar -xf "$RUNNER_TEMP/docs.tar" -C out/pdf --no-same-owner --no-same-permissions -T members.txt \
+              || echo "::warning::thiếu file trong ${release}"
+            rm -f "$RUNNER_TEMP/docs.tar"
+          done < releases.txt
+          ok=0; bad=0
+          while IFS=, read -r nces release asset sha url; do
+            if [ -f "out/pdf/$asset" ] && echo "$sha  out/pdf/$asset" | sha256sum -c --quiet; then
+              ok=$((ok + 1))
+              pdftotext -layout "out/pdf/$asset" "out/text/${asset%.*}.txt" || echo "::warning::pdftotext lỗi $asset"
+            else
+              bad=$((bad + 1)); echo "::warning::không có hoặc sai sha256: $asset"
+            fi
+          done < <(tail -n +2 "$LIST")
+          echo "File đúng sha256: $ok; thiếu/sai: $bad" | tee -a "$GITHUB_STEP_SUMMARY"
+          cp "$LIST" out/list.csv
+          # Chỉ phát hành chữ: file PDF vẫn nằm trong Release gốc (cột release, asset của danh sách);
+          # gộp lại sẽ vượt giới hạn 2 GB mỗi file của Release.
+          mkdir -p bundle
+          tar -czf bundle/text.tar.gz -C out/text .
+          cp "$LIST" bundle/list.csv
+          ls -la bundle
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundle
+          path: bundle/
+          retention-days: 3
+
+  publish:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundle
+          path: bundle
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          tag="contracts-ohio-$(date -u +%Y%m%d)-${RUN_ID}"
+          gh release create "$tag" bundle/* --repo "$REPO" --title "$tag" \
+            --notes "Hợp đồng giáo viên Ohio (SERB) và chữ từng trang, để đọc điều khoản hợp đồng." --prerelease

@@ -499,6 +499,27 @@ def _cmd_jobs_edjoin(args: argparse.Namespace) -> int:
     return 0 if stats.complete else 1
 
 
+def _cmd_contracts_read(args: argparse.Namespace) -> int:
+    from pay_pipeline.contracts import run
+
+    terms = run.read_dir(Path(args.text))
+    run.write_json(terms, Path(args.out))
+    print("\n".join(run.coverage(terms)))
+    return 0
+
+
+def _cmd_contracts_eval(args: argparse.Namespace) -> int:
+    from pay_pipeline.contracts import run
+
+    result = run.evaluate(Path(args.gold), Path(args.text))
+    text = run.report(result)
+    if args.report:
+        Path(args.report).write_text(text)
+    print(text)
+    # Đọc sai tệ hơn bỏ sót: trang hợp đồng chỉ hiện điều khoản đọc được kèm trích dẫn.
+    return 1 if result.wrong else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pay-pipeline")
     parser.add_argument("--version", action="version", version=__version__)
@@ -698,6 +719,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-new", type=int, default=3000, help="Số trang tin mới tối đa mỗi lần")
     p.add_argument("--deadline-minutes", type=float, default=90)
     p.set_defaults(func=_cmd_jobs_edjoin)
+
+    p = sub.add_parser("contracts-read", help="Đọc điều khoản hợp đồng giáo viên (PLAN 11)")
+    p.add_argument("--text", required=True, help="Thư mục tệp .txt của pdftotext -layout")
+    p.add_argument("--out", required=True, help="Tệp JSON kết quả, kèm trích dẫn và trang")
+    p.set_defaults(func=_cmd_contracts_read)
+
+    p = sub.add_parser("contracts-eval", help="So điều khoản hợp đồng với bộ chuẩn (PLAN 11)")
+    p.add_argument("--gold", required=True, help="Tệp TSV bộ chuẩn (contracts/gold-ohio.tsv)")
+    p.add_argument("--text", required=True)
+    p.add_argument("--report")
+    p.set_defaults(func=_cmd_contracts_eval)
     return parser
 
 
