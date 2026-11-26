@@ -182,3 +182,14 @@ def test_discover_classifies_teacher_contracts():
     bus = "AGREEMENT between the BOARD and the BUS DRIVERS ASSOCIATION"
     assert not is_teacher_contract(bus, bus + " teacher " * 20 + " grievance", 40)
     assert not is_teacher_contract("Salary Schedule 2025-26", full, 40)
+
+
+def test_discover_scan_cover():
+    from pay_pipeline.contracts.discover import is_teacher_contract_cover
+
+    assert is_teacher_contract_cover(
+        "COLLECTIVE BARGAINING AGREEMENT between the BOARD OF EDUCATION and "
+        "the EDUCATION ASSOCIATION"
+    )
+    assert not is_teacher_contract_cover("AGREEMENT between the DISTRICT and the CUSTODIANS UNION")
+    assert not is_teacher_contract_cover("Salary schedule 2025-2026")
