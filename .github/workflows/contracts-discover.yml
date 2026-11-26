@@ -42,7 +42,7 @@ jobs:
       - name: Install
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq poppler-utils
+          sudo apt-get install -y -qq poppler-utils tesseract-ocr
           (cd pipeline && uv sync --locked --no-dev)
       - name: Scan releases
         env:
@@ -61,7 +61,7 @@ jobs:
             [ -f "$d/docs.tar" ] || continue
             tar -xf "$d/docs.tar" -C "$d/docs" --no-same-owner --no-same-permissions
             (cd pipeline && uv run --no-dev pay-pipeline contracts-discover --docs "$d/docs" \
-              --manifest "$d/manifest.json" --tag "$tag" --out "$out/candidates-$SHARD.csv") \
+              --manifest "$d/manifest.json" --tag "$tag" --out "$out/candidates-$SHARD.csv" --ocr) \
               || echo "::warning::lỗi khi đọc $tag"
           done < "$RUNNER_TEMP/mine.txt"
           touch "$out/candidates-$SHARD.csv"
