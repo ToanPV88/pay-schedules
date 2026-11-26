@@ -325,7 +325,7 @@ _NOT_TEACHER_YEAR = re.compile(
     r"classified|bus\s|secretar|custodian|tutor|counselor|psycholog|nurse|librarian|ISGI|assistant|aide|"
     r"para(?:professional|educator)|"
     r"per\s+diem|divided\s+by|"
-    r"extended|supplemental|summer|seniority|accrue|accumulat|leave|buy-?out|present\s+value|substitute|days\s+students|students\s+are|"
+    r"extended|supplemental|summer|seniority|accrue|accumulat|leave|buy-?out|present\s+value|including\s+(?:legal\s+)?holidays|substitute|days\s+students|students\s+are|"
     r"2023-2024|2022-2023|maximum\s+use|use\s+in\s+any|sick",
     re.I,
 )
@@ -393,7 +393,8 @@ def work_days(pages: Sequence[Page]) -> Term | None:
         if adjusted == n and _STUDENT_DAYS_AFTER.match(page.text, m.end(group)):
             continue
         n = adjusted
-        if not 175 <= n <= 200:
+        # A teacher year past 195 days counts holidays or a twelve-month calendar.
+        if not 175 <= n <= 195:
             continue
         # "183 days for returning teachers and 184 days for new teachers"
         close = page.text[max(0, m.start(group) - 60) : m.end(group) + 40]
