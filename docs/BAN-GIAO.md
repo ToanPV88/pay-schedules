@@ -110,7 +110,21 @@ in mọi học khu còn thiếu. **Không ghi đè nhánh này bằng main.**
   - `/{state}/{district}/contract`;
   - `/teacher-contracts` và `/teacher-contracts/{state}`;
   - tất cả nằm trong `sitemap-extra-pay.xml`.
-- **Bang đã có:** OH, NJ, IA, IN, NY, MI và MA (MA mới 13 học khu).
+- **Đã có (2026-11-26): khoảng 3.030 học khu.** Chia theo nhóm gom:
+
+  | Nhóm | Học khu | Nguồn |
+  | --- | ---: | --- |
+  | ohio | 544 | SERB |
+  | mi | 403 | Mackinac |
+  | ma | 312 | DESE (D-151) |
+  | web | 307 | lọc từ tài liệu đã tải (D-152) |
+  | ny | 257 | SeeThroughNY |
+  | in | 234 | IEERB/IFI |
+  | crawl | 234 | crawl website lượt 1 (D-153) |
+  | ia | 216 | PERB |
+  | nj | 212 | PERC |
+  | crawlb | 180 | crawl website lượt 2 |
+  | webscan | 132 | bản scan, nhận qua OCR bìa |
 - **Gom chữ:**
   1. Ghi các bang cần gom vào `pipeline/contracts/collect.txt`, mỗi dòng `<bang> <tệp danh sách>`.
   2. Đẩy commit lên nhánh `run/contracts-collect`.
@@ -118,6 +132,11 @@ in mọi học khu còn thiếu. **Không ghi đè nhánh này bằng main.**
      rồi tạo Release `contracts-<bang>-<ngày>-<run>`.
 - **Nạp lên D1:** đẩy main lên `run/contracts-import`. Workflow lấy Release mới nhất của từng bang,
   chạy `contracts-read` rồi `contracts-build`, và nạp vào D1 production.
+- **Tìm thêm:**
+  - `contracts-discover.yml` (đẩy lên `run/contracts-discover`): quét tài liệu đã tải.
+  - `contracts-crawl.yml` (đẩy main lên `run/contracts-crawl`): crawl website học khu; lượt kế tiếp đặt
+    trong `pipeline/contracts/crawl.txt` ("offset limit"). Lượt 1 và 2 đã phủ khoảng 7.700 học khu
+    lớn nhất ở các bang không có kho tập trung, mỗi lượt được khoảng 5%.
 - **Đo trước khi merge:** chạy
   `pay-pipeline contracts-eval --gold contracts/gold-<bang>.tsv --text <thư mục chữ>` cho mọi bang.
   Ngưỡng: 0 ô sai.
@@ -202,7 +221,8 @@ Khi nhận một file .zip:
      Virginia chỉ có dải lương theo band, rất rộng.
 7. **Mục Jobs** (mục 9) và **thử nghiệm title** (mục 8), khi chủ dự án duyệt.
 8. **Hợp đồng giáo viên:**
-   - MA đủ khoảng 400 học khu: cần tải thêm từ trang DESE, kiểm robots.txt trước.
+   - Crawl lượt 3 (`crawl.txt`: `7400 4000`) nếu muốn thêm; hiệu quả giảm dần.
+   - Nhiều hợp đồng MA trên DESE đã hết hạn (2019–2022); kiểm lại khi DESE cập nhật.
    - Bảo hiểm y tế: điều kiện để lên site ghi ở D-149.
    - Tăng độ phủ ngày làm việc ở IN và trần tích lũy ở NJ.
 
