@@ -217,7 +217,7 @@ _SICK_MONTH = re.compile(
 _NOT_REGULAR = re.compile(
     r"minimum\s+of|famil|funeral|extended|unrestricted|exchange|beginning|first\s+\w+\s+years|"
     r"exhausted|newly|foster|illness\s+of|assistant|COTA|therapist|probationary|additional|contribut|"
-    r"\bextra\b|use\s+up\s+to|identified\s+in\s+section|with\s+the\s+exception|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|counselor|psycholog|"
+    r"\bextra\b|use\s+up\s+to|tutors?\b|title\s+(?:one|i)\b|identified\s+in\s+section|with\s+the\s+exception|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|counselor|psycholog|"
     r"secretar|clerk|custodian|bus\s|aides?\b|(?:twelve|eleven)\s*(?:\(\d+\)\s*)?[- ]?months?|"
     r"1[12][- ]?months?|grandfather|first\s*(?:\(\d\)\s*)?years?\s+of\s+employ|"
     r"retire[ed]? (?:teacher|employee)|"
@@ -272,7 +272,7 @@ _UNLIMITED = re.compile(
 _NOT_CAP = re.compile(
     r"severance|retire|payment|paid|pay\s+for|donat|bank|advance|transfer|credited\s+with\s+a\s+maximum|"
     r"previously|personal\s+(?:leave|day)|merit|incentive|re-?employ|PRT|upon\s+(?:proper|employment)|"
-    r"new\s+(?:teacher|employee|to)|buy-?back|exceed\s+a\s+total|\$|dollars|"
+    r"new\s+(?:teacher|employee|to)|buy-?back|exceed\s+a\s+total|\$|dollars|daily\s+(?:substitute\s+)?rate|last\s+year\s+of\s+employment|"
     r"hired\s+(?:prior|before|after|on\s+or)|this\s+provision|for\s+(?:this|the)\s+purpose",
     re.I,
 )
@@ -440,7 +440,9 @@ _NOT_PERSONAL_GRANT = re.compile(
     r"association|union\b|president|representative|\busing\b|\bor\s+(?:two|three|more)\b|advance|"
     r"additional|exchange|contribut|half|emergency|extend|field\s+trip|bonus|refund|tutor|religious|"
     r"in\s+addition|\bearn|rate\s+of|apply|may\s+use|use\s+up\s+to|in\s+lieu|sick\s+day|"
-    r"reduction|interview|lay-?off|borrow|substitute|identified\s+in\s+section|with\s+the\s+exception|\baddition\b|bereave|funeral|death|in\s+a\s+row|consecutive|adoption|"
+    r"reduction|interview|lay-?off|borrow|substitute|fewer\s+days|per\s+week|part[- ]time|"
+    r"identified\s+in\s+section|with\s+the\s+exception|\baddition\b|bereave|funeral|death|"
+    r"in\s+a\s+row|consecutive|adoption|"
     r"first\s*(?:\(\d\)\s*)?year|illness|trade|maximum\s+allowed|coordinator|director|supervisor|"
     r"administrator|principal|secretar|clerk|custodian|\baides?\b|nurse",
     re.I,
