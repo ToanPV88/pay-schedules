@@ -62,7 +62,7 @@ jobs:
           set -euo pipefail
           mkdir -p sql
           gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/contracts-" --paginate --jq '.[].ref' \
-            | sed 's#refs/tags/##' | sort > tags.txt
+            | sed 's#refs/tags/##' | grep -E '^contracts-[a-z]+-[0-9]{8}-[0-9]+$' | sort > tags.txt
           # Mỗi bang lấy Release mới nhất (tên contracts-<bang>-<ngày>-<run>).
           awk -F- '{latest[$2] = $0} END {for (s in latest) print latest[s]}' tags.txt | sort > latest.txt
           echo "Release: $(tr '\n' ' ' < latest.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
