@@ -52,6 +52,16 @@ def test_work_days_total_plus_and_returning():
     )
 
 
+def test_work_days_skip_student_days_and_alternatives():
+    for text in (
+        "The contract year shall not include more than one hundred eighty (180) days of "
+        "instruction.",
+        "The school year shall not exceed one hundred eighty (180) instructional days.",
+        "Teachers asked to work outside their 184 or 185 contracted days shall be paid.",
+    ):
+        assert "work_days" not in terms(text), text
+
+
 def test_sick_leave_rate_and_cap():
     got = terms(
         "Sick leave will be earned at the rate of one and one-fourth (1 1/4) days per month.",
