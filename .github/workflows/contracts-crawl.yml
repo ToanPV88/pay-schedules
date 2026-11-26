@@ -19,7 +19,6 @@ concurrency:
 env:
   CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
   SHARDS: 20
-  LIMIT: 4000
 
 jobs:
   plan:
@@ -55,14 +54,23 @@ jobs:
             done
           (cd pipeline && uv run --no-dev pay-pipeline extra-pay-seeds --work-dir "$RUNNER_TEMP/work" \
             --out "$GITHUB_WORKSPACE/inputs/seeds.json") | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Batch
+        id: batch
+        run: |
+          # pipeline/contracts/crawl.txt: "offset limit" của lượt này (học khu xếp theo số học sinh).
+          read -r offset limit < pipeline/contracts/crawl.txt
+          [[ "$offset" =~ ^[0-9]+$ && "$limit" =~ ^[0-9]+$ ]] || { echo "::error::crawl.txt sai"; exit 1; }
+          echo "offset=$offset" >> "$GITHUB_OUTPUT"; echo "limit=$limit" >> "$GITHUB_OUTPUT"
       - name: Read queue from D1
         working-directory: apps/web
         env:
+          OFFSET: ${{ steps.batch.outputs.offset }}
+          LIMIT: ${{ steps.batch.outputs.limit }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           # Bang đã có kho hợp đồng tập trung (OH, NJ, IA, IN, NY, MI, MA) không cần tìm.
           npx wrangler d1 execute pay-schedules --remote --json --command \
-            "SELECT d.nces_id, d.website FROM districts d WHERE d.active = 1 AND d.employer_type = 'school_district' AND d.website IS NOT NULL AND d.website <> '' AND d.state NOT IN ('OH','NJ','IA','IN','NY','MI','MA') AND NOT EXISTS (SELECT 1 FROM contract_terms t WHERE t.district_id = d.id) ORDER BY d.enrollment IS NULL, d.enrollment DESC LIMIT $LIMIT" \
+            "SELECT d.nces_id, d.website FROM districts d WHERE d.active = 1 AND d.employer_type = 'school_district' AND d.website IS NOT NULL AND d.website <> '' AND d.state NOT IN ('OH','NJ','IA','IN','NY','MI','MA') AND NOT EXISTS (SELECT 1 FROM contract_terms t WHERE t.district_id = d.id) ORDER BY d.enrollment IS NULL, d.enrollment DESC LIMIT $LIMIT OFFSET $OFFSET" \
             > "$GITHUB_WORKSPACE/inputs/queue.json"
           npx wrangler d1 execute pay-schedules --remote --json --command \
             "SELECT DISTINCT url FROM source_documents" > "$GITHUB_WORKSPACE/inputs/known.json"
