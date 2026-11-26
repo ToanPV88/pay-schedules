@@ -1,6 +1,4 @@
 # Bang cần gom chữ hợp đồng ở lượt chạy Contracts collect: "<bang> <tệp danh sách>".
-# Ohio đã gom: contracts-ohio-20261126-45762856510.
-nj nj-perc.csv
-ia ia-perb.csv
-in in-ifi.csv
-ny ny-seethroughny.csv
+# Đã gom: ohio (contracts-ohio-20261126-45762856510), nj/ia/in/ny (…-45774427967).
+mi mi-mackinac.csv
+ma ma-dese.csv
