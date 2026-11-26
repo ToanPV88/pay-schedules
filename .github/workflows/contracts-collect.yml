@@ -1,7 +1,8 @@
 # Gom hợp đồng lao động giáo viên đã tải (D-047…) để đọc điều khoản (thời hạn, ngày làm việc, ngày
 # nghỉ ốm, ngày việc riêng). Không tải lại từ nguồn: lấy đúng file (kiểm sha256) trong docs.tar của
 # các Release pipeline, rồi xuất chữ (pdftotext -layout, trang ngăn bằng \f) và chỉ phát hành phần
-# chữ. Không secret, không ghi D1.
+# chữ. Tài liệu scan (gần như không có chữ) được OCR bằng tesseract, chia 12 máy chạy song song
+# (D-022: tất định, không API). Không secret, không ghi D1.
 # Danh sách: pipeline/contracts/<tên>.csv (nces_id,release,asset,sha256,url). Các bang cần gom
 # ghi trong pipeline/contracts/collect.txt, mỗi dòng "<bang> <tên tệp danh sách>"; mỗi bang một
 # Release `contracts-<bang>-<ngày>-<run>`.
@@ -61,21 +62,95 @@ jobs:
               fi
             done < <(tail -n +2 "pipeline/contracts/$list")
             echo "${state}: file đúng sha256 ${ok}; thiếu/sai ${bad}" | tee -a "$GITHUB_STEP_SUMMARY"
-            # Chỉ phát hành chữ: file PDF vẫn nằm trong Release gốc (cột release, asset của danh
-            # sách); gộp lại sẽ vượt giới hạn 2 GB mỗi file của Release.
             mkdir -p "bundle/$state"
-            tar -czf "bundle/$state/text.tar.gz" -C "out/$state" .
+            cp -r "out/$state" "bundle/$state/text"
             cp "pipeline/contracts/$list" "bundle/$state/list.csv"
           done < states.txt
-          ls -laR bundle
+          # Tài liệu scan: dưới 50 từ mỗi trang. Chia đều theo số trang cho 12 máy OCR.
+          python3 - <<'PY'
+          import pathlib, re, shutil
+          shards = 12
+          load = [0] * shards
+          scans = []
+          for txt in pathlib.Path("bundle").glob("*/text/*.txt"):
+              text = txt.read_text(errors="replace")
+              pages = text.count("\f") + 1
+              if len(re.findall(r"[A-Za-z]{3,}", text)) / pages < 50:
+                  scans.append((pages, txt))
+          for k in range(shards):
+              pathlib.Path(f"scan/{k}").mkdir(parents=True, exist_ok=True)
+              pathlib.Path(f"scan/{k}/.keep").touch()
+          for pages, txt in sorted(scans, reverse=True):
+              k = load.index(min(load))
+              load[k] += pages
+              state = txt.parent.parent.name
+              dest = pathlib.Path(f"scan/{k}/{state}")
+              dest.mkdir(exist_ok=True)
+              shutil.copy(f"out/pdf/{txt.stem}.pdf", dest / f"{txt.stem}.pdf")
+          print(f"Tài liệu scan: {len(scans)}, trang mỗi máy: {load}")
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bundle
           path: bundle/
           retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan
+          path: scan/
+          include-hidden-files: true
+          retention-days: 3
+
+  ocr:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils tesseract-ocr
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: scan
+          path: scan
+      - name: OCR
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          mkdir -p ocr
+          export OMP_THREAD_LIMIT=1
+          for pdf in scan/"$SHARD"/*/*.pdf; do
+            [ -f "$pdf" ] || continue
+            state=$(basename "$(dirname "$pdf")"); stem=$(basename "$pdf" .pdf)
+            work="$RUNNER_TEMP/$stem"; mkdir -p "$work" "ocr/$state"
+            pdftoppm -r 200 -gray -png "$pdf" "$work/p" || { echo "::warning::không dựng được ảnh $stem"; continue; }
+            ls "$work"/p-*.png | xargs -P "$(nproc)" -I{} sh -c 'tesseract "$1" "${1%.png}" --psm 1 >/dev/null 2>&1 || : > "${1%.png}.txt"' _ {}
+            # Ghép theo thứ tự trang, ngăn trang bằng \f như pdftotext.
+            first=1
+            for page in $(ls "$work"/p-*.txt | sort -V); do
+              [ "$first" = 1 ] || printf '\f' >> "ocr/$state/$stem.txt"
+              cat "$page" >> "ocr/$state/$stem.txt"; first=0
+            done
+            rm -rf "$work"
+          done
+          touch ocr/.keep
+          echo "Shard ${SHARD}: $(find ocr -name '*.txt' | wc -l) tài liệu" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ocr-${{ matrix.shard }}
+          path: ocr/
+          include-hidden-files: true
+          retention-days: 3
 
   publish:
-    needs: collect
+    needs: [collect, ocr]
+    if: ${{ !cancelled() && needs.collect.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -85,6 +160,22 @@ jobs:
         with:
           name: bundle
           path: bundle
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ocr-*
+          path: ocr
+          merge-multiple: true
+      - name: Merge OCR text
+        run: |
+          # Chữ OCR thay chữ rỗng của tài liệu scan; chỉ phát hành chữ (PDF vẫn ở Release gốc).
+          for dir in bundle/*/; do
+            state=$(basename "$dir")
+            if [ -d "ocr/$state" ]; then
+              echo "${state}: OCR $(ls "ocr/$state" | wc -l) tài liệu" | tee -a "$GITHUB_STEP_SUMMARY"
+              cp ocr/"$state"/*.txt "$dir/text/"
+            fi
+            tar -czf "$dir/text.tar.gz" -C "$dir/text" .
+          done
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
