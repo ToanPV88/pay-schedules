@@ -1872,3 +1872,20 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - Trang học khu có link sang trang hợp đồng.
   - Trang hợp đồng nằm trong `sitemap-extra-pay.xml`.
 
+## D-146: Điều khoản hợp đồng cho NJ, IA, IN, NY; OCR bản scan
+
+- Ngày: 2026-11-26. Chủ dự án duyệt mở rộng D-145 sang bốn bang.
+- **Nguồn:** hợp đồng đã có sẵn trong Release `docs-*`, nên không tải gì mới.
+  - NJ PERC, Iowa PERB, Indiana IFI, SeeThroughNY.
+  - Danh sách ở `pipeline/contracts/<bang>-*.csv`.
+  - `collect.txt` chọn các bang được gom ở mỗi lượt chạy.
+- **OCR:** tài liệu có dưới 50 từ mỗi trang được coi là bản scan.
+  - OCR bằng tesseract (200 dpi, `--psm 1`) trên 12 máy chạy song song.
+  - Chữ OCR thay chữ rỗng trong Release `contracts-<bang>-*`.
+- **Một học khu nhiều tài liệu:** lấy hợp đồng mới nhất có ít nhất một điều khoản so sánh được
+  (`build.choose`).
+- **Bộ chuẩn:** 32 hợp đồng mỗi bang, ở `pipeline/contracts/gold-<bang>.tsv`.
+  - Mọi ô sai đã gặp đều đã sửa.
+  - Ngưỡng: `contracts-eval` không có ô sai trên cả năm bộ chuẩn.
+- **Báo cáo:** `docs/reports/contracts-4-states-2026-11-26.md`.
+
