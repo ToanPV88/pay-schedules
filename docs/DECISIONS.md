@@ -1924,3 +1924,20 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - tách mức đơn và mức gia đình;
   - ghi rõ năm hiệu lực trên trang.
 - **Báo cáo:** `docs/reports/contracts-insurance-pilot-2026-11-26.md`.
+
+## D-150: Điều khoản hợp đồng cho Michigan và Massachusetts
+
+- Ngày: 2026-11-26.
+- **Nguồn:** chỉ dùng tài liệu đã có trong Release, nên không tải mới gì.
+  - Michigan: 454 hợp đồng từ kho của Mackinac Center.
+  - Massachusetts: 13 hợp đồng từ trang hợp đồng của DESE.
+- **Kiểm tay:** MI lấy mẫu 25 hợp đồng, MA kiểm cả 13.
+  - Các ô sai đã gặp và đã sửa:
+    - mượn ngày nghỉ việc riêng của năm sau;
+    - con số trong điều khoản đuổi học;
+    - ngày nghỉ của người dạy thay dài hạn (giờ kiểm cả câu);
+    - "teachers new to the district";
+    - "may use up to 15 days".
+  - Bộ chuẩn: `gold-mi.tsv`, `gold-ma.tsv`.
+- **Massachusetts:** muốn đủ khoảng 400 học khu thì phải tải thêm từ trang DESE. Việc này là bước sau và cần kiểm robots.txt trước.
+

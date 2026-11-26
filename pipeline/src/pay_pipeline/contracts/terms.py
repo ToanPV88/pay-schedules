@@ -217,7 +217,7 @@ _SICK_MONTH = re.compile(
 _NOT_REGULAR = re.compile(
     r"minimum\s+of|famil|funeral|extended|unrestricted|exchange|beginning|first\s+\w+\s+years|"
     r"exhausted|newly|foster|illness\s+of|assistant|COTA|therapist|probationary|additional|contribut|"
-    r"\bextra\b|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|counselor|psycholog|"
+    r"\bextra\b|use\s+up\s+to|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|counselor|psycholog|"
     r"secretar|clerk|custodian|bus\s|aides?\b|(?:twelve|eleven)\s*(?:\(\d+\)\s*)?[- ]?months?|"
     r"1[12][- ]?months?|grandfather|first\s*(?:\(\d\)\s*)?years?\s+of\s+employ|"
     r"retire[ed]? (?:teacher|employee)|"
@@ -325,7 +325,7 @@ _NOT_TEACHER_YEAR = re.compile(
     r"classified|bus\s|secretar|custodian|tutor|counselor|psycholog|nurse|librarian|ISGI|assistant|aide|"
     r"para(?:professional|educator)|"
     r"per\s+diem|divided\s+by|"
-    r"extended|supplemental|summer|seniority|accrue|accumulat|leave|buy-?out|present\s+value|including\s+(?:legal\s+)?holidays|substitute|days\s+students|students\s+are|"
+    r"extended|supplemental|summer|seniority|accrue|accumulat|leave|buy-?out|present\s+value|expul|suspen|including\s+(?:legal\s+)?holidays|substitute|days\s+students|students\s+are|"
     r"2023-2024|2022-2023|maximum\s+use|use\s+in\s+any|sick",
     re.I,
 )
@@ -399,7 +399,8 @@ def work_days(pages: Sequence[Page]) -> Term | None:
         # "183 days for returning teachers and 184 days for new teachers"
         close = page.text[max(0, m.start(group) - 60) : m.end(group) + 40]
         if re.search(
-            r"new\s+(?:\w+\s+)?(?:hires?|teachers?|employees?)|first\s+year\s+of\s+(?:teaching|employment)",
+            r"new\s+(?:\w+\s+)?(?:hires?|teachers?|employees?)|first\s+year\s+of\s+(?:teaching|employment)"
+            r"|(?:teachers?|employees?)\s+new\s+to",
             close,
             re.I,
         ) and not re.search(r"returning|except\s+for\s+new", close, re.I):
@@ -429,9 +430,16 @@ _NOT_PERSONAL_GRANT = re.compile(
     r"association|union\b|president|representative|\busing\b|\bor\s+(?:two|three|more)\b|advance|"
     r"additional|exchange|contribut|half|emergency|extend|field\s+trip|bonus|refund|tutor|religious|"
     r"in\s+addition|\bearn|rate\s+of|apply|may\s+use|use\s+up\s+to|in\s+lieu|sick\s+day|"
-    r"reduction|interview|lay-?off|\baddition\b|bereave|funeral|death|in\s+a\s+row|consecutive|adoption|"
+    r"reduction|interview|lay-?off|borrow|substitute|\baddition\b|bereave|funeral|death|in\s+a\s+row|consecutive|adoption|"
     r"first\s*(?:\(\d\)\s*)?year|illness|trade|maximum\s+allowed|coordinator|director|supervisor|"
     r"administrator|principal|secretar|clerk|custodian|\baides?\b|nurse",
+    re.I,
+)
+
+
+_OTHER_POSITION = re.compile(
+    r"substitute|coordinator|director|supervisor|administrator|principal|secretar|clerk|custodian|"
+    r"\baides?\b|nurse|para(?:professional|educator)|assistant|athletic\s+trainer|tutor",
     re.I,
 )
 
@@ -442,6 +450,10 @@ def personal_days(pages: Sequence[Page]) -> Term | None:
         n = to_int(m.group("n") or m.group("n2") or m.group("n3"))
         near = _near(page, m)
         if n is None or not 1 <= n <= 10 or _NOT_PERSONAL_GRANT.search(near):
+            continue
+        # The grant may belong to another position named earlier in the sentence ("The permanent
+        # substitute shall receive ... and will be entitled to two (2) personal days").
+        if _OTHER_POSITION.search(sentence_at(page.text, m.start(), m.end(), 500)):
             continue
         yearly = re.search(
             r"\b(?:per|each|a|any|every|during\s+(?:the|each))\s+(?:school\s+|contract\s+|service\s+)?year|annually",
