@@ -1,4 +1,4 @@
-# Bàn giao — 2026-11-24
+# Bàn giao — 2026-11-24 (cập nhật 2026-11-26: hợp đồng giáo viên)
 
 Tệp này ghi trạng thái dự án để một phiên Claude khác làm tiếp. Đọc thêm `AGENTS.md`,
 `docs/PLAN.md` và `docs/DECISIONS.md` (mới nhất là D-134).
@@ -103,6 +103,26 @@ in mọi học khu còn thiếu. **Không ghi đè nhánh này bằng main.**
 - Đổi bộ đọc phụ cấp thì so lại toàn bộ tài liệu với bản cũ trước khi merge (cách làm ở D-133):
   bảng mất đi phải giải thích được.
 
+### Điều khoản hợp đồng giáo viên (D-143 đến D-150)
+
+- **Bảng D1:** `contract_terms` (migration 0019), một dòng cho mỗi học khu.
+- **Trang:**
+  - `/{state}/{district}/contract`;
+  - `/teacher-contracts` và `/teacher-contracts/{state}`;
+  - tất cả nằm trong `sitemap-extra-pay.xml`.
+- **Bang đã có:** OH, NJ, IA, IN, NY, MI và MA (MA mới 13 học khu).
+- **Gom chữ:**
+  1. Ghi các bang cần gom vào `pipeline/contracts/collect.txt`, mỗi dòng `<bang> <tệp danh sách>`.
+  2. Đẩy commit lên nhánh `run/contracts-collect`.
+  3. Workflow lấy PDF trong Release `docs-*`, kiểm sha256, chạy pdftotext, OCR bản scan trên 12 máy,
+     rồi tạo Release `contracts-<bang>-<ngày>-<run>`.
+- **Nạp lên D1:** đẩy main lên `run/contracts-import`. Workflow lấy Release mới nhất của từng bang,
+  chạy `contracts-read` rồi `contracts-build`, và nạp vào D1 production.
+- **Đo trước khi merge:** chạy
+  `pay-pipeline contracts-eval --gold contracts/gold-<bang>.tsv --text <thư mục chữ>` cho mọi bang.
+  Ngưỡng: 0 ô sai.
+- **Bảo hiểm y tế:** mới có bộ đọc thử (`contracts/insurance.py`), chưa lên site (D-149).
+
 ## 4. File chủ dự án tải tay (D-051)
 
 Danh sách đã giao nằm trong `docs/reports/tai-tay/`. Chủ dự án cũng có bản Sheet trong tài khoản
@@ -181,6 +201,10 @@ Khi nhận một file .zip:
    - thêm bang cho y tá công chức: Iowa đã xong; Ohio, Bắc Carolina, Michigan, Oregon còn lại (mục 6).
      Virginia chỉ có dải lương theo band, rất rộng.
 7. **Mục Jobs** (mục 9) và **thử nghiệm title** (mục 8), khi chủ dự án duyệt.
+8. **Hợp đồng giáo viên:**
+   - MA đủ khoảng 400 học khu: cần tải thêm từ trang DESE, kiểm robots.txt trước.
+   - Bảo hiểm y tế: điều kiện để lên site ghi ở D-149.
+   - Tăng độ phủ ngày làm việc ở IN và trần tích lũy ở NJ.
 
 ## 8. SEO và CTR (phân tích Search Console 2026-11-23)
 
