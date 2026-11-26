@@ -301,3 +301,24 @@ describe("tìm kiếm FTS5", () => {
     expect(hits.results.map((r) => r.rowid)).toContain(districtId);
   });
 });
+
+describe("contract_terms (D-145)", () => {
+  const sha = "a".repeat(64);
+  const insert = (districtId: number, extra: string, values: unknown[]) =>
+    `INSERT INTO contract_terms (district_id, source_url, sha256, evidence, extractor, read_at${extra}) VALUES (${districtId}, 'https://x.gov/c.pdf', '${sha}', '{}', 'contract-terms@1', '2026-11-26'${values.map(() => ", ?").join("")})`;
+
+  it("nhận dòng hợp lệ; từ chối trần khi đã ghi không giới hạn, ngày sai, thời hạn ngược", async () => {
+    const { districtId } = await insertFixture(db, standard);
+    await db
+      .prepare(insert(districtId, ", work_days, sick_days_max, term_start, term_end", [1, 2, 3, 4]))
+      .bind(184, 260, "2025-07-01", "2028-06-30")
+      .run();
+    await db.prepare("DELETE FROM contract_terms").run();
+    await rejects(insert(districtId, ", sick_unlimited, sick_days_max", [1, 2]), 1, 260);
+    await rejects(insert(districtId, ", work_days", [1]), 40);
+    await rejects(insert(districtId, ", term_start, term_end", [1, 2]), "2028-06-30", "2025-07-01");
+    await rejects(
+      `INSERT INTO contract_terms (district_id, source_url, sha256, evidence, extractor, read_at) VALUES (${districtId}, 'https://x', '${sha}', 'not json', 'x', 'y')`,
+    );
+  });
+});

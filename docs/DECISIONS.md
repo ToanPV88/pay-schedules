@@ -1854,3 +1854,21 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - khấu trừ không giảm FICA hay thuế bang;
   - số tiết kiệm chỉ là ước tính theo thuế suất biên.
 
+## D-145: Bảng D1 `contract_terms` và trang hợp đồng
+
+- Ngày: 2026-11-26. Chủ dự án duyệt bước 2 của D-143.
+- **Schema:** migration `0019_contract_terms.sql`, làm trong PR riêng. Session dữ liệu cần kéo main
+  trước lượt chạy kế tiếp.
+- **Dữ liệu:** một dòng mỗi học khu, tức hợp đồng mới nhất đã đọc.
+  - Ô NULL nghĩa là bộ đọc không chắc, và trang không hiện ô đó.
+  - Tích lũy không giới hạn được ghi bằng `sick_unlimited = 1`.
+  - `evidence` (JSON) giữ câu trích và trang của từng trường.
+- **Nạp:** `contracts-build` sinh SQL từ kết quả `contracts-read` và danh sách hợp đồng.
+  - Workflow `contracts-import.yml` nạp vào D1.
+  - Học khu đổi dữ liệu được đưa vào `cache_purge_queue` (D-023).
+- **Trang:** `/{state}/{district}/contract` hiện điều khoản đọc được, kèm câu trích, trang và link tài
+  liệu gốc.
+  - So với trung vị các học khu cùng bang có số liệu.
+  - Trang học khu có link sang trang hợp đồng.
+  - Trang hợp đồng nằm trong `sitemap-extra-pay.xml`.
+
