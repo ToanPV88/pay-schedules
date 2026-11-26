@@ -200,8 +200,10 @@ _SICK_YEAR = re.compile(
     # "ten (10) paid sick days per year", "twelve (12) days of personal sick leave per year",
     # "13 sick leave days each school year", "10 illness days" (New York)
     rf"|(?P<n4>{NUM})\s*(?:paid\s+|school\s+|work(?:ing)?\s+)?(?:days?['’]?\s+(?:of\s+)?"
-    r"(?:paid\s+)?(?:personal\s+)?(?:sick|illness)\s+leave|(?:paid\s+)?(?:sick|illness)\s+(?:leave\s+)?days?)"
-    r"(?:,?\s+with\s+(?:full\s+)?pay,?)?\s+(?:(?:per|each|a|every)\s+(?:school\s+|contract\s+|work\s+)?year"
+    r"(?:paid\s+)?(?:personal\s+)?(?:sick|illness)\s+leave|(?:paid\s+)?(?:sick|"
+    r"illness)\s+(?:leave\s+)?days?)"
+    r"(?:,?\s+with\s+(?:full\s+)?pay,?)?\s+(?:(?:per|each|a|every)\s+(?:school\s+|contract\s+|"
+    r"work\s+)?year"
     r"|annually)",
     re.I,
 )
@@ -216,8 +218,11 @@ _SICK_MONTH = re.compile(
 )
 _NOT_REGULAR = re.compile(
     r"minimum\s+of|famil|funeral|extended|unrestricted|exchange|beginning|first\s+\w+\s+years|"
-    r"exhausted|newly|foster|illness\s+of|assistant|COTA|therapist|probationary|additional|contribut|"
-    r"\bextra\b|use\s+up\s+to|trade|tutors?\b|title\s+(?:one|i)\b|identified\s+in\s+section|with\s+the\s+exception|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|counselor|psycholog|"
+    r"exhausted|newly|foster|illness\s+of|assistant|COTA|therapist|probationary|additional|"
+    r"contribut|"
+    r"\bextra\b|use\s+up\s+to|trade|tutors?\b|title\s+(?:one|i)\b|identified\s+in\s+section|"
+    r"with\s+the\s+exception|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|"
+    r"counselor|psycholog|"
     r"secretar|clerk|custodian|bus\s|aides?\b|(?:twelve|eleven)\s*(?:\(\d+\)\s*)?[- ]?months?|"
     r"1[12][- ]?months?|grandfather|first\s*(?:\(\d\)\s*)?years?\s+of\s+employ|"
     r"retire[ed]? (?:teacher|employee)|"
@@ -265,14 +270,19 @@ _SICK_MAX = re.compile(
     re.I,
 )
 _UNLIMITED = re.compile(
-    r"unlimited\s+(?:accumulation|number\s+of\s+(?:days|sick)|sick)|(?:accumulat|cumulat)\w*[^.;]{0,60}?"
-    r"(?:unlimited|without\s+limit)|no\s+(?:limit|maximum|cap)\s+on\s+(?:the\s+)?(?:accumulation|number)",
+    r"unlimited\s+(?:accumulation|number\s+of\s+(?:days|sick)|sick)|(?:accumulat|"
+    r"cumulat)\w*[^.;]{0,60}?"
+    r"(?:unlimited|without\s+limit)|no\s+(?:limit|maximum|cap)\s+on\s+(?:the\s+)?(?:accumulation|"
+    r"number)",
     re.I,
 )
 _NOT_CAP = re.compile(
-    r"severance|retire|payment|paid|pay\s+for|donat|bank|advance|transfer|credited\s+with\s+a\s+maximum|"
-    r"previously|personal\s+(?:leave|day)|merit|incentive|re-?employ|PRT|upon\s+(?:proper|employment)|"
-    r"new\s+(?:teacher|employee|to)|buy-?back|exceed\s+a\s+total|\$|dollars|daily\s+(?:substitute\s+)?rate|last\s+year\s+of\s+employment|"
+    r"severance|retire|payment|paid|pay\s+for|donat|bank|advance|transfer|"
+    r"credited\s+with\s+a\s+maximum|"
+    r"previously|personal\s+(?:leave|day)|merit|incentive|re-?employ|PRT|upon\s+(?:proper|"
+    r"employment)|"
+    r"new\s+(?:teacher|employee|to)|buy-?back|exceed\s+a\s+total|\$|dollars|part[- ]time|"
+    r"daily\s+(?:substitute\s+)?rate|last\s+year\s+of\s+employment|"
     r"hired\s+(?:prior|before|after|on\s+or)|this\s+provision|for\s+(?:this|the)\s+purpose",
     re.I,
 )
@@ -311,7 +321,8 @@ _WORK_YEAR = re.compile(
     r"(?:\w+\s+){0,2}?(?:days|workdays)"
     rf"|(?P<n2>{NUM})\s*(?:contract(?:ual|ed)?|work(?:ing)?|duty|teacher|service)\s+days"
     # "(186) Total number of days in teacher contract year", "the 186-day work year"
-    r"|\(?(?P<n3>\d{3})\)?\s*total\s+(?:number\s+of\s+)?days\s+in\s+(?:the\s+)?teacher\s+contract\s+year"
+    r"|"
+    r"\(?(?P<n3>\d{3})\)?\s*total\s+(?:number\s+of\s+)?days\s+in\s+(?:the\s+)?teacher\s+contract\s+year"
     r"|(?P<n4>\d{3})\s*-\s*day\s+(?:work|contract|teacher)\s+year"
     # "2. School Year 182 days"
     r"|school\s+year\s+(?P<n5>\d{3})\s+days"
@@ -322,10 +333,13 @@ _WORK_YEAR = re.compile(
     re.I,
 )
 _NOT_TEACHER_YEAR = re.compile(
-    r"classified|bus\s|secretar|custodian|tutor|counselor|psycholog|nurse|librarian|ISGI|assistant|aide|"
+    r"classified|bus\s|secretar|custodian|tutor|counselor|psycholog|nurse|librarian|ISGI|"
+    r"assistant|aide|"
     r"para-?(?:professional|educator)|"
     r"per\s+diem|divided\s+by|"
-    r"extended|supplemental|summer|seniority|accrue|accumulat|leave|buy-?out|present\s+value|expul|suspen|holidays|no\s+longer\s+than|acting|instructional\s+year|identified\s+in\s+section|substitute|days\s+students|students\s+are|"
+    r"extended|supplemental|summer|seniority|accrue|accumulat|leave|buy-?out|present\s+value|"
+    r"specialist|coordinator|expul|suspen|holidays|no\s+longer\s+than|acting|"
+    r"instructional\s+year|identified\s+in\s+section|substitute|days\s+students|students\s+are|"
     r"2023-2024|2022-2023|maximum\s+use|use\s+in\s+any|sick",
     re.I,
 )
@@ -392,7 +406,9 @@ def work_days(pages: Sequence[Page]) -> Term | None:
         group = next(g for g in ("n", "n2", "n3", "n4", "n5", "n6", "n7") if m.group(g))
         # "their 184 or 185 contracted days": no single figure.
         before = page.text[max(0, m.start(group) - 12) : m.start(group)]
-        if re.search(r"\bor\s*$", before) or re.match(r"\s*or\s+\d", page.text[m.end(group) :]):
+        if re.search(r"\bor\s*$|\d\s*[-–]\s*$", before) or re.match(
+            r"\s*(?:or\s+|[-–]\s*)\d", page.text[m.end(group) :]
+        ):
             continue
         # Two-column scans interleave clauses: "the title 'Acting' for no longer than one hundred
         # ... eighty (180) work days" belongs to an acting appointment, not the work year.
@@ -409,7 +425,8 @@ def work_days(pages: Sequence[Page]) -> Term | None:
         # "183 days for returning teachers and 184 days for new teachers"
         close = page.text[max(0, m.start(group) - 60) : m.end(group) + 40]
         if re.search(
-            r"new\s+(?:\w+\s+)?(?:hires?|teachers?|employees?)|first\s+year\s+of\s+(?:teaching|employment)"
+            r"new\s+(?:\w+\s+)?(?:hires?|teachers?|employees?)|first\s+year\s+of\s+(?:teaching|"
+            r"employment)"
             r"|(?:teachers?|employees?)\s+new\s+to",
             close,
             re.I,
@@ -433,12 +450,15 @@ _PERSONAL = re.compile(
     re.I,
 )
 _NOT_PERSONAL_GRANT = re.compile(
-    r"carr(?:y|ied)\s*over|carryover|roll\s*over|rollover|(?<!non-)(?<!non)accumulat|maximum\s+of|available|after\s+"
+    r"carr(?:y|ied)\s*over|carryover|roll\s*over|rollover|(?<!non-)(?<!non)accumulat|"
+    r"maximum\s+of|available|after\s+"
     r"(?:April|March|May)|employed\s+after|prorat|part[- ]time|only|in\s+advance|prior\s+to|notice|"
     r"consecutive|convert|unused|before|after|per\s+day|teachers\s+per|percent|%|stipend|\$|"
-    r"remaining|(?<!not\s)more\s+than|in\s+excess|for\s+each\s+requested|required\s+to\s+use|instead\s+of|"
+    r"remaining|(?<!not\s)more\s+than|in\s+excess|for\s+each\s+requested|required\s+to\s+use|"
+    r"instead\s+of|"
     r"association|union\b|president|representative|\busing\b|\bor\s+(?:two|three|more)\b|advance|"
-    r"additional|exchange|contribut|half|emergency|extend|field\s+trip|bonus|refund|tutor|religious|"
+    r"additional|exchange|contribut|half|emergency|extend|field\s+trip|bonus|refund|tutor|"
+    r"religious|"
     r"in\s+addition|\bearn|rate\s+of|apply|may\s+use|use\s+up\s+to|in\s+lieu|sick\s+day|"
     r"reduction|interview|lay-?off|borrow|substitute|fewer\s+days|per\s+week|part[- ]time|"
     r"identified\s+in\s+section|with\s+the\s+exception|\baddition\b|bereave|funeral|death|"
@@ -468,12 +488,14 @@ def personal_days(pages: Sequence[Page]) -> Term | None:
         if _OTHER_POSITION.search(sentence_at(page.text, m.start(), m.end(), 500)):
             continue
         yearly = re.search(
-            r"\b(?:per|each|a|any|every|during\s+(?:the|each))\s+(?:school\s+|contract\s+|service\s+)?year|annually",
+            r"\b(?:per|each|a|any|every|during\s+(?:the|each))\s+(?:school\s+|contract\s+|"
+            r"service\s+)?year|annually",
             near,
             re.I,
         )
         grant = re.search(
-            r"entitled|grant|receive|allow|shall\s+(?:have|be\s+provided)|provided|credited|permitted|"
+            r"entitled|grant|receive|allow|shall\s+(?:have|be\s+provided)|provided|credited|"
+            r"permitted|"
             r"personal\s+leave\s+shall\s+not\s+exceed",
             near,
             re.I,
