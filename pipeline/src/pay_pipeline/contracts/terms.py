@@ -217,7 +217,9 @@ _SICK_MONTH = re.compile(
 _NOT_REGULAR = re.compile(
     r"minimum\s+of|famil|funeral|extended|unrestricted|exchange|beginning|first\s+\w+\s+years|"
     r"exhausted|newly|foster|illness\s+of|assistant|COTA|therapist|probationary|additional|contribut|"
-    r"\bextra\b|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|"
+    r"\bextra\b|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|counselor|psycholog|"
+    r"secretar|clerk|custodian|bus\s|aides?\b|(?:twelve|eleven)\s*(?:\(\d+\)\s*)?[- ]?months?|"
+    r"1[12][- ]?months?|grandfather|first\s*(?:\(\d\)\s*)?years?\s+of\s+employ|"
     r"retire[ed]? (?:teacher|employee)|"
     r"\bPRTs?\b|part[- ]time|substitute|new (?:teacher|employee)s? (?:to|shall have)|"
     r"advance|donat|bank|bereave|death|transfer|previously accumulated",
@@ -270,9 +272,13 @@ _UNLIMITED = re.compile(
 _NOT_CAP = re.compile(
     r"severance|retire|payment|paid|pay\s+for|donat|bank|advance|transfer|credited\s+with\s+a\s+maximum|"
     r"previously|personal\s+(?:leave|day)|merit|incentive|re-?employ|PRT|upon\s+(?:proper|employment)|"
-    r"new\s+(?:teacher|employee|to)",
+    r"new\s+(?:teacher|employee|to)|buy-?back|exceed\s+a\s+total|\$|dollars|"
+    r"hired\s+(?:prior|before|after|on\s+or)|this\s+provision|for\s+(?:this|the)\s+purpose",
     re.I,
 )
+# "Maximum accumulation for this provision will be 400 days" after a sentence about retiree
+# insurance: the figure belongs to the benefit, not to the sick leave cap.
+_BENEFIT_BEFORE = re.compile(r"retire|severance|insurance|coverage", re.I)
 
 
 def sick_days_max(pages: Sequence[Page]) -> Term | None:
@@ -281,12 +287,18 @@ def sick_days_max(pages: Sequence[Page]) -> Term | None:
         sentence = sentence_at(page.text, m.start(), m.end())
         if not re.search(r"sick", _context(page, m, 200, 40), re.I) or _NOT_CAP.search(sentence):
             continue
+        if re.search(r"this\s+provision|purpose", sentence, re.I) and _BENEFIT_BEFORE.search(
+            page.text[max(0, m.start() - 400) : m.start()]
+        ):
+            continue
         n = to_int(m.group("n") or m.group("n2") or m.group("n3") or m.group("n4"))
         if n is not None and 60 <= n <= 600:
             hits.append(_Hit(n, page.number, m.start(), m.end(), 0))
     for page, m in _hits(pages, _UNLIMITED):
         sentence = sentence_at(page.text, m.start(), m.end())
-        if re.search(r"sick", sentence, re.I) and not _NOT_CAP.search(sentence):
+        # "is not designed to give unlimited sick leave"
+        negated = re.search(r"\bnot\b[^.;]{0,60}?(?:unlimited|without\s+limit)", sentence, re.I)
+        if re.search(r"sick", sentence, re.I) and not _NOT_CAP.search(sentence) and not negated:
             hits.append(_Hit(None, page.number, m.start(), m.end(), 0))
     return _choose("sick_days_max", pages, hits)
 
@@ -306,9 +318,10 @@ _WORK_YEAR = re.compile(
     re.I,
 )
 _NOT_TEACHER_YEAR = re.compile(
-    r"classified|bus\s|secretar|custodian|tutor|counselor|psycholog|nurse|librarian|ISGI|"
+    r"classified|bus\s|secretar|custodian|tutor|counselor|psycholog|nurse|librarian|ISGI|assistant|aide|"
+    r"para(?:professional|educator)|"
     r"student(?:\s+contact|\s+instructional|\s+attendance)?\s+days|per\s+diem|divided\s+by|"
-    r"extended|supplemental|summer|seniority|accrue|leave|substitute|days\s+students|students\s+are|"
+    r"extended|supplemental|summer|seniority|accrue|accumulat|leave|buy-?out|present\s+value|substitute|days\s+students|students\s+are|"
     r"2023-2024|2022-2023|maximum\s+use|use\s+in\s+any|sick",
     re.I,
 )
@@ -373,7 +386,9 @@ def work_days(pages: Sequence[Page]) -> Term | None:
         # "183 days for returning teachers and 184 days for new teachers"
         close = page.text[max(0, m.start(group) - 60) : m.end(group) + 40]
         if re.search(
-            r"new\s+(?:\w+\s+)?(?:hires?|teachers?|employees?)", close, re.I
+            r"new\s+(?:\w+\s+)?(?:hires?|teachers?|employees?)|first\s+year\s+of\s+(?:teaching|employment)",
+            close,
+            re.I,
         ) and not re.search(r"returning|except\s+for\s+new", close, re.I):
             continue
         hits.append(_Hit(n, page.number, m.start(), m.end(), 0 if raw else 1))
@@ -401,7 +416,9 @@ _NOT_PERSONAL_GRANT = re.compile(
     r"association|union\b|president|representative|\busing\b|\bor\s+(?:two|three|more)\b|advance|"
     r"additional|exchange|contribut|half|emergency|extend|field\s+trip|bonus|refund|tutor|religious|"
     r"in\s+addition|\bearn|rate\s+of|apply|may\s+use|use\s+up\s+to|in\s+lieu|sick\s+day|"
-    r"reduction|interview|lay-?off",
+    r"reduction|interview|lay-?off|\baddition\b|bereave|funeral|death|in\s+a\s+row|consecutive|adoption|"
+    r"first\s*(?:\(\d\)\s*)?year|illness|trade|maximum\s+allowed|coordinator|director|supervisor|"
+    r"administrator|principal|secretar|clerk|custodian|\baides?\b|nurse",
     re.I,
 )
 
