@@ -1,0 +1,840 @@
+{
+  "release_prefix": "src-ma-dese-contracts-3",
+  "description": "Hợp đồng giáo viên (Teacher) các học khu Massachusetts do DESE đăng ở statereport/educatorcontracts.aspx (D-151). robots.txt của profiles.doe.mass.edu không cấm /statereport/. Mã orgcode = 4 chữ số ST_LEAID của NCES CCD + 0000. Học khu không nộp hợp đồng thì trang trả về trống hoặc lỗi; mục nào cũng optional. Phần 3/3 (giới hạn 200 yêu cầu mỗi host mỗi lượt).",
+  "files": [
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07250000&type=T",
+      "name": "2508310-dese-teachers",
+      "optional": true,
+      "note": "Nashoba"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08520000&type=T",
+      "name": "2508320-dese-teachers",
+      "optional": true,
+      "note": "Nashoba Valley Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=01980000&type=T",
+      "name": "2508340-dese-teachers",
+      "optional": true,
+      "note": "Natick"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=01990000&type=T",
+      "name": "2508370-dese-teachers",
+      "optional": true,
+      "note": "Needham"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02010000&type=T",
+      "name": "2508430-dese-teachers",
+      "optional": true,
+      "note": "New Bedford"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08250000&type=T",
+      "name": "2508440-dese-teachers",
+      "optional": true,
+      "note": "Greater New Bedford Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07280000&type=T",
+      "name": "2508530-dese-teachers",
+      "optional": true,
+      "note": "New Salem-Wendell"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02040000&type=T",
+      "name": "2508580-dese-teachers",
+      "optional": true,
+      "note": "Newburyport"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02070000&type=T",
+      "name": "2508610-dese-teachers",
+      "optional": true,
+      "note": "Newton"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02080000&type=T",
+      "name": "2508640-dese-teachers",
+      "optional": true,
+      "note": "Norfolk"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=09150000&type=T",
+      "name": "2508650-dese-teachers",
+      "optional": true,
+      "note": "Norfolk County Agricultural"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02090000&type=T",
+      "name": "2508670-dese-teachers",
+      "optional": true,
+      "note": "North Adams"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02110000&type=T",
+      "name": "2508700-dese-teachers",
+      "optional": true,
+      "note": "North Andover"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02120000&type=T",
+      "name": "2508730-dese-teachers",
+      "optional": true,
+      "note": "North Attleborough"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02150000&type=T",
+      "name": "2508760-dese-teachers",
+      "optional": true,
+      "note": "North Brookfield"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07350000&type=T",
+      "name": "2508790-dese-teachers",
+      "optional": true,
+      "note": "North Middlesex"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02170000&type=T",
+      "name": "2508820-dese-teachers",
+      "optional": true,
+      "note": "North Reading"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02100000&type=T",
+      "name": "2508850-dese-teachers",
+      "optional": true,
+      "note": "Northampton"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04060000&type=T",
+      "name": "2508860-dese-teachers",
+      "optional": true,
+      "note": "Northampton-Smith Vocational Agricultural"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02130000&type=T",
+      "name": "2508880-dese-teachers",
+      "optional": true,
+      "note": "Northborough"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07300000&type=T",
+      "name": "2508910-dese-teachers",
+      "optional": true,
+      "note": "Northboro-Southboro"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02140000&type=T",
+      "name": "2508940-dese-teachers",
+      "optional": true,
+      "note": "Northbridge"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08510000&type=T",
+      "name": "2508950-dese-teachers",
+      "optional": true,
+      "note": "Northern Berkshire Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08530000&type=T",
+      "name": "2508960-dese-teachers",
+      "optional": true,
+      "note": "Northeast Metropolitan Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02180000&type=T",
+      "name": "2509000-dese-teachers",
+      "optional": true,
+      "note": "Norton"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02190000&type=T",
+      "name": "2509030-dese-teachers",
+      "optional": true,
+      "note": "Norwell"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02200000&type=T",
+      "name": "2509060-dese-teachers",
+      "optional": true,
+      "note": "Norwood"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00890000&type=T",
+      "name": "2509090-dese-teachers",
+      "optional": true,
+      "note": "Edgartown"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08550000&type=T",
+      "name": "2509140-dese-teachers",
+      "optional": true,
+      "note": "Old Colony Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07400000&type=T",
+      "name": "2509150-dese-teachers",
+      "optional": true,
+      "note": "Old Rochester"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02230000&type=T",
+      "name": "2509180-dese-teachers",
+      "optional": true,
+      "note": "Orange"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02240000&type=T",
+      "name": "2509210-dese-teachers",
+      "optional": true,
+      "note": "Orleans"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02260000&type=T",
+      "name": "2509270-dese-teachers",
+      "optional": true,
+      "note": "Oxford"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02270000&type=T",
+      "name": "2509300-dese-teachers",
+      "optional": true,
+      "note": "Palmer"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08600000&type=T",
+      "name": "2509310-dese-teachers",
+      "optional": true,
+      "note": "Pathfinder Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02290000&type=T",
+      "name": "2509360-dese-teachers",
+      "optional": true,
+      "note": "Peabody"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02300000&type=T",
+      "name": "2509390-dese-teachers",
+      "optional": true,
+      "note": "Pelham"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02310000&type=T",
+      "name": "2509420-dese-teachers",
+      "optional": true,
+      "note": "Pembroke"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07450000&type=T",
+      "name": "2509450-dese-teachers",
+      "optional": true,
+      "note": "Pentucket"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02340000&type=T",
+      "name": "2509540-dese-teachers",
+      "optional": true,
+      "note": "Petersham"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07500000&type=T",
+      "name": "2509600-dese-teachers",
+      "optional": true,
+      "note": "Pioneer Valley"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02360000&type=T",
+      "name": "2509630-dese-teachers",
+      "optional": true,
+      "note": "Pittsfield"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02380000&type=T",
+      "name": "2509690-dese-teachers",
+      "optional": true,
+      "note": "Plainville"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02390000&type=T",
+      "name": "2509720-dese-teachers",
+      "optional": true,
+      "note": "Plymouth"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02400000&type=T",
+      "name": "2509780-dese-teachers",
+      "optional": true,
+      "note": "Plympton"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02420000&type=T",
+      "name": "2509840-dese-teachers",
+      "optional": true,
+      "note": "Provincetown"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02430000&type=T",
+      "name": "2509870-dese-teachers",
+      "optional": true,
+      "note": "Quincy"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07550000&type=T",
+      "name": "2509900-dese-teachers",
+      "optional": true,
+      "note": "Ralph C Mahar"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02440000&type=T",
+      "name": "2509930-dese-teachers",
+      "optional": true,
+      "note": "Randolph"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02460000&type=T",
+      "name": "2509990-dese-teachers",
+      "optional": true,
+      "note": "Reading"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02480000&type=T",
+      "name": "2510050-dese-teachers",
+      "optional": true,
+      "note": "Revere"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02490000&type=T",
+      "name": "2510080-dese-teachers",
+      "optional": true,
+      "note": "Richmond"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02500000&type=T",
+      "name": "2510140-dese-teachers",
+      "optional": true,
+      "note": "Rochester"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02510000&type=T",
+      "name": "2510170-dese-teachers",
+      "optional": true,
+      "note": "Rockland"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02520000&type=T",
+      "name": "2510200-dese-teachers",
+      "optional": true,
+      "note": "Rockport"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02530000&type=T",
+      "name": "2510230-dese-teachers",
+      "optional": true,
+      "note": "Rowe"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02580000&type=T",
+      "name": "2510380-dese-teachers",
+      "optional": true,
+      "note": "Salem"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02610000&type=T",
+      "name": "2510470-dese-teachers",
+      "optional": true,
+      "note": "Sandwich"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02620000&type=T",
+      "name": "2510500-dese-teachers",
+      "optional": true,
+      "note": "Saugus"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02630000&type=T",
+      "name": "2510530-dese-teachers",
+      "optional": true,
+      "note": "Savoy"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02640000&type=T",
+      "name": "2510560-dese-teachers",
+      "optional": true,
+      "note": "Scituate"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02650000&type=T",
+      "name": "2510590-dese-teachers",
+      "optional": true,
+      "note": "Seekonk"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08710000&type=T",
+      "name": "2510615-dese-teachers",
+      "optional": true,
+      "note": "Shawsheen Valley Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02660000&type=T",
+      "name": "2510620-dese-teachers",
+      "optional": true,
+      "note": "Sharon"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02690000&type=T",
+      "name": "2510710-dese-teachers",
+      "optional": true,
+      "note": "Sherborn"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02710000&type=T",
+      "name": "2510770-dese-teachers",
+      "optional": true,
+      "note": "Shrewsbury"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02720000&type=T",
+      "name": "2510800-dese-teachers",
+      "optional": true,
+      "note": "Shutesbury"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07600000&type=T",
+      "name": "2510830-dese-teachers",
+      "optional": true,
+      "note": "Silver Lake"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02730000&type=T",
+      "name": "2510860-dese-teachers",
+      "optional": true,
+      "note": "Somerset"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02740000&type=T",
+      "name": "2510890-dese-teachers",
+      "optional": true,
+      "note": "Somerville"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02780000&type=T",
+      "name": "2510920-dese-teachers",
+      "optional": true,
+      "note": "South Hadley"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08730000&type=T",
+      "name": "2510930-dese-teachers",
+      "optional": true,
+      "note": "South Shore Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02750000&type=T",
+      "name": "2510950-dese-teachers",
+      "optional": true,
+      "note": "Southampton"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02760000&type=T",
+      "name": "2510980-dese-teachers",
+      "optional": true,
+      "note": "Southborough"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02770000&type=T",
+      "name": "2511010-dese-teachers",
+      "optional": true,
+      "note": "Southbridge"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08720000&type=T",
+      "name": "2511020-dese-teachers",
+      "optional": true,
+      "note": "Southeastern Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07650000&type=T",
+      "name": "2511040-dese-teachers",
+      "optional": true,
+      "note": "Southern Berkshire"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08760000&type=T",
+      "name": "2511050-dese-teachers",
+      "optional": true,
+      "note": "Southern Worcester County Regional Vocational School Distric"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08290000&type=T",
+      "name": "2511060-dese-teachers",
+      "optional": true,
+      "note": "South Middlesex Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02810000&type=T",
+      "name": "2511130-dese-teachers",
+      "optional": true,
+      "note": "Springfield"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03700000&type=T",
+      "name": "2511150-dese-teachers",
+      "optional": true,
+      "note": "Institutional Schools"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02840000&type=T",
+      "name": "2511220-dese-teachers",
+      "optional": true,
+      "note": "Stoneham"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02850000&type=T",
+      "name": "2511250-dese-teachers",
+      "optional": true,
+      "note": "Stoughton"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02870000&type=T",
+      "name": "2511310-dese-teachers",
+      "optional": true,
+      "note": "Sturbridge"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02880000&type=T",
+      "name": "2511340-dese-teachers",
+      "optional": true,
+      "note": "Sudbury"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02890000&type=T",
+      "name": "2511370-dese-teachers",
+      "optional": true,
+      "note": "Sunderland"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02900000&type=T",
+      "name": "2511400-dese-teachers",
+      "optional": true,
+      "note": "Sutton"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02910000&type=T",
+      "name": "2511430-dese-teachers",
+      "optional": true,
+      "note": "Swampscott"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02920000&type=T",
+      "name": "2511460-dese-teachers",
+      "optional": true,
+      "note": "Swansea"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07700000&type=T",
+      "name": "2511490-dese-teachers",
+      "optional": true,
+      "note": "Tantasqua"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02930000&type=T",
+      "name": "2511520-dese-teachers",
+      "optional": true,
+      "note": "Taunton"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02950000&type=T",
+      "name": "2511580-dese-teachers",
+      "optional": true,
+      "note": "Tewksbury"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02980000&type=T",
+      "name": "2511670-dese-teachers",
+      "optional": true,
+      "note": "Topsfield"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03000000&type=T",
+      "name": "2511730-dese-teachers",
+      "optional": true,
+      "note": "Truro"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08780000&type=T",
+      "name": "2511735-dese-teachers",
+      "optional": true,
+      "note": "Tri-County Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07730000&type=T",
+      "name": "2511740-dese-teachers",
+      "optional": true,
+      "note": "Triton"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03010000&type=T",
+      "name": "2511760-dese-teachers",
+      "optional": true,
+      "note": "Tyngsborough"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08790000&type=T",
+      "name": "2511800-dese-teachers",
+      "optional": true,
+      "note": "Upper Cape Cod Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03040000&type=T",
+      "name": "2511850-dese-teachers",
+      "optional": true,
+      "note": "Uxbridge"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07750000&type=T",
+      "name": "2511880-dese-teachers",
+      "optional": true,
+      "note": "Wachusett"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03050000&type=T",
+      "name": "2511910-dese-teachers",
+      "optional": true,
+      "note": "Wakefield"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03060000&type=T",
+      "name": "2511940-dese-teachers",
+      "optional": true,
+      "note": "Wales"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03070000&type=T",
+      "name": "2511970-dese-teachers",
+      "optional": true,
+      "note": "Walpole"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03080000&type=T",
+      "name": "2512000-dese-teachers",
+      "optional": true,
+      "note": "Waltham"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03090000&type=T",
+      "name": "2512030-dese-teachers",
+      "optional": true,
+      "note": "Ware"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03100000&type=T",
+      "name": "2512060-dese-teachers",
+      "optional": true,
+      "note": "Wareham"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07780000&type=T",
+      "name": "2512100-dese-teachers",
+      "optional": true,
+      "note": "Quaboag Regional"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03140000&type=T",
+      "name": "2512180-dese-teachers",
+      "optional": true,
+      "note": "Watertown"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03150000&type=T",
+      "name": "2512210-dese-teachers",
+      "optional": true,
+      "note": "Wayland"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03160000&type=T",
+      "name": "2512240-dese-teachers",
+      "optional": true,
+      "note": "Webster"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03170000&type=T",
+      "name": "2512270-dese-teachers",
+      "optional": true,
+      "note": "Wellesley"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03180000&type=T",
+      "name": "2512300-dese-teachers",
+      "optional": true,
+      "note": "Wellfleet"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03220000&type=T",
+      "name": "2512390-dese-teachers",
+      "optional": true,
+      "note": "West Boylston"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03230000&type=T",
+      "name": "2512420-dese-teachers",
+      "optional": true,
+      "note": "West Bridgewater"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03320000&type=T",
+      "name": "2512510-dese-teachers",
+      "optional": true,
+      "note": "West Springfield"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=02960000&type=T",
+      "name": "2512570-dese-teachers",
+      "optional": true,
+      "note": "Tisbury"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03210000&type=T",
+      "name": "2512600-dese-teachers",
+      "optional": true,
+      "note": "Westborough"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03250000&type=T",
+      "name": "2512630-dese-teachers",
+      "optional": true,
+      "note": "Westfield"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03260000&type=T",
+      "name": "2512660-dese-teachers",
+      "optional": true,
+      "note": "Westford"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03270000&type=T",
+      "name": "2512690-dese-teachers",
+      "optional": true,
+      "note": "Westhampton"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03300000&type=T",
+      "name": "2512750-dese-teachers",
+      "optional": true,
+      "note": "Weston"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03310000&type=T",
+      "name": "2512780-dese-teachers",
+      "optional": true,
+      "note": "Westport"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03350000&type=T",
+      "name": "2512810-dese-teachers",
+      "optional": true,
+      "note": "Westwood"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03360000&type=T",
+      "name": "2512840-dese-teachers",
+      "optional": true,
+      "note": "Weymouth"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03370000&type=T",
+      "name": "2512870-dese-teachers",
+      "optional": true,
+      "note": "Whately"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07800000&type=T",
+      "name": "2512930-dese-teachers",
+      "optional": true,
+      "note": "Whitman-Hanson"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08850000&type=T",
+      "name": "2512950-dese-teachers",
+      "optional": true,
+      "note": "Whittier Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03400000&type=T",
+      "name": "2512990-dese-teachers",
+      "optional": true,
+      "note": "Williamsburg"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03420000&type=T",
+      "name": "2513050-dese-teachers",
+      "optional": true,
+      "note": "Wilmington"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03430000&type=T",
+      "name": "2513080-dese-teachers",
+      "optional": true,
+      "note": "Winchendon"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03440000&type=T",
+      "name": "2513110-dese-teachers",
+      "optional": true,
+      "note": "Winchester"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03460000&type=T",
+      "name": "2513170-dese-teachers",
+      "optional": true,
+      "note": "Winthrop"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03470000&type=T",
+      "name": "2513200-dese-teachers",
+      "optional": true,
+      "note": "Woburn"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03480000&type=T",
+      "name": "2513230-dese-teachers",
+      "optional": true,
+      "note": "Worcester"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03490000&type=T",
+      "name": "2513260-dese-teachers",
+      "optional": true,
+      "note": "Worthington"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03500000&type=T",
+      "name": "2513290-dese-teachers",
+      "optional": true,
+      "note": "Wrentham"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06620000&type=T",
+      "name": "2513321-dese-teachers",
+      "optional": true,
+      "note": "Farmington River Reg"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35190000&type=T",
+      "name": "2513322-dese-teachers",
+      "optional": true,
+      "note": "Worcester Cultural Academy Charter Public School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=03120000&type=T",
+      "name": "2513323-dese-teachers",
+      "optional": true,
+      "note": "Warwick"
+    }
+  ]
+}

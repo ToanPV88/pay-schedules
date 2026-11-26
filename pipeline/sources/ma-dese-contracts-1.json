@@ -1,0 +1,852 @@
+{
+  "release_prefix": "src-ma-dese-contracts-1",
+  "description": "Hợp đồng giáo viên (Teacher) các học khu Massachusetts do DESE đăng ở statereport/educatorcontracts.aspx (D-151). robots.txt của profiles.doe.mass.edu không cấm /statereport/. Mã orgcode = 4 chữ số ST_LEAID của NCES CCD + 0000. Học khu không nộp hợp đồng thì trang trả về trống hoặc lỗi; mục nào cũng optional. Phần 1/3 (giới hạn 200 yêu cầu mỗi host mỗi lượt).",
+  "files": [
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07530000&type=T",
+      "name": "2500001-dese-teachers",
+      "optional": true,
+      "note": "Quabbin"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07670000&type=T",
+      "name": "2500002-dese-teachers",
+      "optional": true,
+      "note": "Spencer-E Brookfield"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07660000&type=T",
+      "name": "2500013-dese-teachers",
+      "optional": true,
+      "note": "Southwick-Tolland-Granville Regional School District"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06320000&type=T",
+      "name": "2500014-dese-teachers",
+      "optional": true,
+      "note": "Chesterfield-Goshen"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04120000&type=T",
+      "name": "2500021-dese-teachers",
+      "optional": true,
+      "note": "Academy Of the Pacific Rim Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04200000&type=T",
+      "name": "2500022-dese-teachers",
+      "optional": true,
+      "note": "Benjamin Banneker Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04320000&type=T",
+      "name": "2500024-dese-teachers",
+      "optional": true,
+      "note": "Cape Cod Lighthouse Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04350000&type=T",
+      "name": "2500025-dese-teachers",
+      "optional": true,
+      "note": "Innovation Academy Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04370000&type=T",
+      "name": "2500026-dese-teachers",
+      "optional": true,
+      "note": "City on a Hill Charter Public School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04400000&type=T",
+      "name": "2500027-dese-teachers",
+      "optional": true,
+      "note": "Community Day Charter Public School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04410000&type=T",
+      "name": "2500028-dese-teachers",
+      "optional": true,
+      "note": "Springfield International Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04440000&type=T",
+      "name": "2500029-dese-teachers",
+      "optional": true,
+      "note": "Neighborhood House Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04470000&type=T",
+      "name": "2500030-dese-teachers",
+      "optional": true,
+      "note": "Benjamin Franklin Classical Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04500000&type=T",
+      "name": "2500031-dese-teachers",
+      "optional": true,
+      "note": "Hilltown Cooperative Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04540000&type=T",
+      "name": "2500032-dese-teachers",
+      "optional": true,
+      "note": "Lawrence Family Development Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04580000&type=T",
+      "name": "2500033-dese-teachers",
+      "optional": true,
+      "note": "Lowell Middlesex Academy Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04640000&type=T",
+      "name": "2500034-dese-teachers",
+      "optional": true,
+      "note": "Marblehead Community Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04660000&type=T",
+      "name": "2500035-dese-teachers",
+      "optional": true,
+      "note": "Martha's Vineyard Charter Public School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04680000&type=T",
+      "name": "2500036-dese-teachers",
+      "optional": true,
+      "note": "Ma Academy for Math and Science"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04780000&type=T",
+      "name": "2500038-dese-teachers",
+      "optional": true,
+      "note": "Francis W. Parker Charter Essential"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04810000&type=T",
+      "name": "2500039-dese-teachers",
+      "optional": true,
+      "note": "Boston Renaissance Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04880000&type=T",
+      "name": "2500040-dese-teachers",
+      "optional": true,
+      "note": "South Shore Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04910000&type=T",
+      "name": "2500041-dese-teachers",
+      "optional": true,
+      "note": "Atlantis Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07740000&type=T",
+      "name": "2500043-dese-teachers",
+      "optional": true,
+      "note": "Up-Island Regional"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04790000&type=T",
+      "name": "2500044-dese-teachers",
+      "optional": true,
+      "note": "Pioneer Valley Performing Arts Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04860000&type=T",
+      "name": "2500045-dese-teachers",
+      "optional": true,
+      "note": "Learning First Charter Public School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04870000&type=T",
+      "name": "2500046-dese-teachers",
+      "optional": true,
+      "note": "Prospect Hill Academy Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04240000&type=T",
+      "name": "2500049-dese-teachers",
+      "optional": true,
+      "note": "Boston Day and Evening Academy Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04450000&type=T",
+      "name": "2500051-dese-teachers",
+      "optional": true,
+      "note": "Abby Kelley Foster Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04460000&type=T",
+      "name": "2500052-dese-teachers",
+      "optional": true,
+      "note": "Foxborough Regional Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04490000&type=T",
+      "name": "2500053-dese-teachers",
+      "optional": true,
+      "note": "Boston Collegiate Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04520000&type=T",
+      "name": "2500054-dese-teachers",
+      "optional": true,
+      "note": "Edward M. Kennedy Academy for Health Careers: A Horace Mann"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04700000&type=T",
+      "name": "2500055-dese-teachers",
+      "optional": true,
+      "note": "Mystic Valley Regional Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04830000&type=T",
+      "name": "2500057-dese-teachers",
+      "optional": true,
+      "note": "Rising Tide Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04890000&type=T",
+      "name": "2500058-dese-teachers",
+      "optional": true,
+      "note": "Sturgis Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04390000&type=T",
+      "name": "2500060-dese-teachers",
+      "optional": true,
+      "note": "Conservatory Lab Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04820000&type=T",
+      "name": "2500062-dese-teachers",
+      "optional": true,
+      "note": "River Valley Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04840000&type=T",
+      "name": "2500063-dese-teachers",
+      "optional": true,
+      "note": "Roxbury Preparatory Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04560000&type=T",
+      "name": "2500065-dese-teachers",
+      "optional": true,
+      "note": "Lowell Community Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04690000&type=T",
+      "name": "2500066-dese-teachers",
+      "optional": true,
+      "note": "Match Charter Public School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06980000&type=T",
+      "name": "2500067-dese-teachers",
+      "optional": true,
+      "note": "Manchester Essex Regional"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04180000&type=T",
+      "name": "2500068-dese-teachers",
+      "optional": true,
+      "note": "Christa McAuliffe Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04380000&type=T",
+      "name": "2500070-dese-teachers",
+      "optional": true,
+      "note": "Codman Academy Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04280000&type=T",
+      "name": "2500071-dese-teachers",
+      "optional": true,
+      "note": "Brooke Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04740000&type=T",
+      "name": "2500073-dese-teachers",
+      "optional": true,
+      "note": "Sizer School: A North Central Charter Essential"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04100000&type=T",
+      "name": "2500075-dese-teachers",
+      "optional": true,
+      "note": "Excel Academy Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04130000&type=T",
+      "name": "2500076-dese-teachers",
+      "optional": true,
+      "note": "Four Rivers Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04140000&type=T",
+      "name": "2500079-dese-teachers",
+      "optional": true,
+      "note": "Berkshire Arts and Technology Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04160000&type=T",
+      "name": "2500080-dese-teachers",
+      "optional": true,
+      "note": "Boston Preparatory Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04290000&type=T",
+      "name": "2500082-dese-teachers",
+      "optional": true,
+      "note": "KIPP Academy Lynn Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04550000&type=T",
+      "name": "2500083-dese-teachers",
+      "optional": true,
+      "note": "Hill View Montessori Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04850000&type=T",
+      "name": "2500084-dese-teachers",
+      "optional": true,
+      "note": "Salem Academy Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04300000&type=T",
+      "name": "2500085-dese-teachers",
+      "optional": true,
+      "note": "Advanced Math and Science Academy Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04360000&type=T",
+      "name": "2500086-dese-teachers",
+      "optional": true,
+      "note": "Community Charter School of Cambridge"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04530000&type=T",
+      "name": "2500087-dese-teachers",
+      "optional": true,
+      "note": "Holyoke Community Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04920000&type=T",
+      "name": "2500089-dese-teachers",
+      "optional": true,
+      "note": "Martin Luther King Jr. Charter School of Excellence"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04930000&type=T",
+      "name": "2500090-dese-teachers",
+      "optional": true,
+      "note": "Phoenix Academy Charter Public High School Chelsea"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04970000&type=T",
+      "name": "2500517-dese-teachers",
+      "optional": true,
+      "note": "Pioneer Valley Chinese Immersion Charter"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04940000&type=T",
+      "name": "2500518-dese-teachers",
+      "optional": true,
+      "note": "Pioneer Charter School of Science"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04960000&type=T",
+      "name": "2500519-dese-teachers",
+      "optional": true,
+      "note": "Global Learning Charter Public"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04990000&type=T",
+      "name": "2500522-dese-teachers",
+      "optional": true,
+      "note": "Hampden Charter School of Science"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04090000&type=T",
+      "name": "2500525-dese-teachers",
+      "optional": true,
+      "note": "Alma del Mar Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04110000&type=T",
+      "name": "2500526-dese-teachers",
+      "optional": true,
+      "note": "Boston Green Academy Horace Mann Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04170000&type=T",
+      "name": "2500527-dese-teachers",
+      "optional": true,
+      "note": "Bridge Boston Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04980000&type=T",
+      "name": "2500536-dese-teachers",
+      "optional": true,
+      "note": "Veritas Preparatory Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04630000&type=T",
+      "name": "2500537-dese-teachers",
+      "optional": true,
+      "note": "KIPP Academy Boston Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07630000&type=T",
+      "name": "2500541-dese-teachers",
+      "optional": true,
+      "note": "Somerset Berkley Regional School District"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06160000&type=T",
+      "name": "2500542-dese-teachers",
+      "optional": true,
+      "note": "Ayer Shirley School District"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=04070000&type=T",
+      "name": "2500543-dese-teachers",
+      "optional": true,
+      "note": "Dudley Street Neighborhood Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=07120000&type=T",
+      "name": "2500544-dese-teachers",
+      "optional": true,
+      "note": "Monomoy Regional School District"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35030000&type=T",
+      "name": "2500545-dese-teachers",
+      "optional": true,
+      "note": "Collegiate Charter School of Lowell"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35060000&type=T",
+      "name": "2500546-dese-teachers",
+      "optional": true,
+      "note": "Pioneer Charter School of Science II"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35050000&type=T",
+      "name": "2500549-dese-teachers",
+      "optional": true,
+      "note": "UP Academy Charter School of Dorchester"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35020000&type=T",
+      "name": "2500550-dese-teachers",
+      "optional": true,
+      "note": "Baystate Academy Charter Public School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=39010000&type=T",
+      "name": "2500551-dese-teachers",
+      "optional": true,
+      "note": "Greater Commonwealth Virtual District"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35090000&type=T",
+      "name": "2500552-dese-teachers",
+      "optional": true,
+      "note": "Argosy Collegiate Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08170000&type=T",
+      "name": "2500554-dese-teachers",
+      "optional": true,
+      "note": "Essex North Shore Agricultural and Technical School District"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35080000&type=T",
+      "name": "2500555-dese-teachers",
+      "optional": true,
+      "note": "Phoenix Academy Public Charter High School Springfield"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=39020000&type=T",
+      "name": "2500556-dese-teachers",
+      "optional": true,
+      "note": "TEC Connections Academy Commonwealth Virtual School District"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35100000&type=T",
+      "name": "2500557-dese-teachers",
+      "optional": true,
+      "note": "Springfield Preparatory Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35130000&type=T",
+      "name": "2500559-dese-teachers",
+      "optional": true,
+      "note": "New Heights Charter School of Brockton"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05700000&type=T",
+      "name": "2500560-dese-teachers",
+      "optional": true,
+      "note": "Southeastern Mass. Educational Collaborative (SMEC)"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05580000&type=T",
+      "name": "2500561-dese-teachers",
+      "optional": true,
+      "note": "READS Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05460000&type=T",
+      "name": "2500562-dese-teachers",
+      "optional": true,
+      "note": "Northshore Education Consortium"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05120000&type=T",
+      "name": "2500563-dese-teachers",
+      "optional": true,
+      "note": "Cape Cod Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05180000&type=T",
+      "name": "2500565-dese-teachers",
+      "optional": true,
+      "note": "Central Massachusetts SPED Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05760000&type=T",
+      "name": "2500566-dese-teachers",
+      "optional": true,
+      "note": "The Education Cooperative (TEC)"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05320000&type=T",
+      "name": "2500567-dese-teachers",
+      "optional": true,
+      "note": "Collaborative for Educational Services"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05480000&type=T",
+      "name": "2500568-dese-teachers",
+      "optional": true,
+      "note": "Pilgrim Area Collaborative (PAC)"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05400000&type=T",
+      "name": "2500569-dese-teachers",
+      "optional": true,
+      "note": "Valley Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05140000&type=T",
+      "name": "2500570-dese-teachers",
+      "optional": true,
+      "note": "CAPS Education Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05720000&type=T",
+      "name": "2500571-dese-teachers",
+      "optional": true,
+      "note": "Southern Worcester County Educational Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05020000&type=T",
+      "name": "2500572-dese-teachers",
+      "optional": true,
+      "note": "Assabet Valley Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05620000&type=T",
+      "name": "2500573-dese-teachers",
+      "optional": true,
+      "note": "SEEM Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05340000&type=T",
+      "name": "2500574-dese-teachers",
+      "optional": true,
+      "note": "LABBB Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05240000&type=T",
+      "name": "2500575-dese-teachers",
+      "optional": true,
+      "note": "Keystone Educational Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05440000&type=T",
+      "name": "2500577-dese-teachers",
+      "optional": true,
+      "note": "North River Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05500000&type=T",
+      "name": "2500578-dese-teachers",
+      "optional": true,
+      "note": "ACCEPT Education Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05220000&type=T",
+      "name": "2500579-dese-teachers",
+      "optional": true,
+      "note": "South Coast Educational Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05160000&type=T",
+      "name": "2500580-dese-teachers",
+      "optional": true,
+      "note": "C.A.S.E. Concord Area SPED Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05740000&type=T",
+      "name": "2500581-dese-teachers",
+      "optional": true,
+      "note": "South Shore Educational Collaborative (SSEC)"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05040000&type=T",
+      "name": "2500582-dese-teachers",
+      "optional": true,
+      "note": "Bi-County Collaborative (BICO)"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05640000&type=T",
+      "name": "2500583-dese-teachers",
+      "optional": true,
+      "note": "Shore Educational Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05360000&type=T",
+      "name": "2500584-dese-teachers",
+      "optional": true,
+      "note": "Lower Pioneer Valley Educational Collaborative"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=05280000&type=T",
+      "name": "2500585-dese-teachers",
+      "optional": true,
+      "note": "Collaborative for Regional Educational Service and Training"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35140000&type=T",
+      "name": "2500586-dese-teachers",
+      "optional": true,
+      "note": "Libertas Academy Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35150000&type=T",
+      "name": "2500587-dese-teachers",
+      "optional": true,
+      "note": "Old Sturbridge Academy Charter Public School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35170000&type=T",
+      "name": "2500589-dese-teachers",
+      "optional": true,
+      "note": "Map Academy Charter School"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=35180000&type=T",
+      "name": "2500590-dese-teachers",
+      "optional": true,
+      "note": "Phoenix Academy Public Charter High School Lawrence"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00010000&type=T",
+      "name": "2501650-dese-teachers",
+      "optional": true,
+      "note": "Abington"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06000000&type=T",
+      "name": "2501710-dese-teachers",
+      "optional": true,
+      "note": "Acton-Boxborough"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00030000&type=T",
+      "name": "2501740-dese-teachers",
+      "optional": true,
+      "note": "Acushnet"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06030000&type=T",
+      "name": "2501780-dese-teachers",
+      "optional": true,
+      "note": "Hoosac Valley Regional"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00050000&type=T",
+      "name": "2501800-dese-teachers",
+      "optional": true,
+      "note": "Agawam"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00070000&type=T",
+      "name": "2501860-dese-teachers",
+      "optional": true,
+      "note": "Amesbury"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00080000&type=T",
+      "name": "2501890-dese-teachers",
+      "optional": true,
+      "note": "Amherst"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06050000&type=T",
+      "name": "2501920-dese-teachers",
+      "optional": true,
+      "note": "Amherst-Pelham"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00090000&type=T",
+      "name": "2501950-dese-teachers",
+      "optional": true,
+      "note": "Andover"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00100000&type=T",
+      "name": "2501980-dese-teachers",
+      "optional": true,
+      "note": "Arlington"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06100000&type=T",
+      "name": "2502040-dese-teachers",
+      "optional": true,
+      "note": "Ashburnham-Westminster"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00140000&type=T",
+      "name": "2502100-dese-teachers",
+      "optional": true,
+      "note": "Ashland"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08010000&type=T",
+      "name": "2502110-dese-teachers",
+      "optional": true,
+      "note": "Assabet Valley Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06150000&type=T",
+      "name": "2502160-dese-teachers",
+      "optional": true,
+      "note": "Athol-Royalston"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00160000&type=T",
+      "name": "2502190-dese-teachers",
+      "optional": true,
+      "note": "Attleboro"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00170000&type=T",
+      "name": "2502220-dese-teachers",
+      "optional": true,
+      "note": "Auburn"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00180000&type=T",
+      "name": "2502250-dese-teachers",
+      "optional": true,
+      "note": "Avon"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00200000&type=T",
+      "name": "2502310-dese-teachers",
+      "optional": true,
+      "note": "Barnstable"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00230000&type=T",
+      "name": "2502400-dese-teachers",
+      "optional": true,
+      "note": "Bedford"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00240000&type=T",
+      "name": "2502430-dese-teachers",
+      "optional": true,
+      "note": "Belchertown"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00250000&type=T",
+      "name": "2502460-dese-teachers",
+      "optional": true,
+      "note": "Bellingham"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00260000&type=T",
+      "name": "2502490-dese-teachers",
+      "optional": true,
+      "note": "Belmont"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00270000&type=T",
+      "name": "2502520-dese-teachers",
+      "optional": true,
+      "note": "Berkley"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06180000&type=T",
+      "name": "2502530-dese-teachers",
+      "optional": true,
+      "note": "Berkshire Hills"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06200000&type=T",
+      "name": "2502580-dese-teachers",
+      "optional": true,
+      "note": "Berlin-Boylston"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00300000&type=T",
+      "name": "2502640-dese-teachers",
+      "optional": true,
+      "note": "Beverly"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00310000&type=T",
+      "name": "2502670-dese-teachers",
+      "optional": true,
+      "note": "Billerica"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08050000&type=T",
+      "name": "2502710-dese-teachers",
+      "optional": true,
+      "note": "Blackstone Valley Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=06220000&type=T",
+      "name": "2502715-dese-teachers",
+      "optional": true,
+      "note": "Blackstone-Millville"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=08060000&type=T",
+      "name": "2502740-dese-teachers",
+      "optional": true,
+      "note": "Blue Hills Regional Vocational Technical"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00350000&type=T",
+      "name": "2502790-dese-teachers",
+      "optional": true,
+      "note": "Boston"
+    },
+    {
+      "url": "https://profiles.doe.mass.edu/statereport/educatorcontractsdownload.aspx?orgcode=00360000&type=T",
+      "name": "2502820-dese-teachers",
+      "optional": true,
+      "note": "Bourne"
+    }
+  ]
+}
