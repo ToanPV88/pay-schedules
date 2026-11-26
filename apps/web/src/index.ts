@@ -13,6 +13,7 @@ import {
   type DistrictSort,
   deleteOldErrorReports,
   findPayTable,
+  getContractTerms,
   getCoverage,
   getDistrictById,
   getDistrictBySlug,
@@ -28,6 +29,7 @@ import {
   type JobOccupation,
   latestPayYear,
   listAsReportedChecks,
+  listContractDistricts,
   listDistrictsOfState,
   listExtraDutyDistricts,
   listExtraDutySchedules,
@@ -59,6 +61,7 @@ import {
   type SortDirection,
   type SummaryEntry,
   searchDistricts,
+  stateContractStats,
 } from "@pay-schedules/db";
 import { type Context, Hono } from "hono";
 import { html } from "hono/html";
@@ -125,6 +128,15 @@ import { latestSummaries, rankOf } from "./ranks";
 import { SECURITY_HEADERS } from "./security";
 import { verifyTurnstile } from "./turnstile";
 import { CONTENT_PAGES } from "./views/content";
+import {
+  CONTRACT_SLUG,
+  comparableCount,
+  contractDescription,
+  contractPage,
+  contractPath,
+  contractTitle,
+  MIN_COMPARABLE,
+} from "./views/contract";
 import {
   type DistrictPageData,
   type DistrictRanks,
@@ -433,6 +445,9 @@ app.get("/sitemap-extra-pay.xml", async (c) => {
   const urls = [
     ...(await listExtraDutyDistricts(c.env.DB, "extra_duty")).map(entry(coachingPath)),
     ...(await listExtraDutyDistricts(c.env.DB, "substitute")).map(entry(substitutePath)),
+    ...(await listContractDistricts(c.env.DB)).map((r) =>
+      entry(contractPath)({ ...r, publishedAt: r.readAt }),
+    ),
     ...(nurses.length || statePlans.length
       ? [`<url><loc>${escapeXml(`${origin}${NURSE_PATH}`)}</loc></url>`]
       : []),
@@ -1550,6 +1565,14 @@ async function districtRoute(c: Context<AppEnv>, yearParam: string | null) {
             },
           ]
         : []),
+      ...((await getContractTerms(c.env.DB, district.id))
+        ? [
+            {
+              href: contractPath(district.state.slug, district.slug),
+              label: `Teacher contract at ${district.name}: work days, sick leave, personal days`,
+            },
+          ]
+        : []),
     ],
     sameNameInState: sameName > 1,
   };
@@ -1588,6 +1611,34 @@ app.post("/:state/:district/request", async (c) => {
   await recordDistrictRequest(c.env.DB, district.id, new Date().toISOString().slice(0, 10));
   const meta = { title: pageTitle(`Request recorded: ${district.name}`), noindex: true };
   return page(c, meta, requestThanksPage(district), { control: NO_STORE });
+});
+
+/** Điều khoản hợp đồng giáo viên (D-145); khai báo trước route `:year`. */
+app.get(`/:state/:district/${CONTRACT_SLUG}`, async (c) => {
+  const district = await getDistrictBySlug(
+    c.env.DB,
+    c.req.param("state") ?? "",
+    c.req.param("district") ?? "",
+  );
+  if (!district) {
+    return notFound(c);
+  }
+  const terms = await getContractTerms(c.env.DB, district.id);
+  if (!terms) {
+    return notFound(c);
+  }
+  const stats = await stateContractStats(c.env.DB, district.state.code);
+  const meta = {
+    title: pageTitle(contractTitle(district)),
+    description: contractDescription(district, terms),
+    canonicalPath: contractPath(district.state.slug, district.slug),
+    noindex: hasQuery(c) || comparableCount(terms) < MIN_COMPARABLE,
+  };
+  const tags = [districtTag(district.id), stateTag(district.state.code)];
+  return page(c, meta, contractPage(site(c), district, terms, stats), {
+    control: PAGE_CACHE,
+    tags,
+  });
 });
 
 /** Phụ cấp HLV và việc ngoài giờ (PLAN Công đoạn 11); khai báo trước route `:year`. */

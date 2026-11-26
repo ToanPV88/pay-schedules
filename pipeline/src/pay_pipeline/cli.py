@@ -520,6 +520,20 @@ def _cmd_contracts_eval(args: argparse.Namespace) -> int:
     return 1 if result.wrong else 0
 
 
+def _cmd_contracts_build(args: argparse.Namespace) -> int:
+    from pay_pipeline.contracts import build
+
+    contracts = build.read_list(Path(args.list))
+    terms = json.loads(Path(args.terms).read_text())
+    stamp = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    sql = build.build_sql(contracts, terms, stamp)
+    Path(args.sql).write_text(";\n".join(sql) + (";\n" if sql else ""))
+    print(
+        f"{len(contracts)} hợp đồng trong danh sách; {max(0, len(sql) - 1)} học khu có điều khoản"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pay-pipeline")
     parser.add_argument("--version", action="version", version=__version__)
@@ -730,6 +744,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--text", required=True)
     p.add_argument("--report")
     p.set_defaults(func=_cmd_contracts_eval)
+
+    p = sub.add_parser("contracts-build", help="SQL nạp điều khoản hợp đồng vào D1 (D-145)")
+    p.add_argument("--list", required=True, help="CSV nces_id,release,asset,sha256,url")
+    p.add_argument("--terms", required=True, help="JSON của contracts-read")
+    p.add_argument("--sql", required=True)
+    p.set_defaults(func=_cmd_contracts_build)
     return parser
 
 

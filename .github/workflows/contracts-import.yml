@@ -1,0 +1,99 @@
+# Nạp điều khoản hợp đồng giáo viên vào D1 (bảng contract_terms, D-145). Đọc chữ đã phát hành ở
+# Release `contracts-<bang>-*` (workflow Contracts collect), không tải gì từ website, không gọi API
+# trả phí (D-022). CLOUDFLARE_API_TOKEN chỉ ở bước gọi wrangler. Production chỉ chạy commit đã có
+# trên main.
+# Chạy: đẩy commit lên nhánh `run/contracts-import` (production), hoặc chạy tay.
+name: Contracts import
+
+on:
+  push:
+    branches: ["run/contracts-import"]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: preview hoặc production
+        default: preview
+      load:
+        description: Nạp vào D1 (false = chỉ báo cáo)
+        default: "true"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contracts-import
+  cancel-in-progress: false
+
+env:
+  TARGET: ${{ github.event_name == 'push' && 'production' || inputs.target }}
+  LOAD: ${{ github.event_name == 'push' && 'true' || inputs.load }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Production chỉ từ main
+        run: |
+          if [ "$TARGET" = production ]; then
+            git fetch -q origin main
+            git merge-base --is-ancestor HEAD origin/main || { echo "::error::production chỉ từ main"; exit 1; }
+          fi
+          [[ "$TARGET" =~ ^(preview|production)$ ]] || { echo "::error::target sai"; exit 1; }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          (cd pipeline && uv sync --locked --no-dev)
+      - name: Read and build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p sql
+          gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/contracts-" --paginate --jq '.[].ref' \
+            | sed 's#refs/tags/##' | sort > tags.txt
+          # Mỗi bang lấy Release mới nhất (tên contracts-<bang>-<ngày>-<run>).
+          awk -F- '{latest[$2] = $0} END {for (s in latest) print latest[s]}' tags.txt | sort > latest.txt
+          echo "Release: $(tr '\n' ' ' < latest.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+          while read -r tag; do
+            d="$RUNNER_TEMP/$tag"; mkdir -p "$d/text"
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" -p text.tar.gz -p list.csv -D "$d"
+            tar -xzf "$d/text.tar.gz" -C "$d/text" --no-same-owner --no-same-permissions
+            (cd pipeline && uv run --no-dev pay-pipeline contracts-read --text "$d/text" --out "$d/terms.json") \
+              | sed 's/^/- /' | tee -a "$GITHUB_STEP_SUMMARY"
+            (cd pipeline && uv run --no-dev pay-pipeline contracts-build --list "$d/list.csv" \
+              --terms "$d/terms.json" --sql "$GITHUB_WORKSPACE/sql/contracts-$tag.sql") | tee -a "$GITHUB_STEP_SUMMARY"
+          done < latest.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: contracts-import
+          path: sql/
+          retention-days: 90
+      - name: Load into D1
+        if: ${{ env.LOAD == 'true' }}
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$TARGET" = production ]; then db=pay-schedules; flag=""; else db=pay-schedules-preview; flag="--env preview"; fi
+          for sql in "$GITHUB_WORKSPACE"/sql/contracts-*.sql; do
+            [ -s "$sql" ] || continue
+            echo "Nạp $sql"
+            npx wrangler d1 execute "$db" $flag --remote --file "$sql"
+          done
+          npx wrangler d1 execute "$db" $flag --remote --json --command \
+            "SELECT d.state, COUNT(*) AS districts FROM contract_terms t JOIN districts d ON d.id = t.district_id GROUP BY d.state" \
+            > "$GITHUB_WORKSPACE/after.json"
+          { echo '## Sau khi nạp'; echo '```json'; cat "$GITHUB_WORKSPACE/after.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

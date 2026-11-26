@@ -102,3 +102,38 @@ def test_evaluate_counts_wrong_and_missed(tmp_path: Path):
     assert result.fields["sick_days_max"].ok == 1
     assert result.fields["personal_days"].ok == 1
     assert result.wrong == 1
+
+
+def test_build_sql_skips_out_of_range_and_marks_unlimited():
+    from pay_pipeline.contracts import build
+
+    contract = build.Contract(
+        "3904416", "docs-x", "3904416-abc.pdf", "a" * 64, "https://x.gov/c.pdf"
+    )
+    terms = {
+        "3904416-abc": {
+            "work_days": {"value": 400, "page": 3, "quote": "bad"},
+            "sick_days_max": {
+                "value": None,
+                "page": 5,
+                "quote": "Accumulation shall be unlimited.",
+            },
+            "personal_days": {"value": 3, "page": 6, "quote": "three (3) personal days"},
+            "term_start": {"value": "2028-07-01", "page": 1, "quote": "x"},
+            "term_end": {"value": "2027-06-30", "page": 1, "quote": "x"},
+        }
+    }
+    sql = build.build_sql([contract], terms, "2026-11-26T00:00:00Z")
+    assert len(sql) == 2
+    insert = sql[0]
+    assert "WHERE nces_id = '3904416'" in insert
+    assert "'Accumulation shall be unlimited.'" not in insert  # nằm trong JSON evidence
+    assert '"quote":"Accumulation shall be unlimited."' in insert
+    # work_days ngoài khoảng và term_start sau term_end bị bỏ; không giới hạn = 1.
+    cols = insert.split("(district_id, ")[1].split(")")[0].split(", ")
+    vals = insert.split("SELECT id, ")[1].split(" FROM districts")[0]
+    assert cols[cols.index("work_days")] == "work_days"
+    assert vals.startswith("'https://x.gov/c.pdf'")
+    assert ", NULL, '2027-06-30', NULL, NULL, NULL, 3, 1," in vals
+    assert "cache_purge_queue" in sql[1]
+    assert build.build_sql([contract], {}, "t") == []
