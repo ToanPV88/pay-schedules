@@ -1967,3 +1967,18 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - Các bộ chuẩn khác vẫn 0 sai.
 - **Nhóm nạp:** `web` (Release `contracts-web-*`), dùng chung cho mọi bang.
 
+## D-153: Tìm hợp đồng giáo viên trên website học khu
+
+- Ngày: 2026-11-26.
+- **Phạm vi:** các bang chưa có kho hợp đồng tập trung (ngoài OH, NJ, IA, IN, NY, MI, MA).
+  - Mỗi lượt lấy tối đa 4.000 học khu đông học sinh nhất chưa có `contract_terms`.
+  - Workflow `contracts-crawl.yml` chỉ chạy commit đã có trên main.
+- **Crawler:** dùng lại crawler lịch sự của pipeline (robots.txt, giãn cách theo host, giới hạn kích thước), như phụ cấp HLV (D-126).
+  - Điểm link thiên về "negotiated/master agreement", "collective bargaining", tên hội giáo viên.
+  - Trừ điểm link của tài xế, lao công, thư ký, quản lý, MOU.
+- **Giữ tài liệu:** theo đúng tiêu chí của D-152; bản scan được nhận qua OCR bìa. Mỗi học khu giữ một hợp đồng.
+- **Lưu và nạp:**
+  - Tài liệu lưu ở Release `docs-contract-<run>-s<lô>`.
+  - Workflow không ghi D1; dữ liệu được nạp qua Contracts collect rồi Contracts import.
+- **Bản scan tìm qua OCR bìa (bổ sung D-152):** thêm 141 học khu, nhóm gom `webscan`.
+

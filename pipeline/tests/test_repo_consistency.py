@@ -30,6 +30,7 @@ SECRET_STEP_COMMAND = {
     "GOOGLE_API_KEY": (
         "pay-pipeline pdf-gather",
         "pay-pipeline extra-pay-crawl",
+        "pay-pipeline contracts-crawl",
     ),  # Drive API, chỉ đọc file công khai (D-059)
 }
 # Job duy nhất được ghi repo: tạo Release chứa tệp nguồn (D-014). Không ra Internet, không secret.
@@ -45,6 +46,7 @@ WRITE_JOBS = {
     ("nurse-crawl.yml", "archive"): {"contents": "write"},
     ("contracts-collect.yml", "publish"): {"contents": "write"},
     ("contracts-discover.yml", "publish"): {"contents": "write", "actions": "read"},
+    ("contracts-crawl.yml", "archive"): {"contents": "write"},
 }
 SECRET_REF = re.compile(r"secrets\.([A-Za-z0-9_]+)")
 PINNED = re.compile(r"^[\w.-]+/[\w.-]+(/[\w./-]+)?@[0-9a-f]{40}$")

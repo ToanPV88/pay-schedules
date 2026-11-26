@@ -543,6 +543,25 @@ def _cmd_contracts_discover(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_contracts_crawl(args: argparse.Namespace) -> int:
+    from pay_pipeline.contracts import crawl
+
+    rows = _wrangler_rows(Path(args.queue))
+    shard = [r for i, r in enumerate(rows) if i % args.shards == args.shard]
+    known = {str(r["url"]) for r in _wrangler_rows(Path(args.known))} if args.known else set()
+    seeds = json.loads(Path(args.seeds).read_text()) if args.seeds else {}
+    results = crawl.crawl(
+        shard, Path(args.out), known, user_agent(), seeds=seeds,
+        deadline_seconds=args.deadline_minutes * 60,
+    )  # fmt: skip
+    counts: dict[str, int] = {}
+    for r in results:
+        counts[r.status] = counts.get(r.status, 0) + 1
+    files = sum(len(r.files) for r in results)
+    print(f"lô {args.shard}: {len(results)}/{len(shard)} học khu, {files} hợp đồng, {counts}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pay-pipeline")
     parser.add_argument("--version", action="version", version=__version__)
@@ -767,6 +786,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True, help="CSV, ghi nối")
     p.add_argument("--ocr", action="store_true", help="OCR bìa bản scan để nhận diện")
     p.set_defaults(func=_cmd_contracts_discover)
+
+    p = sub.add_parser("contracts-crawl", help="Tìm hợp đồng GV trên website học khu (D-153)")
+    p.add_argument("--queue", required=True, help="nces_id, website từ D1 (JSON wrangler)")
+    p.add_argument("--known", help="url đã có trong source_documents (JSON wrangler)")
+    p.add_argument("--seeds", help="JSON {nces_id: [trang]} từ extra-pay-seeds")
+    p.add_argument("--shard", type=int, default=0)
+    p.add_argument("--shards", type=int, default=1)
+    p.add_argument("--out", required=True)
+    p.add_argument("--deadline-minutes", type=float, default=290)
+    p.set_defaults(func=_cmd_contracts_crawl)
     return parser
 
 

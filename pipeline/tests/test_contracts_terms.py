@@ -193,3 +193,17 @@ def test_discover_scan_cover():
     )
     assert not is_teacher_contract_cover("AGREEMENT between the DISTRICT and the CUSTODIANS UNION")
     assert not is_teacher_contract_cover("Salary schedule 2025-2026")
+
+
+def test_crawl_link_scores():
+    from pay_pipeline.contracts.crawl import MIN_SCORE, score_doc
+    from pay_pipeline.discover.crawl import Link
+
+    good = Link(
+        "https://d.k12.us/hr/Master%20Agreement%202024-2027.pdf", "Teacher Master Agreement"
+    )
+    bus = Link("https://d.k12.us/hr/bus-drivers-agreement.pdf", "Bus Drivers Agreement")
+    menu = Link("https://d.k12.us/lunch-menu.pdf", "Lunch menu")
+    assert score_doc(good) >= MIN_SCORE
+    assert score_doc(bus) < MIN_SCORE
+    assert score_doc(menu) < MIN_SCORE
