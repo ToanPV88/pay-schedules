@@ -1816,3 +1816,21 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - **Đợt 2 (2026-11-25):** thêm link cho LAUSD, Long Beach, San Francisco, Glendale (CA). Chưa thấy
     bảng 2026-27 chính thức: San Diego, Boston, Granite, Corona-Norco, Collier, Clovis, Jefferson
     Parish, San Bernardino, Kern High.
+
+## D-143: Điều khoản hợp đồng giáo viên, thử với Ohio
+
+- Ngày: 2026-11-26. Chủ dự án đồng ý làm hướng "điều khoản hợp đồng": thời hạn, số ngày làm việc,
+  ngày nghỉ bệnh và trần tích lũy, ngày nghỉ việc riêng.
+- **Bước 1:** chỉ đọc và đo, chưa đổi schema hay giao diện.
+  - Nguồn: 544 hợp đồng SERB đã có trong Release (`pipeline/contracts/ohio-serb.csv`).
+  - Chữ được phát hành ở Release `contracts-ohio-*` (workflow `contracts-collect.yml`, chỉ ghi Release).
+- **Cách đọc:** tất định (D-022).
+  - Mỗi giá trị kèm câu trích và trang.
+  - Không chắc thì bỏ trống: đọc sai tệ hơn bỏ sót, vì trang hợp đồng chỉ hiện điều khoản đọc được kèm trích dẫn.
+- **Ngưỡng:** `contracts-eval` phải không có ô sai trên bộ chuẩn `pipeline/contracts/gold-ohio.tsv` (30 hợp đồng).
+- **Kết quả:** 160/167 ô đúng, 0 sai. Báo cáo: `docs/reports/contracts-ohio-pilot-2026-11-26.md`.
+- **Bước sau (chờ chủ dự án duyệt):**
+  - bảng D1 `contract_terms`, làm trong PR schema riêng và báo session dữ liệu;
+  - trang `/state/district/contract`;
+  - sau đó mở rộng sang NJ, IA, IN, NY.
+

@@ -1,0 +1,104 @@
+"""Bộ đọc điều khoản hợp đồng giáo viên (PLAN 11): câu thật đã gặp trong hợp đồng Ohio."""
+
+from pathlib import Path
+
+from pay_pipeline.contracts import run
+from pay_pipeline.contracts.terms import read_terms, to_int, words_to_int
+
+
+def terms(*pages: str) -> dict[str, object]:
+    got = read_terms(list(pages))
+    return {k: v.value for k, v in got.items()}
+
+
+def test_number_words():
+    assert words_to_int("one hundred eighty-four") == 184
+    assert words_to_int("two hundred and sixty") == 260
+    assert to_int("one hundred seventy (179)") == 179  # chữ số thắng khi chữ viết sai
+    assert to_int("and") is None
+
+
+def test_cover_term_wins_over_stale_duration_clause():
+    cover = (
+        "MASTER CONTRACT BETWEEN THE BOARD AND THE ASSOCIATION July 1, 2024 through June 30, 2027"
+    )
+    body = (
+        "ARTICLE 30 DURATION This Agreement shall be effective July 1, 2021 through June 30, 2024."
+    )
+    got = terms(cover, "x", body)
+    assert got["term_start"] == "2024-07-01"
+    assert got["term_end"] == "2027-06-30"
+
+
+def test_work_days_total_plus_and_returning():
+    assert (
+        terms("The school year shall be one hundred eighty-four (184) days in length.")["work_days"]
+        == 184
+    )
+    plus = "The school calendar shall be one hundred eighty (180) days plus three (3) teacher days."
+    assert terms(plus)["work_days"] == 183
+    total = (
+        "The work year shall not exceed one hundred-eighty (180) days with students, plus five (5) "
+        "days for meetings for a total of one hundred eighty-five (185) days."
+    )
+    assert terms(total)["work_days"] == 185
+    returning = (
+        "The School Calendar shall not include more than One hundred and eighty-eight (188) days, "
+        "with one hundred and eighty-four 184 days for returning employees."
+    )
+    assert terms(returning)["work_days"] == 184
+    assert "work_days" not in terms(
+        "Maximum use of sick leave in any one school year is limited to 184 days."
+    )
+
+
+def test_sick_leave_rate_and_cap():
+    got = terms(
+        "Sick leave will be earned at the rate of one and one-fourth (1 1/4) days per month.",
+        "Sick leave may be accumulated to a maximum of 280 days.",
+    )
+    assert got["sick_days_per_year"] == 15
+    assert got["sick_days_max"] == 280
+    unlimited = terms(
+        "Sick leave credit is awarded each month of service with unlimited accumulation."
+    )
+    assert unlimited["sick_days_max"] is None
+    # Ngày phép bệnh dùng cho người nhà không phải mức được cấp mỗi năm.
+    family = terms(
+        "A teacher may use up to five (5) days of sick leave per "
+        "year for illness of a family member."
+    )
+    assert "sick_days_per_year" not in family
+
+
+def test_personal_days_grant_only():
+    got = terms(
+        "Teachers shall be granted three (3) unrestricted personal "
+        "leave days during each school year."
+    )
+    assert got["personal_days"] == 3
+    for text in (
+        "One personal leave day may be rolled over to the next year.",
+        "A teacher shall be granted one (1) additional day of "
+        "personal leave to observe a religious holiday.",
+        "When a reduction in staff occurs, a Teacher shall be "
+        "granted two (2) days of personal leave to interview.",
+    ):
+        assert "personal_days" not in terms(text), text
+
+
+def test_evaluate_counts_wrong_and_missed(tmp_path: Path):
+    (tmp_path / "a.txt").write_text(
+        "The school year shall be one hundred eighty-four (184) days in length.\f"
+        "Sick leave may be accumulated to a maximum of 280 days."
+    )
+    gold = tmp_path / "gold.tsv"
+    gold.write_text(
+        "file\tstart\tend\twork_days\tsick_per_year\tsick_max\tpersonal\na\t?\t?\t183\t15\t280\t-\n"
+    )
+    result = run.evaluate(gold, tmp_path)
+    assert result.fields["work_days"].wrong == 1
+    assert result.fields["sick_days_per_year"].missed == 1
+    assert result.fields["sick_days_max"].ok == 1
+    assert result.fields["personal_days"].ok == 1
+    assert result.wrong == 1
