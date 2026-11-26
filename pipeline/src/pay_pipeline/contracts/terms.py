@@ -37,7 +37,11 @@ _WORD = "|".join([*_UNITS, *_TENS, "hundred", "and"])
 _FIRST = "|".join([*_UNITS, *_TENS])
 WORDS = rf"(?:\b(?:{_FIRST})\b(?:[\s-]+(?:{_WORD})\b)*)"
 # "fifteen (15)", "(15)", "15", "fifteen", "three hundred twenty (320)"
-NUM = rf"(?:(?:{WORDS})\s*\(\s*\d{{1,3}}\s*\)|\(\s*\d{{1,3}}\s*\)|\b\d{{1,3}}\b|{WORDS})"
+# Bare digits must not be part of a decimal or fraction ("3.5 personal days", "1/2 day").
+NUM = (
+    rf"(?:(?:{WORDS})\s*\(\s*\d{{1,3}}\s*\)|\(\s*\d{{1,3}}\s*\)"
+    rf"|(?<![\d.,/])\b\d{{1,3}}\b(?![.,/]\d)|{WORDS})"
+)
 
 
 def words_to_int(text: str) -> int | None:
@@ -93,6 +97,8 @@ class Page:
 def prepare(pages: Sequence[str]) -> list[Page]:
     out = []
     for i, raw in enumerate(pages, 1):
+        # zero-width spaces and soft hyphens from Google Docs exports
+        raw = re.sub("[\u200b\u200c\u200d\u2060\ufeff\u00ad]", "", raw)
         text = re.sub(r"\s+", " ", _strip_line_numbers(raw)).strip()
         # "exceed184 days", "of1 ,335": words glued to numbers by the PDF
         text = re.sub(r"(?<=[a-z])(?=\d)", " ", text)
@@ -190,7 +196,13 @@ _SICK_YEAR = re.compile(
     r"(?:per|each|a)\s+(?:school\s+|contract\s+|calendar\s+)?year"
     # "Employees in continuous service will accumulate fifteen (15) days per year" (sick leave
     # named in the sentence before)
-    rf"|(?:accumulate|earn|accrue)\s+(?P<n3>{NUM})\s*days?\s+(?:per|each)\s+year",
+    rf"|(?:accumulate|earn|accrue)\s+(?P<n3>{NUM})\s*days?\s+(?:per|each)\s+year"
+    # "ten (10) paid sick days per year", "twelve (12) days of personal sick leave per year",
+    # "13 sick leave days each school year", "10 illness days" (New York)
+    rf"|(?P<n4>{NUM})\s*(?:paid\s+|school\s+|work(?:ing)?\s+)?(?:days?['’]?\s+(?:of\s+)?"
+    r"(?:paid\s+)?(?:personal\s+)?(?:sick|illness)\s+leave|(?:paid\s+)?(?:sick|illness)\s+(?:leave\s+)?days?)"
+    r"(?:,?\s+with\s+(?:full\s+)?pay,?)?\s+(?:(?:per|each|a|every)\s+(?:school\s+|contract\s+|work\s+)?year"
+    r"|annually)",
     re.I,
 )
 _QUARTER = (
@@ -204,22 +216,31 @@ _SICK_MONTH = re.compile(
 )
 _NOT_REGULAR = re.compile(
     r"minimum\s+of|famil|funeral|extended|unrestricted|exchange|beginning|first\s+\w+\s+years|"
-    r"exhausted|newly|foster|illness\s+of|care\s*giv|re-?employ|retire[ed]? (?:teacher|employee)|"
+    r"exhausted|newly|foster|illness\s+of|assistant|COTA|therapist|probationary|additional|contribut|"
+    r"\bextra\b|hired\s+on\s+or\s+after|\bbank\b|matched|care\s*giv|re-?employ|"
+    r"retire[ed]? (?:teacher|employee)|"
     r"\bPRTs?\b|part[- ]time|substitute|new (?:teacher|employee)s? (?:to|shall have)|"
     r"advance|donat|bank|bereave|death|transfer|previously accumulated",
     re.I,
 )
 
 
+_PERSONAL_AND_FAMILY = re.compile(
+    r"personal\s*(?:and|or|&|/)\s*(?:immediate\s+)?family|family\s+(?:and|or)\s+personal", re.I
+)
+
+
 def sick_days_per_year(pages: Sequence[Page]) -> Term | None:
     hits = []
     for page, m in _hits(pages, _SICK_YEAR):
-        n = to_int(m.group("n") or m.group("n2") or m.group("n3"))
+        n = to_int(m.group("n") or m.group("n2") or m.group("n3") or m.group("n4"))
         sentence = sentence_at(page.text, m.start(), m.end())
         if m.group("n3") and not re.search(r"sick", _context(page, m, 250, 0), re.I):
             continue
-        # Ohio law grants at least 15 days a year (ORC 3319.141); smaller figures are advances or
-        # limits on a particular use.
+        # State laws grant at least 10 days a year (Ohio 15, New York and New Jersey 10); smaller
+        # figures are advances or limits on a particular use.
+        # "for personal and family illness" is the regular grant, not a limit on family use.
+        sentence = _PERSONAL_AND_FAMILY.sub(" ", sentence)
         if n is not None and 10 <= n <= 30 and not _NOT_REGULAR.search(sentence):
             hits.append(_Hit(n, page.number, m.start(), m.end(), 0))
     for page, m in _hits(pages, _SICK_MONTH):
