@@ -1,6 +1,7 @@
 # Gom hợp đồng lao động giáo viên đã tải (D-047…) để đọc điều khoản (thời hạn, ngày làm việc, ngày
 # nghỉ ốm, ngày việc riêng). Không tải lại từ nguồn: lấy đúng file (kiểm sha256) trong docs.tar của
-# các Release pipeline, rồi xuất chữ từng trang bằng pdftotext. Không secret, không ghi D1.
+# các Release pipeline, rồi xuất chữ (pdftotext -layout, trang ngăn bằng \f) và chỉ phát hành phần
+# chữ. Không secret, không ghi D1.
 # Danh sách: pipeline/contracts/<tên>.csv (nces_id,release,asset,sha256,url).
 # Chạy: đẩy commit lên nhánh `run/contracts-collect`.
 name: Contracts collect
@@ -53,9 +54,11 @@ jobs:
           done < <(tail -n +2 "$LIST")
           echo "File đúng sha256: $ok; thiếu/sai: $bad" | tee -a "$GITHUB_STEP_SUMMARY"
           cp "$LIST" out/list.csv
-          tar -cf out-pdf.tar -C out/pdf .
-          tar -czf out-text.tar.gz -C out/text .
-          mkdir -p bundle && mv out-pdf.tar bundle/pdf.tar && mv out-text.tar.gz bundle/text.tar.gz && cp "$LIST" bundle/list.csv
+          # Chỉ phát hành chữ: file PDF vẫn nằm trong Release gốc (cột release, asset của danh sách);
+          # gộp lại sẽ vượt giới hạn 2 GB mỗi file của Release.
+          mkdir -p bundle
+          tar -czf bundle/text.tar.gz -C out/text .
+          cp "$LIST" bundle/list.csv
           ls -la bundle
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
