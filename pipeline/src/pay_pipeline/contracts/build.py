@@ -83,25 +83,47 @@ def _row(contract: Contract, got: dict[str, Any], stamp: str) -> dict[str, Any] 
     }
 
 
+def comparable(row: dict[str, Any]) -> int:
+    """Số điều khoản so sánh được (ngày làm việc, trần nghỉ bệnh, nghỉ việc riêng)."""
+    return sum(
+        (
+            row["work_days"] is not None,
+            row["sick_days_max"] is not None or row["sick_unlimited"] == 1,
+            row["personal_days"] is not None,
+        )
+    )
+
+
+def choose(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Một học khu có nhiều tài liệu (hợp đồng các năm, bản ghi nhớ sửa đổi): lấy hợp đồng mới nhất
+    trong các tài liệu đọc được ít nhất một điều khoản so sánh được; hòa thì lấy tài liệu đọc được
+    nhiều điều khoản hơn."""
+    useful = [r for r in rows if comparable(r) > 0] or rows
+    return max(useful, key=lambda r: (r["term_end"] or "", comparable(r), r["sha256"]))
+
+
 def build_sql(contracts: list[Contract], terms: dict[str, dict[str, Any]], stamp: str) -> list[str]:
     """Một câu INSERT … ON CONFLICT mỗi học khu, rồi xếp hàng xóa cache cho học khu đã nạp."""
     sql: list[str] = []
     loaded: list[str] = []
+    by_district: dict[str, list[dict[str, Any]]] = {}
     for contract in contracts:
         if not contract.nces_id.isdigit():
             continue
         row = _row(contract, terms.get(Path(contract.asset).stem, {}), stamp)
-        if row is None:
-            continue
+        if row is not None:
+            by_district.setdefault(contract.nces_id, []).append(row)
+    for nces_id, rows in sorted(by_district.items()):
+        row = choose(rows)
         cols = ", ".join(row)
         vals = ", ".join(quote(v) for v in row.values())
         updates = ", ".join(f"{c} = excluded.{c}" for c in row)
         sql.append(
             f"INSERT INTO contract_terms (district_id, {cols}) SELECT id, {vals} FROM districts"
-            f" WHERE nces_id = {quote(contract.nces_id)} AND true"
+            f" WHERE nces_id = {quote(nces_id)} AND true"
             f" ON CONFLICT (district_id) DO UPDATE SET {updates}"
         )
-        loaded.append(contract.nces_id)
+        loaded.append(nces_id)
     if loaded:
         ids = ", ".join(quote(i) for i in loaded)
         sql.append(

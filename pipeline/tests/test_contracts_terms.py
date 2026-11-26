@@ -147,3 +147,24 @@ def test_build_sql_skips_out_of_range_and_marks_unlimited():
     assert ", NULL, '2027-06-30', NULL, NULL, NULL, 3, 1," in vals
     assert "cache_purge_queue" in sql[1]
     assert build.build_sql([contract], {}, "t") == []
+
+
+def test_build_picks_latest_useful_document_per_district():
+    from pay_pipeline.contracts import build
+
+    old = build.Contract("3400001", "r", "3400001-old.pdf", "a" * 64, "https://x.gov/old.pdf")
+    new = build.Contract("3400001", "r", "3400001-new.pdf", "c" * 64, "https://x.gov/new.pdf")
+    memo = build.Contract("3400001", "r", "3400001-memo.pdf", "d" * 64, "https://x.gov/memo.pdf")
+    q = {"page": 1, "quote": "q"}
+    terms = {
+        "3400001-old": {"term_end": {**q, "value": "2024-06-30"}, "work_days": {**q, "value": 183}},
+        "3400001-new": {
+            "term_end": {**q, "value": "2027-06-30"},
+            "personal_days": {**q, "value": 3},
+        },
+        # Bản ghi nhớ mới hơn nhưng không có điều khoản so sánh được: không chọn.
+        "3400001-memo": {"term_end": {**q, "value": "2028-06-30"}},
+    }
+    sql = build.build_sql([old, new, memo], terms, "t")
+    assert len(sql) == 2
+    assert "https://x.gov/new.pdf" in sql[0]
