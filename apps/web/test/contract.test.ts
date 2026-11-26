@@ -142,3 +142,21 @@ describe("ghi chú luật bang (D-148)", () => {
     expect(String(stateNote("OH", base))).toBe("");
   });
 });
+
+describe("dữ liệu có cấu trúc (SEO)", () => {
+  it("trang hợp đồng: FAQ từ điều khoản đọc được, JSON-LD hợp lệ", async () => {
+    await reset();
+    const { a } = await seed();
+    await insertTerms(a.districtId, { work_days: 184, sick_unlimited: 1, personal_days: 3 });
+    const html = await page(`${A}/contract`);
+    expect(html).toContain("How many days do teachers work at");
+    expect(html).toContain("work year of 184 days (page 23 of the agreement)");
+    const ld = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1] ?? "";
+    const data = JSON.parse(ld);
+    expect(data["@graph"].map((g: { "@type": string }) => g["@type"])).toEqual([
+      "FAQPage",
+      "BreadcrumbList",
+    ]);
+    expect(data["@graph"][1].itemListElement).toHaveLength(4);
+  });
+});

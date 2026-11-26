@@ -5,9 +5,10 @@
  * nhờ server sắp.
  */
 import type { State, StateContractRow, StateContractStats } from "@pay-schedules/db";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
 import { formatDate, plural } from "../format";
 import { contractPath } from "./contract";
+import { jsonForScript } from "./faq";
 import { adSlot, breadcrumbs, type Html, type Site } from "./layout";
 
 export const CONTRACTS_PATH = "/teacher-contracts";
@@ -116,6 +117,20 @@ export function contractsStateDescription(state: State, stats: StateContractStat
   return `Teacher contract terms for ${stats.districts} ${state.name} school districts${what}, each quoted from the district's collective bargaining agreement.`;
 }
 
+function breadcrumbData(site: Site, items: { name: string; path: string }[]): Html {
+  const ld = jsonForScript({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: `${site.origin}${it.path}`,
+    })),
+  });
+  return html`<script type="application/ld+json">${raw(ld)}</script>`;
+}
+
 export function contractsStatePage(site: Site, data: ContractsStatePageData): Html {
   const { state, stats, sort, dir } = data;
   const crumbs = breadcrumbs([
@@ -158,7 +173,12 @@ ${rows}</tbody>
 </table>
 </div>
 <p class="muted">Terms are read automatically from each agreement and shown only when the reading is unambiguous. The agreement governs; see the <a href="/methodology">methodology</a>.</p>
-${adSlot(site, "page-end")}`;
+${adSlot(site, "page-end")}
+${breadcrumbData(site, [
+  { name: "Home", path: "/" },
+  { name: "Teacher contracts", path: CONTRACTS_PATH },
+  { name: state.name, path: contractsStatePath(state.slug) },
+])}`;
 }
 
 export function contractsHubPage(
@@ -175,5 +195,9 @@ export function contractsHubPage(
 <p class="lede">How many days teachers work, how much sick leave they can bank and how many personal days they get, read from each school district’s collective bargaining agreement.</p>
 <ul class="result-list">
 ${items}</ul>
-${adSlot(site, "page-end")}`;
+${adSlot(site, "page-end")}
+${breadcrumbData(site, [
+  { name: "Home", path: "/" },
+  { name: "Teacher contracts", path: CONTRACTS_PATH },
+])}`;
 }

@@ -10,8 +10,9 @@ import type {
   Evidence,
   StateContractStats,
 } from "@pay-schedules/db";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
 import { formatDate, hostOf, plural, safeHttpUrl } from "../format";
+import { jsonForScript } from "./faq";
 import { adSlot, breadcrumbs, type Html, type Site } from "./layout";
 import { districtPath, placeLine } from "./parts";
 
@@ -176,6 +177,104 @@ export function stateNote(stateCode: string, t: ContractTerms): Html {
   return html`<p class="muted">The agreement does not state a sick leave cap that we could read. ${note}</p>`;
 }
 
+/** Câu hỏi và trả lời chỉ dựng từ điều khoản đọc được, kèm số trang của hợp đồng. */
+export function contractFaqs(
+  district: District,
+  t: ContractTerms,
+): { question: string; answer: string }[] {
+  const name = district.name;
+  const page = (f: ContractField) => {
+    const e = t.evidence[f];
+    return e ? ` (page ${e.page} of the agreement)` : "";
+  };
+  const out: { question: string; answer: string }[] = [];
+  if (t.workDays !== null) {
+    out.push({
+      question: `How many days do teachers work at ${name}?`,
+      answer: `The teachers’ contract sets a work year of ${t.workDays} days${page("work_days")}.`,
+    });
+  }
+  if (t.sickDaysPerYear !== null || t.sickDaysMax !== null || t.sickUnlimited) {
+    const parts: string[] = [];
+    if (t.sickDaysPerYear !== null) {
+      parts.push(
+        `Teachers earn ${t.sickDaysPerYear} sick days a year${page("sick_days_per_year")}.`,
+      );
+    }
+    if (t.sickUnlimited) {
+      parts.push(`Unused sick leave accumulates without a limit${page("sick_days_max")}.`);
+    } else if (t.sickDaysMax !== null) {
+      parts.push(
+        `Unused sick leave can be banked up to ${t.sickDaysMax} days${page("sick_days_max")}.`,
+      );
+    }
+    out.push({
+      question: `How much sick leave do teachers get at ${name}?`,
+      answer: parts.join(" "),
+    });
+  }
+  if (t.personalDays !== null) {
+    out.push({
+      question: `How many personal days do teachers get at ${name}?`,
+      answer: `The contract grants ${t.personalDays} personal ${t.personalDays === 1 ? "day" : "days"} a year${page("personal_days")}.`,
+    });
+  }
+  return out;
+}
+
+function structuredData(site: Site, district: District, t: ContractTerms): Html {
+  const base = `${site.origin}${districtPath(district.state.slug, district.slug)}`;
+  const faqs = contractFaqs(district, t);
+  const graph: unknown[] = [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${site.origin}/` },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: district.state.name,
+          item: `${site.origin}/${district.state.slug}`,
+        },
+        { "@type": "ListItem", position: 3, name: district.name, item: base },
+        {
+          "@type": "ListItem",
+          position: 4,
+          name: "Teacher contract",
+          item: `${base}/${CONTRACT_SLUG}`,
+        },
+      ],
+    },
+  ];
+  if (faqs.length > 0) {
+    graph.unshift({
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    });
+  }
+  const ld = jsonForScript({ "@context": "https://schema.org", "@graph": graph });
+  return html`<script type="application/ld+json">${raw(ld)}</script>`;
+}
+
+function faqSection(district: District, t: ContractTerms): Html {
+  const faqs = contractFaqs(district, t);
+  if (faqs.length === 0) {
+    return html``;
+  }
+  const items = faqs.map(
+    (f, i) =>
+      html`<details class="faq"${i === 0 ? raw(" open") : ""}><summary><h3>${f.question}</h3></summary><p>${f.answer}</p></details>
+`,
+  );
+  return html`<section aria-labelledby="faq-heading">
+<h2 id="faq-heading">Questions people ask</h2>
+${items}</section>`;
+}
+
 export function contractPage(
   site: Site,
   district: District,
@@ -218,6 +317,7 @@ ${comparison(t, stats, district.state.name, district.state.slug)}
 <h2 id="quotes-heading">What the contract says</h2>
 ${quotes}
 </section>
+${faqSection(district, t)}
 <section aria-labelledby="source-heading">
 <h2 id="source-heading">Source</h2>
 <dl class="facts source">
@@ -227,5 +327,6 @@ ${quotes}
 </dl>
 <p class="muted">Terms are read automatically from the agreement and only shown when the reading is unambiguous; a term we could not read with confidence is left out. The agreement itself governs, and side letters or later amendments may change these terms. See the <a href="/methodology">methodology</a>.</p>
 </section>
-${adSlot(site, "page-end")}`;
+${adSlot(site, "page-end")}
+${structuredData(site, district, t)}`;
 }
