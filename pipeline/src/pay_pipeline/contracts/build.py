@@ -15,7 +15,7 @@ from typing import Any
 
 from pay_pipeline.catalog.d1sql import quote
 
-EXTRACTOR = "contract-terms@1"
+EXTRACTOR = "contract-terms@2"
 
 _RANGES = {
     "work_days": (150, 260),

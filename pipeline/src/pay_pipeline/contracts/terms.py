@@ -291,6 +291,13 @@ _NOT_TEACHER_YEAR = re.compile(
     r"2023-2024|2022-2023|maximum\s+use|use\s+in\s+any|sick",
     re.I,
 )
+# "180 days of instruction", "178 days with pupils in attendance": days with students, not the
+# teacher work year.
+_STUDENT_DAYS_AFTER = re.compile(
+    r"\s*\)?\s*(?:\w+\s+)?(?:days?\s+)?(?:(?:of|with)\s+(?:student\s+|pupil\s+)?"
+    r"(?:instruction|students?|pupils?)|instructional|in\s+session)",
+    re.I,
+)
 _TOTAL_AFTER = re.compile(
     rf"^{FILL}{{0,160}}?\bfor\s+a\s+total\s+of\s+(?P<t>{NUM})\s*(?:\w+\s+)?days", re.I
 )
@@ -330,11 +337,19 @@ def work_days(pages: Sequence[Page]) -> Term | None:
         n = to_int(raw or m.group("n2"))
         if n is None or not 170 <= n <= 200 or _NOT_TEACHER_YEAR.search(_near(page, m)):
             continue
-        n = _adjust_work_days(page.text, m.end(), n)
+        group = next(g for g in ("n", "n2", "n3", "n4", "n5") if m.group(g))
+        # "their 184 or 185 contracted days": no single figure.
+        before = page.text[max(0, m.start(group) - 12) : m.start(group)]
+        if re.search(r"\bor\s*$", before) or re.match(r"\s*or\s+\d", page.text[m.end(group) :]):
+            continue
+        adjusted = _adjust_work_days(page.text, m.end(), n)
+        # Days with students only count when the clause goes on to give the total.
+        if adjusted == n and _STUDENT_DAYS_AFTER.match(page.text, m.end(group)):
+            continue
+        n = adjusted
         if not 175 <= n <= 200:
             continue
         # "183 days for returning teachers and 184 days for new teachers"
-        group = next(g for g in ("n", "n2", "n3", "n4", "n5") if m.group(g))
         close = page.text[max(0, m.start(group) - 60) : m.end(group) + 40]
         if re.search(
             r"new\s+(?:\w+\s+)?(?:hires?|teachers?|employees?)", close, re.I
