@@ -222,6 +222,7 @@ const MORE_PAY_MENU = html`<details class="states-menu more-menu">
 <li><a href="/substitute-teacher-pay">Substitute teacher pay</a></li>
 <li><a href="/nurse-pay">Nurse pay</a></li>
 <li><a href="/federal-pay">Federal pay</a></li>
+<li><a href="/no-tax-on-overtime-calculator">No tax on overtime</a></li>
 </ul>
 </details>`;
 

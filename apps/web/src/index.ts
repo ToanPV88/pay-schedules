@@ -112,6 +112,7 @@ import {
   locationFromParam,
   nearbyHits,
 } from "./nearby";
+import { OVERTIME_PARAMS, parseOvertimeQuery } from "./overtime";
 import {
   featuredPairs,
   findEntry,
@@ -185,6 +186,12 @@ import {
   nurseIndexPage,
   nurseTitle,
 } from "./views/nurses";
+import {
+  OVERTIME_DESCRIPTION,
+  OVERTIME_PATH,
+  OVERTIME_TITLE,
+  overtimePage,
+} from "./views/overtime";
 import { RECENT_PAGE_SIZE, recentPage, recentPath } from "./views/overview";
 import {
   errorPage,
@@ -742,6 +749,22 @@ app.get("/calculator", async (c) => {
   const popular = district ? [] : await listLargestDistricts(c.env.DB, POPULAR_LIMIT);
   const body = calculatorPage({ query, hits, district, schedules, selection, popular });
   return page(c, meta, body, { control: PAGE_CACHE, tags });
+});
+
+// Khấu trừ "No tax on overtime" (D-144): tính ở server từ tham số GET, không đọc D1.
+app.get(OVERTIME_PATH, (c) => {
+  const raw: Record<string, string | undefined> = {};
+  for (const name of OVERTIME_PARAMS) {
+    raw[name] = c.req.query(name);
+  }
+  const meta = {
+    title: pageTitle(OVERTIME_TITLE),
+    description: OVERTIME_DESCRIPTION,
+    canonicalPath: OVERTIME_PATH,
+    noindex: hasQuery(c),
+  };
+  const body = overtimePage({ input: parseOvertimeQuery(raw), raw });
+  return page(c, meta, body, { control: STATIC_PAGE_CACHE });
 });
 
 // ---------------------------------------------------------------- báo lỗi

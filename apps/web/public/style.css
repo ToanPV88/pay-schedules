@@ -1363,6 +1363,23 @@ button:hover,
   border-radius: var(--radius);
 }
 
+/* Trang khấu trừ overtime: chú thích dưới từng ô. */
+.ot-form {
+  align-items: flex-start;
+}
+
+.ot-form small {
+  font-size: 0.8125rem;
+}
+
+.ot-form button {
+  align-self: center;
+}
+
+.ot-steps {
+  margin-top: 0;
+}
+
 /* button có display riêng nên phải ẩn rõ khi mang thuộc tính hidden (nút Calculate khi có JS). */
 button[hidden] {
   display: none;
