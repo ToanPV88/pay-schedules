@@ -314,13 +314,17 @@ _WORK_YEAR = re.compile(
     r"|\(?(?P<n3>\d{3})\)?\s*total\s+(?:number\s+of\s+)?days\s+in\s+(?:the\s+)?teacher\s+contract\s+year"
     r"|(?P<n4>\d{3})\s*-\s*day\s+(?:work|contract|teacher)\s+year"
     # "2. School Year 182 days"
-    r"|school\s+year\s+(?P<n5>\d{3})\s+days",
+    r"|school\s+year\s+(?P<n5>\d{3})\s+days"
+    # "a regular teacher's contract is one hundred eighty-three (183) days", "the term of this
+    # contract shall be 184 days", "Teachers shall be paid for 183 days of work" (Indiana)
+    rf"|(?:teacher['’]?s\s+contract|term\s+of\s+(?:this|the)\s+contract)\s+(?:is|shall\s+be)\s+(?P<n6>{NUM})\s*days"
+    rf"|paid\s+for\s+(?P<n7>{NUM})\s*days\s+of\s+work",
     re.I,
 )
 _NOT_TEACHER_YEAR = re.compile(
     r"classified|bus\s|secretar|custodian|tutor|counselor|psycholog|nurse|librarian|ISGI|assistant|aide|"
     r"para(?:professional|educator)|"
-    r"student(?:\s+contact|\s+instructional|\s+attendance)?\s+days|per\s+diem|divided\s+by|"
+    r"per\s+diem|divided\s+by|"
     r"extended|supplemental|summer|seniority|accrue|accumulat|leave|buy-?out|present\s+value|substitute|days\s+students|students\s+are|"
     r"2023-2024|2022-2023|maximum\s+use|use\s+in\s+any|sick",
     re.I,
@@ -329,7 +333,8 @@ _NOT_TEACHER_YEAR = re.compile(
 # teacher work year.
 _STUDENT_DAYS_AFTER = re.compile(
     r"\s*\)?\s*(?:\w+\s+)?(?:days?\s+)?(?:(?:of|with)\s+(?:student\s+|pupil\s+)?"
-    r"(?:instruction|students?|pupils?)|instructional|in\s+session)",
+    r"(?:instruction|students?|pupils?)|instructional|in\s+session"
+    r"|(?:student|pupil)\s+(?:contact\s+|attendance\s+|instructional\s+)?days)",
     re.I,
 )
 _TOTAL_AFTER = re.compile(
@@ -367,11 +372,18 @@ def _adjust_work_days(text: str, end: int, n: int) -> int:
 def work_days(pages: Sequence[Page]) -> Term | None:
     hits = []
     for page, m in _hits(pages, _WORK_YEAR):
-        raw = m.group("n") or m.group("n3") or m.group("n4") or m.group("n5")
+        raw = (
+            m.group("n")
+            or m.group("n3")
+            or m.group("n4")
+            or m.group("n5")
+            or m.group("n6")
+            or m.group("n7")
+        )
         n = to_int(raw or m.group("n2"))
         if n is None or not 170 <= n <= 200 or _NOT_TEACHER_YEAR.search(_near(page, m)):
             continue
-        group = next(g for g in ("n", "n2", "n3", "n4", "n5") if m.group(g))
+        group = next(g for g in ("n", "n2", "n3", "n4", "n5", "n6", "n7") if m.group(g))
         # "their 184 or 185 contracted days": no single figure.
         before = page.text[max(0, m.start(group) - 12) : m.start(group)]
         if re.search(r"\bor\s*$", before) or re.match(r"\s*or\s+\d", page.text[m.end(group) :]):
