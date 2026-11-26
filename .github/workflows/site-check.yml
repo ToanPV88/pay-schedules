@@ -47,7 +47,10 @@ jobs:
           for spec in "/|Teacher pay across the site" "/recently-updated|Recently updated salary schedules" \
                       "/california|Teacher pay in California" "/texas|Districts in Texas" \
                       "/search?q=austin|Austin" "/compare|Compare" "/calculator|Calculator" \
-                      "/methodology|" "/sitemap.xml|<urlset" "/robots.txt|User-agent"; do
+                      "/methodology|" "/sitemap.xml|<urlset" "/robots.txt|User-agent" \
+                      "/teacher-contracts|Teacher Contracts by State" \
+                      "/teacher-contracts/ohio|Ohio Teacher Contracts" \
+                      "/ohio/akron-city/contract|What the contract says"; do
             path=${spec%%|*}; want=${spec#*|}
             code=$(get "${BASE_URL}${path}")
             ok="ok"
@@ -125,7 +128,7 @@ jobs:
           RUNS: 3
         run: |
           # Trang chủ, danh sách, bang lớn nhất, và hai trang học khu (bảng lớn nhất trong mẫu).
-          pages="/ /recently-updated /california /texas"
+          pages="/ /recently-updated /california /texas /teacher-contracts/ohio /ohio/akron-city/contract"
           if [ -f "$RUNNER_TEMP/districts.txt" ]; then
             pages="$pages $(head -2 "$RUNNER_TEMP/districts.txt" | sed -E 's#^https?://[^/]+##' | tr '\n' ' ')"
           fi
