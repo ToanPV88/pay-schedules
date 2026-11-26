@@ -1912,3 +1912,15 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - Không ghi "không giới hạn", vì văn bản luật không dùng chữ đó.
 - **Phạm vi:** chỉ thêm ghi chú của một bang sau khi đã đối chiếu văn bản luật.
 
+## D-149: Bảo hiểm y tế: chỉ thử, chưa lên site
+
+- Ngày: 2026-11-26.
+- **Bộ đọc:** `contracts/insurance.py` đọc phần trăm phí bảo hiểm y tế giáo viên trả.
+  - Độ phủ: OH 15%, NY 20%, các bang khác gần 0.
+  - Kiểm tay: sau khi sửa vẫn còn khoảng 8% ô sai.
+- **Quyết định:** chưa có schema hay trang. Lý do: một con số phí bảo hiểm sai dễ gây hiểu lầm hơn số ngày nghỉ, và mức đóng còn thay đổi theo năm, theo gói, theo đơn/gia đình.
+- **Điều kiện để làm tiếp:**
+  - bộ chuẩn 0 sai;
+  - tách mức đơn và mức gia đình;
+  - ghi rõ năm hiệu lực trên trang.
+- **Báo cáo:** `docs/reports/contracts-insurance-pilot-2026-11-26.md`.
