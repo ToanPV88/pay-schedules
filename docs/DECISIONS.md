@@ -2032,3 +2032,13 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - Kết quả: 46/50 học khu có tin; 13 có tệp đính kèm; 6 có tệp tên "salary schedule", trong đó 3 là bảng giáo viên (Elk Grove, Chino Valley, Saddleback). Khoảng 6%, bằng mức crawl website. Còn lại là bảng nhân viên khác (Fresno, Fontana, Lodi) hoặc không có tệp.
 - Link của 3 học khu này đã thêm vào `pipeline/sources/schedule-urls.csv`. Chino Valley là bảng 25-26, chưa chắc là 2026-27.
 - Kết luận: lợi ích thấp (3 học khu mỗi 50), không đáng làm hàng loạt. Giữ làm nguồn bổ sung theo yêu cầu.
+
+## D-157: Theo dõi tệp bảng lương 2026-27 của Oklahoma và Kentucky
+
+- **Ngày:** 2026-11-27.
+- **Lý do:** OK (506 học khu) và KY (171) chỉ có bảng nhập từ tệp của bang; site không đọc website của họ (D-142). Khi bang đăng tệp 2026-27, một lần nhập lại phủ hàng trăm học khu cùng lúc, nên đây là hướng có lợi nhất còn lại.
+- **Hiện trạng (2026-11-27):**
+  - OSDE: trang School Personnel Salary Information chỉ có "Statewide Local Salary Schedules FY26" (2025-26). Có thêm "State Minimum Salary Schedule 2026-27", nhưng đó là bảng tối thiểu của bang, không phải bảng của từng học khu.
+  - KDE: chỉ có "Certified Salary Schedule (2014-2026)".
+- **Cách theo dõi:** scheduled task "Kiểm tra file bảng lương 2026-27 của OK và KY" chạy ngày 1 hàng tháng, 10:23 giờ Bangkok. Task chỉ đọc hai trang và báo lại (có thông báo đẩy); không sửa repo, không chạy workflow.
+- **Khi có tệp mới:** nhập lại bằng importer `ok_sde` (OK) và importer Kentucky ở `pipeline/src/pay_pipeline/schedules`, theo D-029. Khóa mã học khu giữ nguyên.
