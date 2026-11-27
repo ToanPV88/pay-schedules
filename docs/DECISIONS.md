@@ -2024,3 +2024,11 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **BoardDocs (`go.boarddocs.com`):** không tải được robots.txt. Điều khoản của Diligent (chủ BoardDocs) cấm robot, spider, scraper và công cụ thu thập tự động, nhưng không nói rõ có áp dụng cho trang công khai của từng học khu hay không. **Không thu thập** cho tới khi làm rõ.
 - **Simbli (`simbli.eboardsolutions.com`):** không có robots.txt ở tên miền chính (trả lỗi trang học khu). Chưa làm rõ điều khoản. **Không thu thập.**
 - **Kết luận:** chỉ EdJoin và BoardBook không bị robots.txt chặn. Thử nghiệm 50 học khu chỉ làm với EdJoin, giãn cách theo host như crawler hiện có, và chỉ sau khi người dùng đồng ý. BoardDocs và Simbli để lại.
+
+### Kết quả thử nghiệm EdJoin (D-156, 2026-11-27)
+
+- Đã thử 50 học khu CA lớn nhất còn thiếu 2026-27. EdJoin có điểm cuối JSON `/Home/LoadJobs`; tệp đính kèm nằm trong trang từng tin, ở link `UserDocuments` hoặc `edjoinprodstoragewest.blob.core.windows.net`.
+- Cách làm: 2 luồng, cách nhau 0,5 giây mỗi yêu cầu, tối đa 6 tin giáo viên mỗi học khu (236 trang tin, 688 tin giáo viên tìm thấy); chỉ đọc link, không tải tệp.
+- Kết quả: 46/50 học khu có tin; 13 có tệp đính kèm; 6 có tệp tên "salary schedule", trong đó 3 là bảng giáo viên (Elk Grove, Chino Valley, Saddleback). Khoảng 6%, bằng mức crawl website. Còn lại là bảng nhân viên khác (Fresno, Fontana, Lodi) hoặc không có tệp.
+- Link của 3 học khu này đã thêm vào `pipeline/sources/schedule-urls.csv`. Chino Valley là bảng 25-26, chưa chắc là 2026-27.
+- Kết luận: lợi ích thấp (3 học khu mỗi 50), không đáng làm hàng loạt. Giữ làm nguồn bổ sung theo yêu cầu.
