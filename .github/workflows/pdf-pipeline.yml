@@ -72,6 +72,7 @@ jobs:
       deadline: ${{ steps.key.outputs.deadline }}
       manual: ${{ steps.key.outputs.manual }}
       extra: ${{ steps.key.outputs.extra }}
+      extra_list: ${{ steps.key.outputs.extra_list }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -91,8 +92,13 @@ jobs:
             MANUAL_RELEASE=$(get manual_release "")
             REREAD_DRAFTS=$(get reread_drafts False)
             EXTRA_DOCS=$(get extra_docs False)
+            EXTRA_DOCS_LIST=$(get extra_docs_list "")
           fi
           # Tài liệu đã tải khi crawl phụ cấp và lương dạy thay (Release docs-stipend-*), D-131.
+          # Hợp đồng đã thu thập (D-155): danh sách nces_id,release,asset,sha256,url trên main; cùng đường
+          # chạy với extra_docs nhưng nguồn tài liệu là danh sách này thay vì Release docs-stipend-*.
+          [[ -z "${EXTRA_DOCS_LIST:-}" || "$EXTRA_DOCS_LIST" =~ ^pipeline/sources/[a-z0-9-]+\.csv$ ]] || { echo "::error::extra_docs_list sai"; exit 1; }
+          if [ -n "${EXTRA_DOCS_LIST:-}" ]; then EXTRA_DOCS=True; fi
           [[ "${EXTRA_DOCS:-False}" =~ ^(True|False)$ ]] || { echo "::error::extra_docs sai"; exit 1; }
           if [ "${EXTRA_DOCS:-False}" = True ] && { [ -n "${MANUAL_RELEASE:-}" ] || [ -n "${IDS_FILE:-}" ]; }; then
             echo "::error::extra_docs không dùng cùng manual_release hoặc ids_file"; exit 1
@@ -119,9 +125,9 @@ jobs:
             git merge-base --is-ancestor HEAD origin/main || { echo "::error::production chỉ từ main"; exit 1; }
           fi
           tag="docs-${TARGET}-$(date -u +%Y%m%d)-${RUN_ID}"
-          { echo "tag=$tag"; echo "deadline=$DEADLINE"; echo "manual=${MANUAL_RELEASE:-}"; echo "extra=${EXTRA_DOCS:-False}"; } >> "$GITHUB_OUTPUT"
+          { echo "tag=$tag"; echo "deadline=$DEADLINE"; echo "manual=${MANUAL_RELEASE:-}"; echo "extra=${EXTRA_DOCS:-False}"; echo "extra_list=${EXTRA_DOCS_LIST:-}"; } >> "$GITHUB_OUTPUT"
           [[ "${SEEDED_ONLY:-False}" =~ ^(True|False)$ ]] || { echo "::error::seeded_only sai"; exit 1; }
-          { echo "LIMIT=$LIMIT"; echo "RERUN=$RERUN"; echo "ONLY_STATE=$ONLY_STATE"; echo "SHARDS=$SHARDS"; echo "SEEDED_ONLY=${SEEDED_ONLY:-False}"; echo "IDS_FILE=${IDS_FILE:-}"; echo "REREAD_DRAFTS=${REREAD_DRAFTS:-False}"; echo "MANUAL_RELEASE=${MANUAL_RELEASE:-}"; echo "EXTRA_DOCS=${EXTRA_DOCS:-False}"; } >> "$GITHUB_ENV"
+          { echo "LIMIT=$LIMIT"; echo "RERUN=$RERUN"; echo "ONLY_STATE=$ONLY_STATE"; echo "SHARDS=$SHARDS"; echo "SEEDED_ONLY=${SEEDED_ONLY:-False}"; echo "IDS_FILE=${IDS_FILE:-}"; echo "REREAD_DRAFTS=${REREAD_DRAFTS:-False}"; echo "MANUAL_RELEASE=${MANUAL_RELEASE:-}"; echo "EXTRA_DOCS=${EXTRA_DOCS:-False}"; echo "EXTRA_DOCS_LIST=${EXTRA_DOCS_LIST:-}"; } >> "$GITHUB_ENV"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -139,6 +145,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$GITHUB_WORKSPACE/inputs/extra"
+          if [ -n "$EXTRA_DOCS_LIST" ]; then
+            python3 pipeline/scripts/contract_docs_csv.py "$EXTRA_DOCS_LIST" \
+              "$GITHUB_WORKSPACE/inputs/extra-docs.csv" "$GITHUB_WORKSPACE/inputs/extra-tags.txt" \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/docs-stipend-" --paginate --jq '.[].ref' \
             | sed 's#refs/tags/##' | sort > "$GITHUB_WORKSPACE/inputs/extra-tags.txt"
           while read -r tag; do
@@ -228,6 +240,7 @@ jobs:
       DEADLINE: ${{ needs.plan.outputs.deadline }}
       MANUAL_RELEASE: ${{ needs.plan.outputs.manual }}
       EXTRA_DOCS: ${{ needs.plan.outputs.extra }}
+      EXTRA_DOCS_LIST: ${{ needs.plan.outputs.extra_list }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
@@ -256,8 +269,14 @@ jobs:
         run: |
           while read -r tag; do
             mkdir -p "$GITHUB_WORKSPACE/manual/$tag"
-            gh release download "$tag" -R "$GITHUB_REPOSITORY" -p docs.tar -O "$RUNNER_TEMP/docs.tar" || continue
-            tar -xf "$RUNNER_TEMP/docs.tar" -C "$GITHUB_WORKSPACE/manual/$tag" --no-same-owner --no-same-permissions
+            if gh release download "$tag" -R "$GITHUB_REPOSITORY" -p docs.tar -O "$RUNNER_TEMP/docs.tar" --clobber; then
+              tar -xf "$RUNNER_TEMP/docs.tar" -C "$GITHUB_WORKSPACE/manual/$tag" --no-same-owner --no-same-permissions
+            elif [ -n "$EXTRA_DOCS_LIST" ]; then
+              # Release không có docs.tar (kho hợp đồng tập trung): tải từng tệp trong danh sách.
+              for f in $(awk -F, -v t="$tag/" 'NR>1 && index($2, t)==1 {print substr($2, length(t)+1)}' "$GITHUB_WORKSPACE/inputs/extra-docs.csv"); do
+                gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "$f" -D "$GITHUB_WORKSPACE/manual/$tag" --clobber || echo "::warning::không tải được $tag/$f"
+              done
+            fi
           done < "$GITHUB_WORKSPACE/inputs/extra-tags.txt"
       - name: Discover, fetch, classify
         working-directory: pipeline
