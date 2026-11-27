@@ -1982,3 +1982,21 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - Workflow không ghi D1; dữ liệu được nạp qua Contracts collect rồi Contracts import.
 - **Bản scan tìm qua OCR bìa (bổ sung D-152):** thêm 141 học khu, nhóm gom `webscan`.
 
+## D-154: Đường dẫn gõ sai: chuyển hướng thay vì 404
+
+- **Ngày:** 2026-11-27.
+- **Lý do:** Google Analytics (28 ngày) ghi 32 lượt xem trang 404 của 20 người. Người dùng thoát sau khoảng 1 giây.
+- **Các dạng đường dẫn gặp:**
+  - có dấu "/" ở cuối: `/california/strathmore-union-elementary/`, `/california/`;
+  - có hai dấu "/" liền nhau: `//about/`;
+  - mã bang thay cho tên bang: `/ca/...`;
+  - tên học khu thêm đuôi: `-school-district`, `-teacher-salary-schedule-2024`;
+  - tên học khu bị cắt: `/california/strathmore`.
+- **Cách sửa:**
+  - Dấu "/" ở cuối và hai dấu "/": guard chuyển 301 về đường dẫn sạch.
+  - Trang không có (`notFound`): đoán đường dẫn đúng, theo thứ tự:
+    1. mã bang → tên bang;
+    2. bỏ dần các đuôi thường gặp;
+    3. tên là phần đầu của đúng một học khu trong bang.
+  - Đoán chắc thì chuyển 301. Không chắc thì trả 404, kèm ô tìm kiếm điền sẵn chữ trong đường dẫn.
+

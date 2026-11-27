@@ -126,6 +126,7 @@ import {
   pairPath,
   parsePair,
 } from "./pairs";
+import { recoverPath, searchHint } from "./paths";
 import { latestSummaries, rankOf } from "./ranks";
 import { SECURITY_HEADERS } from "./security";
 import { verifyTurnstile } from "./turnstile";
@@ -340,9 +341,18 @@ async function page(
   return c.html(renderPage({ ...site(c), menuStates: states }, meta, body), status);
 }
 
-function notFound(c: Context<AppEnv>) {
+async function notFound(c: Context<AppEnv>) {
+  const url = new URL(c.req.url);
+  if (c.req.method === "GET" || c.req.method === "HEAD") {
+    // Mã bang, tên học khu thêm đuôi (D-154): đoán chắc thì chuyển về trang đúng.
+    const target = await recoverPath(c.env.DB, url.pathname);
+    if (target !== null && target !== url.pathname) {
+      c.header("Cache-Control", "public, max-age=86400");
+      return c.redirect(`${target}${url.search}`, 301);
+    }
+  }
   const meta = { title: pageTitle("Page not found"), noindex: true, script: true };
-  return page(c, meta, notFoundPage(), { control: NO_STORE }, 404);
+  return page(c, meta, notFoundPage(searchHint(url.pathname)), { control: NO_STORE }, 404);
 }
 
 /** Trang có tham số (máy tính, tìm kiếm) không nên được lập chỉ mục riêng. */

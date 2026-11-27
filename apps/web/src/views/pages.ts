@@ -359,10 +359,10 @@ ${results}`;
 
 // ---------------------------------------------------------------- lỗi
 
-export function notFoundPage(): Html {
+export function notFoundPage(hint = ""): Html {
   const form = searchForm({
     action: "/search",
-    query: "",
+    query: hint,
     label: "Find a school district by name, city or county",
   });
   return html`<h1>Page not found</h1>
