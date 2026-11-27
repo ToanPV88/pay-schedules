@@ -12,9 +12,11 @@
  * 2. Chuẩn hoá tham số: tham số mà trang không dùng (vd. ?x=1, utm_*, fbclid) làm trượt cache và bắt
  *    D1 chạy lại. Gặp thì chuyển 301 về địa chỉ chỉ còn tham số hợp lệ; bản chuyển hướng được cache.
  */
+
 import type { Context, Next } from "hono";
 import { NO_STORE } from "./cache";
 import { type AppEnv, type Env, isProduction, type RateLimiter } from "./env";
+import { cleanPath } from "./paths";
 
 /** Tham số mỗi đường dẫn dùng. So theo thứ tự, mẫu đầu tiên khớp thắng. */
 const ALLOWED_PARAMS: [RegExp, readonly string[]][] = [
@@ -179,6 +181,12 @@ export async function guard(c: Context<AppEnv>, next: Next): Promise<Response | 
     return c.text("Too many requests. Please wait a minute and try again.", 429);
   }
   if (c.req.method === "GET" || c.req.method === "HEAD") {
+    // "/california/" và "//about" (D-154): một dạng đường dẫn cho mỗi trang.
+    const clean = cleanPath(url.pathname);
+    if (clean !== null) {
+      c.header("Cache-Control", "private, max-age=3600");
+      return c.redirect(`${clean}${url.search}`, 301);
+    }
     const target = canonicalSearch(url);
     if (target !== null) {
       // Chỉ trình duyệt lưu; không để bộ nhớ đệm dùng chung giữ phản hồi chuyển hướng (D-124).
