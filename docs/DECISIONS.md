@@ -2015,3 +2015,12 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - Release có `docs.tar` thì tải gói; Release không có (kho MA) thì tải từng tệp trong danh sách.
 - **Giới hạn đã biết:** học khu đã có bảng đăng cũ chỉ vào hàng đợi khi tới hạn; cần chạy `unpublish` với `DUE_IDS` cho nhóm này.
 - **Đối chiếu site thật (2026-11-27, 274 học khu):** 97 đã có bảng 2026-27 hoặc 2027-28; 177 chưa (116 hợp đồng đã đọc ra bảng năm cũ hoặc không ra bảng, 18 đã đọc ra 2026-27 nhưng chưa lên site, 43 chưa qua pipeline).
+
+## D-156: Kiểm tra robots.txt và điều khoản của EdJoin và cổng họp hội đồng
+
+- **Ngày:** 2026-11-27. Mục đích: tìm bảng lương 2026-27 cho học khu còn thiếu (kế hoạch bước 2 và 3).
+- **EdJoin (`edjoin.org`):** robots.txt chỉ có `Allow: /` cho mọi máy; không có Disallow hay Crawl-delay. Không tìm thấy trang điều khoản sử dụng (mọi đường dẫn thử đều 404); chính sách riêng tư không có điều khoản về robot hay thu thập tự động. Danh sách việc làm tải bằng JavaScript nên cần đọc yêu cầu mạng của trang trước khi thử 50 học khu.
+- **BoardBook (`boardbook.org`):** robots.txt chỉ có dòng Sitemap, không hạn chế gì. Chưa đọc được điều khoản.
+- **BoardDocs (`go.boarddocs.com`):** không tải được robots.txt. Điều khoản của Diligent (chủ BoardDocs) cấm robot, spider, scraper và công cụ thu thập tự động, nhưng không nói rõ có áp dụng cho trang công khai của từng học khu hay không. **Không thu thập** cho tới khi làm rõ.
+- **Simbli (`simbli.eboardsolutions.com`):** không có robots.txt ở tên miền chính (trả lỗi trang học khu). Chưa làm rõ điều khoản. **Không thu thập.**
+- **Kết luận:** chỉ EdJoin và BoardBook không bị robots.txt chặn. Thử nghiệm 50 học khu chỉ làm với EdJoin, giãn cách theo host như crawler hiện có, và chỉ sau khi người dùng đồng ý. BoardDocs và Simbli để lại.
