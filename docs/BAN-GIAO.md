@@ -75,7 +75,7 @@ Các loại lương khác (Công đoạn 11), lúc 2026-11-24:
 ### Bảng lương từ hợp đồng đã thu thập (D-155)
 
 - Dành cho session dữ liệu; session hợp đồng không sửa `pdf-pipeline-run.json` và không đẩy nhánh chạy.
-- Danh sách 61 hợp đồng chưa đọc: `pipeline/sources/contracts-unread-2026-27.csv` (danh sách đầy đủ 274 học khu: `contracts-2026-27.csv`).
+- Danh sách 43 hợp đồng chưa đọc: `pipeline/sources/contracts-unread-2026-27.csv` (danh sách đầy đủ 274 học khu: `contracts-2026-27.csv`).
 - Cách chạy: đặt `"extra_docs_list": "pipeline/sources/contracts-unread-2026-27.csv"` trong `pdf-pipeline-run.json`
   rồi đẩy nhánh chạy như thường lệ. Học khu đã có bảng đăng cũ cần `unpublish` với `DUE_IDS` trước để vào hàng đợi.
 

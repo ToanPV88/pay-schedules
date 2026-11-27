@@ -2007,10 +2007,11 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Lý do:** 274 học khu chưa có bảng 2026-27 đã có hợp đồng giáo viên hết hạn từ 2027-06-30 trở đi. Phụ lục lương của hợp đồng nhiều năm thường có bảng của năm sau.
 - **Đo trước khi làm:**
   - 213 trong 274 hợp đồng đã đi qua pipeline đọc PDF: 88 đã đọc ra bảng 2026-27, khoảng 125 chỉ ra bảng năm cũ hoặc không ra bảng.
-  - 61 hợp đồng chưa qua pipeline (Release `docs-contract-*`, `docs-stipend-*` và MA). Đây là phần mới thật, nằm trong `pipeline/sources/contracts-unread-2026-27.csv` (51 CA, 3 CT, 2 IL, 1 OK, NM, WA, MO, MA).
+  - 61 hợp đồng chưa qua pipeline; đối chiếu site thật (2026-11-27) cho thấy 18 học khu đã có 2026-27, còn 43 chưa. 43 hợp đồng này là phần mới thật, nằm trong `pipeline/sources/contracts-unread-2026-27.csv`.
   - Hợp đồng đã đọc không đọc lại: pipeline bỏ qua tài liệu cùng URL và sha256 (trạng thái `unchanged`).
 - **Cách làm:**
   - Khóa mới `extra_docs_list` trong tệp cấu hình chạy (đường dẫn `pipeline/sources/<tên>.csv`, cột `nces_id,release,asset,sha256,url`). Đặt khóa này thì `extra_docs` tự bật.
   - `pipeline/scripts/contract_docs_csv.py` đổi danh sách thành `nces_id,file,url` cho `pdf-gather --manual`, kèm danh sách Release.
   - Release có `docs.tar` thì tải gói; Release không có (kho MA) thì tải từng tệp trong danh sách.
 - **Giới hạn đã biết:** học khu đã có bảng đăng cũ chỉ vào hàng đợi khi tới hạn; cần chạy `unpublish` với `DUE_IDS` cho nhóm này.
+- **Đối chiếu site thật (2026-11-27, 274 học khu):** 97 đã có bảng 2026-27 hoặc 2027-28; 177 chưa (116 hợp đồng đã đọc ra bảng năm cũ hoặc không ra bảng, 18 đã đọc ra 2026-27 nhưng chưa lên site, 43 chưa qua pipeline).
