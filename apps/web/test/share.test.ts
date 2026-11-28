@@ -27,6 +27,13 @@ describe("thẻ chia sẻ mạng xã hội", () => {
     expect(html).toContain('<link rel="manifest" href="/site.webmanifest">');
   });
 
+  it("có thẻ xác nhận tên miền Pinterest", async () => {
+    const html = await page("/");
+    expect(html).toContain(
+      '<meta name="p:domain_verify" content="a98caed311428dc5d23c416d6312b599">',
+    );
+  });
+
   it("trang không có địa chỉ chuẩn thì không có og:url", async () => {
     const html = await page("/search?q=x");
     expect(html).not.toContain('property="og:url"');

@@ -155,6 +155,7 @@ export function renderPage(site: Site, meta: PageMeta, body: Html): Html {
 <meta name="robots" content="${robots}">
 <title>${meta.title}</title>
 ${head}${share}<meta name="theme-color" content="#9f224e">
+<meta name="p:domain_verify" content="a98caed311428dc5d23c416d6312b599">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
