@@ -1,0 +1,264 @@
+{
+ "release_prefix": "src-employers-pilot",
+ "description": "Pilot police/fire: link do nhà nghiên cứu cung cấp",
+ "files": [
+  {
+   "name": "tx-city-of-houston-34101cb2f3.html",
+   "url": "https://www.hpdcareer.com/benefits.html",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "tx-city-of-houston-087b8eee6f.html",
+   "url": "https://www.houstontx.gov/fire/careers/compensation",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "ca-city-of-los-angeles-a78f24a021.html",
+   "url": "https://www.joinlapd.com/salary-and-benefits",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "ca-city-of-los-angeles-71fce5151f.html",
+   "url": "https://cao.lacity.gov/content/MOUs/MOU.cfm",
+   "optional": true,
+   "note": "CBA_MOU"
+  },
+  {
+   "name": "ca-city-of-los-angeles-d768aefae2.html",
+   "url": "https://www.joinlafd.org/salary-and-benefits",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "ny-city-of-new-york-29d3eb4695.html",
+   "url": "https://nypdrecruit.com/pages/police-officer-salary-benefits",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "ny-city-of-new-york-9d9b027021.html",
+   "url": "https://www.joinfdny.com/careers/firefighter/",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "il-city-of-chicago-c148665a98.pdf",
+   "url": "https://directives.chicagopolice.org/forms/CPD-61.400.pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "il-city-of-chicago-68ab31f79e.html",
+   "url": "https://www.chicago.gov/city/en/depts/cfd/supp_info/CFD_Job_Reqs.html",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "az-city-of-phoenix-cb1f8dff98.html",
+   "url": "https://www.phoenix.gov/administration/departments/hr/careers/job-descriptions.html",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "az-city-of-phoenix-993eec203a.html",
+   "url": "https://www.phoenix.gov/police/joinphxpd/salary-and-benefits-summary",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "pa-city-of-philadelphia-8057fd550b.html",
+   "url": "https://joinphillypd.com/becoming-an-officer/salary-benefits/",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "pa-city-of-philadelphia-e89e45febf.html",
+   "url": "https://www.phila.gov/services/working-jobs/city-jobs-and-internships/join-the-fire-department/become-a-firefighter/",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "tx-city-of-san-antonio-c0ec5e2c98.html",
+   "url": "https://www.sa.gov/Directory/Departments/SAPD/About/Careers/Benefits/SAPD-Pay-Scales",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "tx-city-of-san-antonio-1390bc7c89.html",
+   "url": "https://www.sa.gov/Directory/Departments/SAFD/Recruiting/Wages-Benefits",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "ca-city-of-san-diego-d339fa4938.pdf",
+   "url": "https://www.sandiego.gov/sites/default/files/sdpd_pay_scale.pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "ca-city-of-san-diego-c7cb463c0e.html",
+   "url": "https://www.sandiego.gov/fire/careers/faq",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "tx-city-of-dallas-3636b7deb5.pdf",
+   "url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/26-2991A%20Attachment%20B.pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "tx-city-of-dallas-6186273207.pdf",
+   "url": "https://dallascityhall.com/departments/humanresources/Salary%20Schedule/Police%20Pay%20Schedule%202026.pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "tx-city-of-dallas-b34ad32cc5.pdf",
+   "url": "https://dallascityhall.com/departments/humanresources/DCH%20Documents/Compensation/Uniform%20Fire%20Rescue%20Pay%20Schedule%20(Oct2026).pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "tx-city-of-dallas-4add60d4db.pdf",
+   "url": "https://dallascityhall.com/departments/humanresources/Salary%20Schedule/Fire%20Rescue%20Pay%20Schedule%202026.pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "tx-city-of-austin-f799158164.html",
+   "url": "https://www.austintexas.gov/police-recruiting/pay-benefits",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "fl-city-of-jacksonville-56b1893594.html",
+   "url": "https://www.jaxsheriff.org/Careers/Police-Officer.aspx",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "tx-city-of-fort-worth-c9b7385905.pdf",
+   "url": "https://joinfwpd.com/wp-content/uploads/2025/06/fy25-28-police-pay-table.pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "oh-city-of-columbus-d1dd011011.html",
+   "url": "https://www.columbus.gov/Government/Jobs/Police-Officer-Recruitment/Becoming-a-Police-Officer/Salary",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "oh-city-of-columbus-5a7530fb64.html",
+   "url": "https://www.columbus.gov/Government/Jobs/Firefighter-Jobs/Selection-Process",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "nc-city-of-charlotte-058f82909b.html",
+   "url": "https://charlottepolicejobs.org/careers/salary-benefits/",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "nc-city-of-charlotte-51bffac36e.pdf",
+   "url": "https://www.charlottenc.gov/files/sharedassets/city/v/1/city-government/departments/documents/budget/fy2026/fy2026-proposed-budget.pdf",
+   "optional": true,
+   "note": "BUDGET_APPENDIX"
+  },
+  {
+   "name": "in-city-of-indianapolis-b8eeab891d.html",
+   "url": "https://www.indy.gov/activity/become-a-firefighter",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "ca-city-and-county-of-san-francisco-fbdd54be51.html",
+   "url": "https://careers.sf.gov/classifications/?classCode=Q002",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "ca-city-and-county-of-san-francisco-98179a540a.html",
+   "url": "https://careers.sf.gov/classifications/?classCode=H002",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "wa-city-of-seattle-2fe14bf599.html",
+   "url": "https://seattlepolicejobs.com/faq/",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "wa-city-of-seattle-8de569270f.html",
+   "url": "https://www.seattle.gov/fire/jobs-and-opportunities/benefits",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "co-city-and-county-of-denver-effae794ab.html",
+   "url": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Police-Department/Jobs/Denver-Police-Recruitment/Salary-Benefits",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "co-city-and-county-of-denver-254c09f57e.pdf",
+   "url": "https://www.denvergov.org/files/assets/public/v/1/civil-service-commission/documents/informational-booklet/new-emt-amp-fd-9.21.2026/entry-level-firefighter-informational-booklet-9.21.2026.pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "tn-metropolitan-government-of-nashville-and-c251fd6b9e.html",
+   "url": "https://joinmnpd.com/salary-benefits/",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "ok-city-of-oklahoma-city-e4b70ba8ef.html",
+   "url": "https://joinokcpd.com/contact",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "nv-las-vegas-metropolitan-police-department-1fffe4c016.pdf",
+   "url": "https://cdn.prod.website-files.com/685ebb6c36423b4e73933fcb/68b99992fc4d296fcc35e6d6_Pay-Scale-PPA-Schedule-070124-063025.pdf",
+   "optional": true,
+   "note": "UNION_WAGE_PAGE"
+  },
+  {
+   "name": "tn-city-of-memphis-99c34e074f.pdf",
+   "url": "https://totalrewards.memphistn.gov/wp-content/uploads/2026/01/CityOfMemphis-HumanResources_PayPlan_2026.pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "ky-louisville-jefferson-county-metro-govern-d872b2ba12.pdf",
+   "url": "https://www.lmpd.gov/DocumentCenter/View/438/LMPD-Officer-Pay-Rate-PDF",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "nm-city-of-albuquerque-835be3acfe.pdf",
+   "url": "https://www.cabq.gov/humanresources/documents/class-compensation/fy27-pd-series.pdf/@@download/file/FY27%20PD%20Series.pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "nm-city-of-albuquerque-dc2cc1b3c1.pdf",
+   "url": "https://www.cabq.gov/humanresources/documents/class-compensation/fy26_fd-bargaining.pdf/@@download/file/FY26_FD%20Bargaining.pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  },
+  {
+   "name": "az-city-of-tucson-b39c0f52d5.pdf",
+   "url": "https://www.tucsonaz.gov/files/sharedassets/public/v/1/hr/classification-and-compensation/fy-2025-compensation-plan_05222024_final.pdf",
+   "optional": true,
+   "note": "PAY_PLAN"
+  }
+ ]
+}

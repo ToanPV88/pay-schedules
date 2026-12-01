@@ -1,0 +1,698 @@
+{
+ "targets": [
+  {
+   "file": "tx-city-of-houston-34101cb2f3.html",
+   "url": "https://www.hpdcareer.com/benefits.html",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TX/city-of-houston"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "effective July 2026",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "tx-city-of-houston-087b8eee6f.html",
+   "url": "https://www.houstontx.gov/fire/careers/compensation",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TX/city-of-houston"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "Beginning 07/01/2026",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "ca-city-of-los-angeles-a78f24a021.html",
+   "url": "https://www.joinlapd.com/salary-and-benefits",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "CA/city-of-los-angeles"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "ca-city-of-los-angeles-71fce5151f.html",
+   "url": "https://cao.lacity.gov/content/MOUs/MOU.cfm",
+   "shared": true,
+   "document_type": "CBA_MOU",
+   "employers": [
+    "CA/city-of-los-angeles"
+   ],
+   "occupations": [
+    "firefighters",
+    "police"
+   ],
+   "effective": "7/23-6/27",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "ca-city-of-los-angeles-d768aefae2.html",
+   "url": "https://www.joinlafd.org/salary-and-benefits",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "CA/city-of-los-angeles"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "ny-city-of-new-york-29d3eb4695.html",
+   "url": "https://nypdrecruit.com/pages/police-officer-salary-benefits",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "NY/city-of-new-york"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "ny-city-of-new-york-9d9b027021.html",
+   "url": "https://www.joinfdny.com/careers/firefighter/",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "NY/city-of-new-york"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "il-city-of-chicago-c148665a98.pdf",
+   "url": "https://directives.chicagopolice.org/forms/CPD-61.400.pdf",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "IL/city-of-chicago"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "January - December 2026",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "il-city-of-chicago-68ab31f79e.html",
+   "url": "https://www.chicago.gov/city/en/depts/cfd/supp_info/CFD_Job_Reqs.html",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "IL/city-of-chicago"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "as of January 1, 2026",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "az-city-of-phoenix-cb1f8dff98.html",
+   "url": "https://www.phoenix.gov/administration/departments/hr/careers/job-descriptions.html",
+   "shared": true,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "AZ/city-of-phoenix"
+   ],
+   "occupations": [
+    "firefighters",
+    "police"
+   ],
+   "effective": "effective 7/6/26",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "az-city-of-phoenix-993eec203a.html",
+   "url": "https://www.phoenix.gov/police/joinphxpd/salary-and-benefits-summary",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "AZ/city-of-phoenix"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "pa-city-of-philadelphia-8057fd550b.html",
+   "url": "https://joinphillypd.com/becoming-an-officer/salary-benefits/",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "PA/city-of-philadelphia"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "pa-city-of-philadelphia-e89e45febf.html",
+   "url": "https://www.phila.gov/services/working-jobs/city-jobs-and-internships/join-the-fire-department/become-a-firefighter/",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "PA/city-of-philadelphia"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "tx-city-of-san-antonio-c0ec5e2c98.html",
+   "url": "https://www.sa.gov/Directory/Departments/SAPD/About/Careers/Benefits/SAPD-Pay-Scales",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TX/city-of-san-antonio"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "tx-city-of-san-antonio-1390bc7c89.html",
+   "url": "https://www.sa.gov/Directory/Departments/SAFD/Recruiting/Wages-Benefits",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TX/city-of-san-antonio"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "",
+   "pay_basis_seen": "monthly",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "ca-city-of-san-diego-d339fa4938.pdf",
+   "url": "https://www.sandiego.gov/sites/default/files/sdpd_pay_scale.pdf",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "CA/city-of-san-diego"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "As of July 1, 2022",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "ca-city-of-san-diego-c7cb463c0e.html",
+   "url": "https://www.sandiego.gov/fire/careers/faq",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "CA/city-of-san-diego"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "",
+   "pay_basis_seen": "monthly",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "tx-city-of-dallas-3636b7deb5.pdf",
+   "url": "https://dallascityhall.com/government/citymanager/Documents/Council%20Materials/26-2991A%20Attachment%20B.pdf",
+   "shared": true,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TX/city-of-dallas"
+   ],
+   "occupations": [
+    "firefighters",
+    "police"
+   ],
+   "effective": "Effective October 1, 2026",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "tx-city-of-dallas-6186273207.pdf",
+   "url": "https://dallascityhall.com/departments/humanresources/Salary%20Schedule/Police%20Pay%20Schedule%202026.pdf",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TX/city-of-dallas"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "Effective January 1, 2026",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "tx-city-of-dallas-b34ad32cc5.pdf",
+   "url": "https://dallascityhall.com/departments/humanresources/DCH%20Documents/Compensation/Uniform%20Fire%20Rescue%20Pay%20Schedule%20(Oct2026).pdf",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TX/city-of-dallas"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "Effective October 1, 2026",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "tx-city-of-dallas-4add60d4db.pdf",
+   "url": "https://dallascityhall.com/departments/humanresources/Salary%20Schedule/Fire%20Rescue%20Pay%20Schedule%202026.pdf",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TX/city-of-dallas"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "Effective January 1, 2026",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "tx-city-of-austin-f799158164.html",
+   "url": "https://www.austintexas.gov/police-recruiting/pay-benefits",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TX/city-of-austin"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "fl-city-of-jacksonville-56b1893594.html",
+   "url": "https://www.jaxsheriff.org/Careers/Police-Officer.aspx",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "FL/city-of-jacksonville"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "effective October 2026",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "tx-city-of-fort-worth-c9b7385905.pdf",
+   "url": "https://joinfwpd.com/wp-content/uploads/2025/06/fy25-28-police-pay-table.pdf",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TX/city-of-fort-worth"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "FY 2025, FY 2026 (1/1/2026), FY 2027 (1/1/2027), FY 2028 (1/1/2028)",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "oh-city-of-columbus-d1dd011011.html",
+   "url": "https://www.columbus.gov/Government/Jobs/Police-Officer-Recruitment/Becoming-a-Police-Officer/Salary",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "OH/city-of-columbus"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "2025 Pay Scale",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "oh-city-of-columbus-5a7530fb64.html",
+   "url": "https://www.columbus.gov/Government/Jobs/Firefighter-Jobs/Selection-Process",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "OH/city-of-columbus"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "Effective November 1, 2025",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "nc-city-of-charlotte-058f82909b.html",
+   "url": "https://charlottepolicejobs.org/careers/salary-benefits/",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "NC/city-of-charlotte"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "as of 7/4/2026 (FY27)",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "nc-city-of-charlotte-51bffac36e.pdf",
+   "url": "https://www.charlottenc.gov/files/sharedassets/city/v/1/city-government/departments/documents/budget/fy2026/fy2026-proposed-budget.pdf",
+   "shared": true,
+   "document_type": "BUDGET_APPENDIX",
+   "employers": [
+    "NC/city-of-charlotte"
+   ],
+   "occupations": [
+    "firefighters",
+    "police"
+   ],
+   "effective": "FY2026",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "in-city-of-indianapolis-b8eeab891d.html",
+   "url": "https://www.indy.gov/activity/become-a-firefighter",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "IN/city-of-indianapolis"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "2026 Figures",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "ca-city-and-county-of-san-francisco-fbdd54be51.html",
+   "url": "https://careers.sf.gov/classifications/?classCode=Q002",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "CA/city-and-county-of-san-francisco"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "Effective: Jul 01, 2026",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "ca-city-and-county-of-san-francisco-98179a540a.html",
+   "url": "https://careers.sf.gov/classifications/?classCode=H002",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "CA/city-and-county-of-san-francisco"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "Effective: Jul 01, 2026",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "wa-city-of-seattle-2fe14bf599.html",
+   "url": "https://seattlepolicejobs.com/faq/",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "WA/city-of-seattle"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "four 10-hour days each week",
+   "method": "seed"
+  },
+  {
+   "file": "wa-city-of-seattle-8de569270f.html",
+   "url": "https://www.seattle.gov/fire/jobs-and-opportunities/benefits",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "WA/city-of-seattle"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "approximately eight 24-hour shifts per month",
+   "method": "seed"
+  },
+  {
+   "file": "co-city-and-county-of-denver-effae794ab.html",
+   "url": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Police-Department/Jobs/Denver-Police-Recruitment/Salary-Benefits",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "CO/city-and-county-of-denver"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "2026",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "ten-hour shifts with three consecutive days off",
+   "method": "seed"
+  },
+  {
+   "file": "co-city-and-county-of-denver-254c09f57e.pdf",
+   "url": "https://www.denvergov.org/files/assets/public/v/1/civil-service-commission/documents/informational-booklet/new-emt-amp-fd-9.21.2026/entry-level-firefighter-informational-booklet-9.21.2026.pdf",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "CO/city-and-county-of-denver"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "Effective 7/1/2026; Effective 1/1/2027; Effective 7/1/2027",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "rotating schedule with an average of forty-eight (48) hours per week",
+   "method": "seed"
+  },
+  {
+   "file": "tn-metropolitan-government-of-nashville-and-c251fd6b9e.html",
+   "url": "https://joinmnpd.com/salary-benefits/",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TN/metropolitan-government-of-nashville-and-davidson-county"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "Effective July 1, 2026",
+   "pay_basis_seen": "annual",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "ok-city-of-oklahoma-city-e4b70ba8ef.html",
+   "url": "https://joinokcpd.com/contact",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "OK/city-of-oklahoma-city"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "Fiscal Year 24/25",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "eight days on with six days off",
+   "method": "seed"
+  },
+  {
+   "file": "nv-las-vegas-metropolitan-police-department-1fffe4c016.pdf",
+   "url": "https://cdn.prod.website-files.com/685ebb6c36423b4e73933fcb/68b99992fc4d296fcc35e6d6_Pay-Scale-PPA-Schedule-070124-063025.pdf",
+   "shared": false,
+   "document_type": "UNION_WAGE_PAGE",
+   "employers": [
+    "NV/las-vegas-metropolitan-police-department-lvmpd"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "Effective 07/01/24-06/30/25 (3% COLA)",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "tn-city-of-memphis-99c34e074f.pdf",
+   "url": "https://totalrewards.memphistn.gov/wp-content/uploads/2026/01/CityOfMemphis-HumanResources_PayPlan_2026.pdf",
+   "shared": true,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "TN/city-of-memphis"
+   ],
+   "occupations": [
+    "firefighters",
+    "police"
+   ],
+   "effective": "FY26; Effective July 1, 2025",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "ky-louisville-jefferson-county-metro-govern-d872b2ba12.pdf",
+   "url": "https://www.lmpd.gov/DocumentCenter/View/438/LMPD-Officer-Pay-Rate-PDF",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "KY/louisville-jefferson-county-metro-government"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "Scale for 7/1/26 to 6/30/27",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "nm-city-of-albuquerque-835be3acfe.pdf",
+   "url": "https://www.cabq.gov/humanresources/documents/class-compensation/fy27-pd-series.pdf/@@download/file/FY27%20PD%20Series.pdf",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "NM/city-of-albuquerque"
+   ],
+   "occupations": [
+    "police"
+   ],
+   "effective": "FY27 (10.03.26)",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  },
+  {
+   "file": "nm-city-of-albuquerque-dc2cc1b3c1.pdf",
+   "url": "https://www.cabq.gov/humanresources/documents/class-compensation/fy26_fd-bargaining.pdf/@@download/file/FY26_FD%20Bargaining.pdf",
+   "shared": false,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "NM/city-of-albuquerque"
+   ],
+   "occupations": [
+    "firefighters"
+   ],
+   "effective": "FY26 (Revised 9.30.2025)",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "Firefighter 1C - 56 HR",
+   "method": "seed"
+  },
+  {
+   "file": "az-city-of-tucson-b39c0f52d5.pdf",
+   "url": "https://www.tucsonaz.gov/files/sharedassets/public/v/1/hr/classification-and-compensation/fy-2025-compensation-plan_05222024_final.pdf",
+   "shared": true,
+   "document_type": "PAY_PLAN",
+   "employers": [
+    "AZ/city-of-tucson"
+   ],
+   "occupations": [
+    "firefighters",
+    "police"
+   ],
+   "effective": "City of Tucson FY2025 Effective June 30, 2024",
+   "pay_basis_seen": "mixed",
+   "hours_basis_text": "",
+   "method": "seed"
+  }
+ ]
+}
