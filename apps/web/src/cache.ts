@@ -17,6 +17,12 @@ export const NO_STORE = "no-store";
 /** Tin tuyển dụng đổi mỗi ngày (D-135): cache ở edge tối đa 1 giờ. */
 export const JOBS_CACHE = "public, max-age=300, s-maxage=3600";
 
+/**
+ * Trang theo ngành và Employer Hub (D-166): chưa có hàng chờ xóa cache theo employer (Phase 1), nên
+ * edge chỉ giữ 1 giờ để dữ liệu mới publish hiện ra trong vòng một giờ mà không cần xóa cache.
+ */
+export const OCCUPATION_CACHE = "public, max-age=300, s-maxage=3600, stale-while-revalidate=600";
+
 export const TAG_ALL = "pages";
 export const TAG_HOME = "home";
 export const TAG_SITEMAP = "sitemap";
@@ -25,6 +31,10 @@ export const TAG_JOBS = "jobs";
 
 export function districtTag(id: number): string {
   return `district-${id}`;
+}
+
+export function occupationTag(slug: string): string {
+  return `occupation-${slug}`;
 }
 
 export function stateTag(code: string): string {

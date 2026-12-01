@@ -31,6 +31,14 @@ export type Env = {
   ADSENSE_CLIENT?: string;
   /** "true": bật trang /insights (D-136). */
   INSIGHTS_ENABLED?: string;
+  /**
+   * "true": bật route đa ngành: /teachers, /police, /firefighters, /employers/... và
+   * /sitemap-occupations.xml (D-166). Production để tắt tới khi chủ dự án duyệt; tắt thì các đường
+   * dẫn này trả 404 như trước.
+   */
+  OCCUPATION_ROUTES?: string;
+  /** "true": menu mới theo nhóm ngành (Education, Public Safety...). Đổi HTML mọi trang (D-166). */
+  NAV_V2?: string;
   /** Bí mật: key USAJOBS Search API và email đã đăng ký key (gửi trong User-Agent). */
   USAJOBS_API_KEY?: string;
   USAJOBS_EMAIL?: string;
@@ -64,6 +72,14 @@ export function reportsEnabled(env: Env): boolean {
 
 export function jobsEnabled(env: Env): boolean {
   return env.JOBS_ENABLED === "true";
+}
+
+export function occupationRoutesEnabled(env: Env): boolean {
+  return env.OCCUPATION_ROUTES === "true";
+}
+
+export function navV2Enabled(env: Env): boolean {
+  return env.NAV_V2 === "true";
 }
 
 export function insightsEnabled(env: Env): boolean {

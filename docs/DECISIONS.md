@@ -2108,3 +2108,52 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Dùng:** 291 học khu (khoảng 0,5 triệu học sinh), ghi chú "D-165". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201f.csv`.
 - **Kết quả D-163 và D-164 (đã soát):** 67 + 19 bảng đăng, 65 + 26 chờ duyệt. 3 bảng nghi vấn (Springtown TX, Portsmouth NH, Halifax NC), chờ chủ dự án quyết định.
 
+
+## D-166: Nền tảng đa ngành (Phase 0): chỉ thêm bảng, employer ngoài học khu có bảng riêng
+
+- **Ngày:** 2026-12-01. Chủ dự án duyệt hướng mở rộng đa ngành và 12 yêu cầu bổ sung cùng ngày; thiết kế đầy đủ ở `docs/MULTI-OCCUPATION.md`.
+- **Kiểm tra khóa ngoại (yêu cầu 4)**, trên schema thật sau 19 migration (`PRAGMA foreign_key_list`):
+  - `lanes`, `steps`, `stipends` chỉ trỏ `schedules(id)` (ON DELETE CASCADE); `cells` trỏ `schedules`, `steps`, `lanes` bằng khóa kép (D-012). Ba bảng này không biết gì về học khu.
+  - Chỗ chặn employer ngoài học khu nằm ở chính `schedules`: `district_id NOT NULL REFERENCES districts`, CHECK `pay_basis IN ('annual','monthly','hourly','daily')` (thiếu weekly, biweekly, semimonthly, stipend), CHECK `school_year` dạng `YYYY-YY`, khóa published duy nhất theo `district_id`.
+  - Sửa các ràng buộc đó cần dựng lại `schedules` (SQLite không ALTER được CHECK/NOT NULL). Đã thử trên SQLite 3.53: `DROP TABLE schedules` làm `cells` từ 1 dòng về 0 dòng, kể cả khi `defer_foreign_keys = ON`, vì ba bảng con có ON DELETE CASCADE. D1 không cho tắt `foreign_keys`. **Không dựng lại `schedules`.**
+- **Quyết định:** migration `0020_multi_occupation.sql` chỉ `CREATE TABLE`/`CREATE TRIGGER`/`INSERT`; không ALTER hay DROP bảng cũ. Employer ngoài học khu dùng bảng mới (`rate_schedules`, `pay_rates`); học khu giữ `districts` + `schedules`. Các bảng đã có tiền lệ tách riêng (`pay_tables` D-065, `nurse_tables` D-128).
+- **Cũng không làm:** thêm cột có khóa ngoại vào `source_documents` (ALTER ADD COLUMN ... REFERENCES không DROP COLUMN lại được); dùng bảng nối `source_document_employers`.
+- **Hoàn tác:** `packages/db/rollback/0020_down.sql` (ngoài thư mục migrations để wrangler không áp dụng), sao lưu bằng `scripts/d1-backup.sh`. Test `rollback.test.ts` chạy rollback rồi áp dụng lại 0020: bảng mới biến mất, dữ liệu giáo viên nguyên vẹn, backfill chạy lại được.
+
+## D-167: Employer là trung tâm của pipeline; mã định danh `uid` bất biến; Employer Hub
+
+- **Ngày:** 2026-12-01.
+- `employers`: `id` AUTOINCREMENT (không dùng lại), `uid` công khai bất biến (`emp-sd-<mã NCES>` cho học khu; `emp-<loại>-<mã nguồn>` cho đơn vị khác), `kind` ∈ `employer_types`, `district_id` liên kết 1:1 với học khu, `active` (ngừng hoạt động đặt 0, không xóa). Trigger chặn đổi `id`, `uid`, `kind`.
+- **Backfill và đồng bộ:** mỗi học khu có một employer. Ba trigger trên `districts` (AFTER INSERT, AFTER UPDATE, BEFORE DELETE) giữ `employers` khớp khi `import-districts` ghi (câu SQL của pipeline NCES giữ nguyên; test đã thử đường `INSERT ... ON CONFLICT DO UPDATE`). Xóa học khu thì xóa employer đi kèm; nếu employer đã có dữ liệu thì khóa ngoại chặn việc xóa.
+- **Pipeline theo employer:** `employer_pipeline`, `employer_document_candidates` (method thêm `seed`), `source_document_employers` song song với các bảng `district_*`, không thay chúng. Pipeline giáo viên tiếp tục chạy trên `district_*` (yêu cầu 12).
+- **Employer Hub** `/employers/{bang}/{employer}`: liệt kê ngành có dữ liệu đủ cổng và link trang giáo viên cũ. `noindex`, không vào sitemap cho tới khi có dữ liệu đủ khác biệt (với học khu, nội dung trùng trang học khu).
+
+## D-168: Job Classification: ánh xạ chức danh → ngành, máy chỉ đề xuất
+
+- **Ngày:** 2026-12-01.
+- `job_classifications` định danh theo (employer, chức danh, grade, lane); `lane_raw` chỉ điền khi lane quyết định ngành. `classification_occupations` ánh xạ nhiều-nhiều, trạng thái `proposed|confirmed|rejected`.
+- Trang ngành chỉ dùng dòng `confirmed` (`getEmployerSchedules` lọc ở truy vấn, có test). `pipeline/.../employers/classify.py`: danh sách chức danh khớp tuyệt đối (sau khi bỏ cấp I/II/III) tự `confirmed` với `rule = exact-title`; mọi khớp theo từ khóa chỉ là `proposed`; chức danh hỗ trợ (clerk, dispatcher, inspector, corrections...) không được đề xuất. Không dùng mô hình AI (D-022).
+- Dòng lương phải cùng employer với chức danh và bảng lương của nó: khóa ngoại kép `(schedule_id, employer_id)` và `(classification_id, employer_id)`; test thử chèn chéo employer bị từ chối.
+
+## D-169: `pay_basis` ở cấp dòng lương, điều kiện quy đổi lưu cùng dòng
+
+- **Ngày:** 2026-12-01.
+- Bảng mã `pay_bases`: hourly, daily, weekly, biweekly, semimonthly, monthly, annual, stipend (thêm `daily` vì bảng giáo viên thay thế đã dùng; `semimonthly` vì nhiều thành phố trả 24 kỳ). `rate_schedules.pay_basis` là cách chính của bảng; mỗi `pay_rates` có `pay_basis` riêng (bảng trộn giờ và năm, hay có phụ cấp).
+- `stipend` bắt buộc kèm `stipend_period` (year, month, pay_period, one_time, other); các cách khác không được có.
+- **Điều kiện quy đổi chỉ khi tài liệu nêu:** `conversion_hours_per_year` / `conversion_days_per_year` đi cùng `conversion_note` nguyên văn (CHECK bắt buộc có ghi chú). Không có thì không quy đổi, không đoán 2.080 giờ (AGENTS.md §2.1; lính cứu hỏa ca 24 giờ thường 2.912 giờ). Kỳ cố định (weekly... monthly) hiện "≈ năm" với nhãn "dựa trên N kỳ", phân biệt `source: document` và `source: convention` (`annualEquivalent`, có test).
+
+## D-170: Publish theo từng ngành từ cùng một tài liệu; ba cổng ở lớp đọc
+
+- **Ngày:** 2026-12-01.
+- Một tài liệu cho nhiều bảng và nhiều ngành. `rate_schedules.status` (draft, validated, superseded, rejected) là trạng thái lần trích; `schedule_occupations.status` (draft, validated, published, superseded, rejected) quyết định từng ngành. `published` đòi `published_at`, `validation` (JSON kết quả kiểm tra) và `rate_count ≥ 1` (CHECK); trigger chỉ cho publish khi bảng cha `validated`, và không cho hạ bảng cha về draft/rejected khi còn ngành published.
+- **Lớp đọc** (`packages/db/src/employers.ts`) chỉ trả dữ liệu qua đủ ba cổng: ngành `published` + bảng cha `validated` + chức danh `confirmed` cho đúng ngành đó. Test: publish police, firefighters còn draft thì chỉ police hiện; chức danh mới `proposed` không lên trang; employer `active = 0` biến mất.
+
+## D-171: URL, cờ bật tắt, menu mới, rollout và rollback
+
+- **Ngày:** 2026-12-01.
+- **Giữ nguyên toàn bộ URL, canonical, metadata và chức năng trang giáo viên.** Không redirect nào. Test hồi quy so HTML, status, `Cache-Control` của 11 URL giáo viên/công cụ giữa cờ tắt và bật (giống hệt), và sitemap cũ không đổi.
+- URL mới (chỉ tồn tại khi có dữ liệu đủ cổng; không có trang rỗng): `/teachers`, `/{police|firefighters}`, `/{ngành}/{bang}`, `/{ngành}/{bang}/{employer}`, `/employers/{bang}/{employer}`, `/sitemap-occupations.xml`. `teachers` và `nurses` đánh dấu `generic: false`: URL cũ của chúng (`/{bang}/{học khu}`, `/nurse-pay`) giữ nguyên.
+- **Va chạm route:** `/:state` nằm ở gốc, nên `RESERVED_TOP_LEVEL_SLUGS` liệt kê mọi đoạn đầu đã có nghĩa; test kiểm 51 bang không trùng, mọi route tĩnh ở gốc phải có trong danh sách, và route ngành đăng ký trước `/:state`.
+- **Hai cờ, production tắt:** `OCCUPATION_ROUTES` (route + sitemap, tắt = 404 như trước, `robots.txt` không đổi) và `NAV_V2` (menu Education, Public Safety, Healthcare, Government, Tools, Jobs; chỉ hiện nhóm có dữ liệu; mọi liên kết menu cũ vẫn có mặt, có test). Preview bật cả hai. Bật production = đổi hai biến rồi deploy; **tắt lại = rollback phía web**, không cần đụng D1.
+- Cache: `s-maxage` 1 giờ cho trang mới vì chưa có hàng chờ xóa cache theo employer (việc của Phase 1).
+- **Chưa deploy production.** Điều kiện: chạy toàn bộ test hồi quy, xác nhận rollback (đã có test), chủ dự án duyệt. Không nâng hạ tầng, không dùng API AI trả phí, không secret mới.

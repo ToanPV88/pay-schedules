@@ -1,5 +1,5 @@
 import { html, raw } from "hono/html";
-import { adSlotsEnabled, type Env, isIndexable, SITE_NAME } from "../env";
+import { adSlotsEnabled, type Env, isIndexable, navV2Enabled, SITE_NAME } from "../env";
 
 export type Html = ReturnType<typeof html>;
 
@@ -9,6 +9,16 @@ export interface Site {
   origin: string;
   /** Bang cho menu "States" (bang có dữ liệu, đông học sinh trước); thiếu thì dùng danh sách sẵn. */
   menuStates?: { name: string; slug: string }[];
+  /** Dữ liệu cho menu theo nhóm ngành (NAV_V2); thiếu thì chỉ hiện mục chắc chắn có. */
+  menuData?: MenuData;
+}
+
+/** Mục nào của menu mới có dữ liệu thật; mục không có dữ liệu không hiện (D-166). */
+export interface MenuData {
+  /** Slug ngành có bảng lương đủ cổng publish ở rate_schedules (police, firefighters...). */
+  occupations: string[];
+  nursePay: boolean;
+  federalPay: boolean;
 }
 
 export interface PageMeta {
@@ -168,13 +178,7 @@ ${gtmSnippet(site.env.GTM_ID)}${adsenseSnippet(site.env.ADSENSE_CLIENT)}</head>
 <a class="site-name" href="/">${LOGO}<span>${SITE_NAME}</span></a>
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${MENU_ICON}<span>Menu</span></button>
 <nav class="site-nav" id="site-nav" aria-label="Main">
-${statesMenu(site.menuStates)}
-<a href="/search">Search</a>
-<a href="/compare">Compare</a>
-<a href="/calculator">Calculator</a>
-<a href="/rankings">Rankings</a>
-${site.env.JOBS_IN_MENU === "true" ? html`<a href="/jobs">Jobs</a>` : ""}
-${MORE_PAY_MENU}
+${navV2Enabled(site.env) ? navV2(site) : navLegacy(site)}
 </nav>
 ${NAV_SCRIPT}
 </div>
@@ -227,6 +231,88 @@ const MORE_PAY_MENU = html`<details class="states-menu more-menu">
 <li><a href="/no-tax-on-overtime-calculator">No tax on overtime</a></li>
 </ul>
 </details>`;
+
+function navLegacy(site: Site): Html {
+  return html`${statesMenu(site.menuStates)}
+<a href="/search">Search</a>
+<a href="/compare">Compare</a>
+<a href="/calculator">Calculator</a>
+<a href="/rankings">Rankings</a>
+${site.env.JOBS_IN_MENU === "true" ? html`<a href="/jobs">Jobs</a>` : ""}
+${MORE_PAY_MENU}`;
+}
+
+function menuGroup(label: string, items: Html[]): Html {
+  return html`<details class="states-menu">
+<summary>${label}</summary>
+<ul>
+${items}
+</ul>
+</details>`;
+}
+
+const PUBLIC_SAFETY_LINKS: Record<string, string> = {
+  police: "Police officers",
+  firefighters: "Firefighters",
+};
+
+/**
+ * Menu mới (D-166, NAV_V2): Education, Public Safety, Healthcare, Government, Tools, Jobs. Chỉ hiện
+ * mục có dữ liệu; mọi liên kết của menu cũ vẫn có mặt. Education luôn có (dữ liệu giáo viên là lõi).
+ */
+function navV2(site: Site): Html {
+  const data: MenuData = site.menuData ?? { occupations: [], nursePay: true, federalPay: true };
+  const states = (
+    site.menuStates && site.menuStates.length > 0
+      ? site.menuStates
+      : MENU_STATES.map(([name, slug]) => ({ name, slug }))
+  ).map(({ name, slug }) => html`<li><a href="/${slug}">${name}</a></li>`);
+  const groups: Html[] = [
+    menuGroup("Education", [
+      html`<li><a href="/teachers">Teacher salary schedules</a></li>`,
+      html`<li><a href="/coaching-stipends">Coaching stipends</a></li>`,
+      html`<li><a href="/substitute-teacher-pay">Substitute teacher pay</a></li>`,
+      html`<li><a href="/teacher-contracts">Teacher contracts</a></li>`,
+      ...states,
+      html`<li><a href="/#states-heading">All states</a></li>`,
+    ]),
+  ];
+  const safety = Object.entries(PUBLIC_SAFETY_LINKS).filter(([slug]) =>
+    data.occupations.includes(slug),
+  );
+  if (safety.length > 0) {
+    groups.push(
+      menuGroup(
+        "Public Safety",
+        safety.map(([slug, label]) => html`<li><a href="/${slug}">${label}</a></li>`),
+      ),
+    );
+  }
+  const health: Html[] = [];
+  if (data.nursePay) {
+    health.push(html`<li><a href="/nurse-pay">Nurse pay</a></li>`);
+  }
+  if (data.federalPay) {
+    health.push(html`<li><a href="/va-nurse-pay">VA nurse pay</a></li>`);
+  }
+  if (health.length > 0) {
+    groups.push(menuGroup("Healthcare", health));
+  }
+  if (data.federalPay) {
+    groups.push(menuGroup("Government", [html`<li><a href="/federal-pay">Federal pay</a></li>`]));
+  }
+  groups.push(
+    menuGroup("Tools", [
+      html`<li><a href="/search">Search</a></li>`,
+      html`<li><a href="/compare">Compare</a></li>`,
+      html`<li><a href="/calculator">Calculator</a></li>`,
+      html`<li><a href="/rankings">Rankings</a></li>`,
+      html`<li><a href="/no-tax-on-overtime-calculator">No tax on overtime</a></li>`,
+    ]),
+  );
+  return html`${groups}
+${site.env.JOBS_IN_MENU === "true" ? html`<a href="/jobs">Jobs</a>` : ""}`;
+}
 
 function statesMenu(states?: { name: string; slug: string }[]): Html {
   const list =

@@ -1,5 +1,6 @@
 /** Dữ liệu giả lập và hàm gọi Worker cho test của web (AGENTS.md §2.6: dữ liệu GIẢ LẬP). */
 import { env } from "cloudflare:workers";
+import { resetEmployerData } from "../../../packages/db/test/employers-fixture";
 import { oddLanes, standard, stepsOnly } from "../../../packages/db/test/fixtures";
 import { insertFixture, resetData } from "../../../packages/db/test/insert";
 import { app } from "../src/index";
@@ -16,6 +17,7 @@ export async function reset(): Promise<void> {
   // Danh sách mốc lương giữ trong bộ nhớ (ranks.ts) phải bỏ cùng dữ liệu.
   resetSummaryCache();
   await db.prepare("DELETE FROM error_reports").run();
+  await resetEmployerData(db);
   await resetData(db);
 }
 
