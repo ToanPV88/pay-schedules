@@ -2094,3 +2094,10 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Không dùng (161 link, danh sách ở `docs/reports/chatgpt-links-20261201-dot-4-bo-qua.csv`):** 96 link đã có trong `schedule-urls.csv` của chính học khu đó (pipeline đã thử mà không ra bảng); 65 link dùng chung nhiều học khu: hai PDF DPI bắc Carolina và báo cáo WI DPI (dùng chung cả bang, D-066), trang tổng hợp creditsforteachers.com và education.nh.gov, trang profiles.doe.mass.edu. Bốn cặp Montana (Bozeman, Missoula, Kalispell, Great Falls: học khu tiểu học và trung học dùng chung một hợp đồng) chưa kiểm tay nên chưa thêm vào `SHARED_SEED_URLS`.
 - **Dùng:** 655 học khu (khoảng 2,3 triệu học sinh), link mới đặt trước link cũ, ghi chú "D-163". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201d.csv`.
 
+## D-164: Link ChatGPT tìm đợt 5 (nhóm 2.000-2.499 học sinh)
+
+- **Ngày:** 2026-12-01. Chủ dự án gửi `ket-qua-tier2000-2499-moi.csv` (256 dòng, có mã NCES), làm tiếp như D-161 đến D-163.
+- **Không dùng (57 link, `docs/reports/chatgpt-links-20261201-dot-5-bo-qua.csv`):** 32 link đã có trong `schedule-urls.csv` của chính học khu đó; 25 link dùng chung nhiều học khu (trang MA DESE, báo cáo WI DPI, PDF DPI bắc Carolina, trang education.nh.gov, trang mdek12.org), D-066.
+- **Dùng:** 218 học khu (khoảng 0,5 triệu học sinh), ghi chú "D-164". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201e.csv`. Chạy sau khi lượt D-163 xong.
+- **Chủ dự án quyết định giữ nguyên 13 bảng đáng ngờ của D-161 và D-162** (không gỡ).
+
