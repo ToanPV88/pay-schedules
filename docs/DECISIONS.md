@@ -2115,3 +2115,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Dùng:** 350 học khu (khoảng 0,44 triệu học sinh), ghi chú "D-166". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201g.csv`.
 - **Kết quả D-165 (đã soát):** 21 bảng đăng, 38 chờ duyệt; Midlothian SD 143 (IL) chỉ có 1 lane, chủ dự án chọn giữ như 3 bảng nghi vấn trước.
 
+## D-167: Link ChatGPT tìm đợt 8 (nhóm 600-999 học sinh)
+
+- **Ngày:** 2026-12-01. Chủ dự án gửi 6 tệp `ket-qua-tier500-999-dot1..dot6.csv` (đã gộp, bỏ trùng: 460 học khu), làm tiếp như D-166.
+- **Không dùng (163 link, `docs/reports/chatgpt-links-20261201-dot-8-bo-qua.csv`):** 45 link đã có trong `schedule-urls.csv` của chính học khu đó; 118 link dùng chung nhiều học khu (D-066).
+- **Dùng:** 307 học khu (khoảng 0,24 triệu học sinh), ghi chú "D-167". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201h.csv`.
+
