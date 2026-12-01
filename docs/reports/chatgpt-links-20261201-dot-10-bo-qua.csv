@@ -1,0 +1,42 @@
+﻿Bang,Học khu,Mã NCES,Link,Lý do
+MO,GLASGOW,2912900,https://www.glasgow.k12.mo.us/human-resources/pay-scale-benefits,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CO,West Grand School District No. 1,0805070,https://www.wgsd.us/en-US/financial-transparency-b1f094d7/salary-schedules-or-polices-1d769234,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+MO,POLO R-VII,2925410,https://www.polo.k12.mo.us/hremployment/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+WI,Elmwood School District,5504350,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NH,Winchester School District,3307140,https://www.education.nh.gov/sites/g/files/ehbemt326/files/inline-documents/sonh/teacher-salary-schedule-25-26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Cambria-Friesland School District,5502070,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+SD,Haakon School District 27-1,4630490,https://www.sdea.org/resource-library/years-negotiated-agreements,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Prairie Farm Public School District,5512180,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Shullsburg School District,5513830,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Suring Public School District,5514700,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Herman-Neosho-Rubicon School District,5500075,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Tisbury,2512570,https://mvea.massteacher.org/wp-content/uploads/sites/79/2025/06/MVEA-Teacher-Contract-25-28.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Bowler School District,5501560,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+VT,Bellows Falls Union High School District #27,5008246,https://resources.finalsite.net/images/v1740062450/wnesuorg/jwoupj7xukjv9pok2bbn/WNESU_FY24-27_Teacher-Professional_CBA.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Solon Springs School District,5513980,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Drummond Area School District,5503810,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Albany School District,5500120,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+ME,Baileyville Public Schools,2302730,https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/School%20Finance%20-%20FY26%20EPS%20Salaries%20Matrices%201.22.2025.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Argyle School District,5500450,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+SD,Irene - Wakonda School District 13-3,4680439,https://www.sdea.org/resource-library/years-negotiated-agreements,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Raymond #14 School District,5512480,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Wausaukee School District,5515930,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Belmont Community School District,5501020,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+SD,Eagle Butte School District 20-1,4620100,https://www.sdea.org/resource-library/years-negotiated-agreements,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Florence County School District,5504650,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+SD,Dupree School District 64-2,4619450,https://www.sdea.org/resource-library/years-negotiated-agreements,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,North Lake School District,5509300,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Siren School District,5513890,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+SD,De Smet School District 38-2,4617850,https://www.sdea.org/resource-library/years-negotiated-agreements,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Gilman School District,5505280,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Luck School District,5508280,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Edgartown,2509090,https://mvea.massteacher.org/wp-content/uploads/sites/79/2025/06/MVEA-Teacher-Contract-25-28.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+SD,Howard School District 48-3,4600025,https://www.sdea.org/resource-library/years-negotiated-agreements,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+TX,COVINGTON ISD,4815480,https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/2722/Cisd/b8259aa6-257b-4818-91cd-ccd28e7a0cf2/Compensation_Plan_9_29_25.pdf?disposition=inline,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Rio Community School District,5512990,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Almond-Bancroft School District,5500240,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NH,Allenstown School District,3301380,https://www.education.nh.gov/sites/g/files/ehbemt326/files/inline-documents/sonh/teacher-salary-schedule-25-26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+ME,Bar Harbor Public Schools,2302850,https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/School%20Finance%20-%20FY26%20EPS%20Salaries%20Matrices%201.22.2025.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Prentice School District,5512210,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Potosi School District,5512090,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NH,Gilmanton School District,3303210,https://www.education.nh.gov/sites/g/files/ehbemt326/files/inline-documents/sonh/teacher-salary-schedule-25-26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
