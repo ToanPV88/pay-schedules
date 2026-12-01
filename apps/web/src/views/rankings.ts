@@ -42,6 +42,47 @@ export const OVERVIEW_LIMIT = 10;
 /** Trang xếp hạng của bang có ít học khu hơn thì không cho index (nội dung mỏng). */
 export const MIN_INDEXED_STATE = 5;
 
+/** Trang xếp hạng có ít nhất một dòng thì mới đáng index (trang rỗng chỉ in "No districts have this figure yet"). */
+export function rankingHasRows(
+  entries: SummaryEntry[],
+  milestone: Milestone,
+  stateSlug?: string,
+): boolean {
+  const scoped = stateSlug ? entries.filter((e) => e.stateSlug === stateSlug) : entries;
+  return ranking(scoped, milestone).length > 0;
+}
+
+/**
+ * Đường dẫn trang bang và trang xếp hạng đủ điều kiện index, cho /sitemap-pages.xml.
+ * Cùng luật với meta noindex của các trang đó: bang cần ít nhất một học khu có bảng; xếp hạng
+ * theo bang cần từ MIN_INDEXED_STATE học khu và ít nhất một dòng.
+ */
+export function indexablePagePaths(entries: SummaryEntry[]): string[] {
+  if (entries.length === 0) {
+    return [];
+  }
+  const paths = ["/rankings"];
+  const perState = new Map<string, number>();
+  for (const e of entries) {
+    perState.set(e.stateSlug, (perState.get(e.stateSlug) ?? 0) + 1);
+  }
+  const slugs = [...perState.keys()].sort();
+  for (const slug of slugs) {
+    paths.push(`/${slug}`);
+  }
+  for (const m of MILESTONES) {
+    if (rankingHasRows(entries, m)) {
+      paths.push(rankingPath(m));
+    }
+    for (const slug of slugs) {
+      if ((perState.get(slug) ?? 0) >= MIN_INDEXED_STATE && rankingHasRows(entries, m, slug)) {
+        paths.push(rankingPath(m, slug));
+      }
+    }
+  }
+  return paths;
+}
+
 export function milestoneBySlug(slug: string): Milestone | null {
   return MILESTONES.find((m) => MILESTONE_INFO[m].slug === slug) ?? null;
 }

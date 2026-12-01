@@ -42,4 +42,16 @@ describe("trang xếp hạng (D-116)", () => {
     expect(await page("/about")).toContain('<a href="/rankings">Rankings</a>');
     expect(await page("/about")).toContain('<a href="/nurse-pay">Nurse pay</a>');
   });
+
+  it("sitemap-pages: có bang và xếp hạng có dòng, không có xếp hạng rỗng; xếp hạng rỗng noindex", async () => {
+    const xml = await page("/sitemap-pages.xml", { INDEXABLE: "true" });
+    expect(xml).toContain("/test-state</loc>");
+    expect(xml).toContain("/rankings</loc>");
+    expect(xml).toContain("/rankings/top-of-scale</loc>");
+    expect(xml).not.toContain("/rankings/masters-step-10</loc>");
+    const empty = await page("/rankings/masters-step-10", { INDEXABLE: "true" });
+    expect(empty).toContain('<meta name="robots" content="noindex');
+    const full = await page("/rankings/top-of-scale", { INDEXABLE: "true" });
+    expect(full).toContain('<meta name="robots" content="index, follow">');
+  });
 });
