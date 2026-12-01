@@ -12,12 +12,17 @@ import {
   type District,
   type DistrictSort,
   deleteOldErrorReports,
+  districtHasPublishedSchedule,
   findPayTable,
+  genericOccupations,
   getContractTerms,
   getCoverage,
   getDistrictById,
   getDistrictBySlug,
+  getEmployer,
+  getEmployerSchedules,
   getLatestSummary,
+  getMenuAvailability,
   getNurseEmployer,
   getPayOverview,
   getPayTable,
@@ -32,6 +37,7 @@ import {
   listContractDistricts,
   listContractStates,
   listDistrictsOfState,
+  listEmployerOccupations,
   listExtraDutyDistricts,
   listExtraDutySchedules,
   listJobPostings,
@@ -40,6 +46,9 @@ import {
   listNeighbors,
   listNurseEmployers,
   listNurseTables,
+  listOccupationEmployers,
+  listOccupationSitemapRows,
+  listOccupationStates,
   listPayTables,
   listPayTablesOfGroup,
   listPublishedSchedules,
@@ -74,6 +83,8 @@ import {
   JOBS_CACHE,
   MAX_PURGE_DISTRICTS,
   NO_STORE,
+  OCCUPATION_CACHE,
+  occupationTag,
   PAGE_CACHE,
   purgeTags,
   STATIC_PAGE_CACHE,
@@ -103,6 +114,8 @@ import {
   isIndexable,
   isProduction,
   jobsEnabled,
+  navV2Enabled,
+  occupationRoutesEnabled,
   reportsEnabled,
   SITE_NAME,
 } from "./env";
@@ -203,7 +216,14 @@ import {
   OCCUPATION_INFO,
   occupationBySlug,
 } from "./views/jobs";
-import { type Html, type PageMeta, pageTitle, renderPage, type Site } from "./views/layout";
+import {
+  type Html,
+  type MenuData,
+  type PageMeta,
+  pageTitle,
+  renderPage,
+  type Site,
+} from "./views/layout";
 import {
   NURSE_PATH,
   nurseDescription,
@@ -212,6 +232,16 @@ import {
   nurseIndexPage,
   nurseTitle,
 } from "./views/nurses";
+import {
+  employerHubPage,
+  employerHubPath,
+  employerSchedulePage,
+  occupationHubPage,
+  occupationPath,
+  occupationStatePage,
+  TEACHERS_PATH,
+  teachersHubPage,
+} from "./views/occupation";
 import {
   OVERTIME_DESCRIPTION,
   OVERTIME_PATH,
@@ -323,9 +353,24 @@ function menuStates(db: D1Database): Promise<{ name: string; slug: string }[]> {
   return menuCache.value;
 }
 
+let menuDataCache: { at: number; value: Promise<MenuData> } | null = null;
+
+/** Mục nào của menu mới (NAV_V2) có dữ liệu; nhớ 10 phút như danh sách bang. Lỗi thì chỉ còn mục chắc có. */
+function menuData(db: D1Database): Promise<MenuData> {
+  const now = Date.now();
+  if (!menuDataCache || now - menuDataCache.at > MENU_TTL_MS) {
+    const value = getMenuAvailability(db).catch(
+      (): MenuData => ({ occupations: [], nursePay: true, federalPay: true }),
+    );
+    menuDataCache = { at: now, value };
+  }
+  return menuDataCache.value;
+}
+
 /** Chỉ dùng trong test: bỏ danh sách bang đã nhớ để đọc lại từ D1. */
 export function resetMenuCache(): void {
   menuCache = null;
+  menuDataCache = null;
 }
 
 async function page(
@@ -340,7 +385,9 @@ async function page(
     c.header("Cache-Tag", cacheTags(...caching.tags));
   }
   const states = await menuStates(c.env.DB);
-  return c.html(renderPage({ ...site(c), menuStates: states }, meta, body), status);
+  // Dữ liệu menu mới chỉ đọc khi NAV_V2 bật: menu cũ không thêm truy vấn nào.
+  const data = navV2Enabled(c.env) ? await menuData(c.env.DB) : undefined;
+  return c.html(renderPage({ ...site(c), menuStates: states, menuData: data }, meta, body), status);
 }
 
 async function notFound(c: Context<AppEnv>) {
@@ -387,8 +434,12 @@ app.get("/robots.txt", (c) => {
     return c.text("User-agent: *\nDisallow: /\n");
   }
   const origin = new URL(c.req.url).origin;
+  // Sitemap đa ngành chỉ khai khi route đa ngành bật (D-166); tắt thì robots.txt giữ nguyên như cũ.
+  const occupationSitemap = occupationRoutesEnabled(c.env)
+    ? `Sitemap: ${origin}/sitemap-occupations.xml\n`
+    : "";
   return c.text(
-    `User-agent: *\nDisallow: /report\nDisallow: /api/\nAllow: /\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-extra-pay.xml\nSitemap: ${origin}/sitemap-pages.xml\n`,
+    `User-agent: *\nDisallow: /report\nDisallow: /api/\nAllow: /\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-extra-pay.xml\nSitemap: ${origin}/sitemap-pages.xml\n${occupationSitemap}`,
   );
 });
 
@@ -1464,6 +1515,174 @@ app.get("/rankings/:milestone/:state", async (c) => {
   return page(c, meta, body, {
     control: PAGE_CACHE,
     tags: [TAG_HOME, stateTag(first.stateCode)],
+  });
+});
+
+// ---------------------------------------------------------------- đa ngành (D-166)
+
+// Mọi route dưới đây phải đăng ký TRƯỚC `/:state` (Hono chọn route theo thứ tự đăng ký) và chỉ chạy
+// khi OCCUPATION_ROUTES = "true"; tắt thì trả 404 giống hệt trước khi có chúng (test hồi quy).
+// Trang chỉ tồn tại khi có dữ liệu đủ cổng publish: ngành chưa có dữ liệu = 404, không có trang rỗng.
+
+/** Sitemap riêng cho trang đa ngành; /sitemap.xml và các sitemap cũ giữ nguyên. */
+app.get("/sitemap-occupations.xml", async (c) => {
+  if (!occupationRoutesEnabled(c.env)) {
+    return notFound(c);
+  }
+  const origin = new URL(c.req.url).origin;
+  const paths: { path: string; lastmod?: string }[] = [{ path: TEACHERS_PATH }];
+  const rows = await listOccupationSitemapRows(c.env.DB);
+  const seen = new Set<string>();
+  for (const row of rows) {
+    for (const path of [
+      occupationPath(row.occupationSlug),
+      occupationPath(row.occupationSlug, row.stateSlug),
+    ]) {
+      if (!seen.has(path)) {
+        seen.add(path);
+        paths.push({ path });
+      }
+    }
+    paths.push({
+      path: occupationPath(row.occupationSlug, row.stateSlug, row.employerSlug),
+      lastmod: row.latestEffective,
+    });
+  }
+  const urls = paths.map(({ path, lastmod }) => {
+    const mod = lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : "";
+    return `<url><loc>${escapeXml(`${origin}${path}`)}</loc>${mod}</url>`;
+  });
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join("\n")}
+</urlset>
+`;
+  c.header("Cache-Control", OCCUPATION_CACHE);
+  c.header("Cache-Tag", cacheTags(TAG_SITEMAP));
+  c.header("Content-Type", "application/xml; charset=utf-8");
+  return c.body(body);
+});
+
+app.get(TEACHERS_PATH, async (c) => {
+  if (!occupationRoutesEnabled(c.env)) {
+    return notFound(c);
+  }
+  const states = await listStates(c.env.DB);
+  const districtsWithSchedule = states.reduce((sum, s) => sum + s.withSchedule, 0);
+  if (districtsWithSchedule === 0) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle("Teacher salary schedules by state"),
+    description:
+      "Official teacher salary schedules from US public school districts, by state, with rankings, a salary calculator and links to the source documents.",
+    canonicalPath: TEACHERS_PATH,
+  };
+  return page(c, meta, teachersHubPage({ states, districtsWithSchedule }), {
+    control: OCCUPATION_CACHE,
+    tags: [TAG_HOME, occupationTag("teachers")],
+  });
+});
+
+for (const occupation of genericOccupations()) {
+  const slug = occupation.slug;
+
+  app.get(`/${slug}`, async (c) => {
+    if (!occupationRoutesEnabled(c.env)) {
+      return notFound(c);
+    }
+    const states = await listOccupationStates(c.env.DB, slug);
+    if (states.length === 0) {
+      return notFound(c);
+    }
+    const meta = {
+      title: pageTitle(`${occupation.labelSingular} pay schedules by state`),
+      description: `Official ${occupation.label.toLowerCase()} pay schedules from US cities, counties and other public employers, by state, with links to the source documents.`,
+      canonicalPath: occupationPath(slug),
+    };
+    return page(c, meta, occupationHubPage(slug, states), {
+      control: OCCUPATION_CACHE,
+      tags: [occupationTag(slug)],
+    });
+  });
+
+  app.get(`/${slug}/:state`, async (c) => {
+    if (!occupationRoutesEnabled(c.env)) {
+      return notFound(c);
+    }
+    const state = await getStateBySlug(c.env.DB, c.req.param("state"));
+    if (!state) {
+      return notFound(c);
+    }
+    const employers = await listOccupationEmployers(c.env.DB, slug, state.slug);
+    if (employers.length === 0) {
+      return notFound(c);
+    }
+    const meta = {
+      title: pageTitle(`${state.name} ${occupation.labelSingular.toLowerCase()} pay schedules`),
+      description: `Official ${occupation.label.toLowerCase()} pay schedules for ${state.name} cities, counties and other public employers.`,
+      canonicalPath: occupationPath(slug, state.slug),
+    };
+    return page(c, meta, occupationStatePage(slug, state, employers), {
+      control: OCCUPATION_CACHE,
+      tags: [occupationTag(slug), stateTag(state.code)],
+    });
+  });
+
+  app.get(`/${slug}/:state/:employer`, async (c) => {
+    if (!occupationRoutesEnabled(c.env)) {
+      return notFound(c);
+    }
+    const employer = await getEmployer(c.env.DB, c.req.param("state"), c.req.param("employer"));
+    if (!employer) {
+      return notFound(c);
+    }
+    const schedules = await getEmployerSchedules(c.env.DB, employer.id, slug);
+    if (schedules.length === 0) {
+      return notFound(c);
+    }
+    const meta = {
+      title: pageTitle(`${employer.name} ${occupation.labelSingular.toLowerCase()} pay schedule`),
+      description: `Official ${occupation.labelSingular.toLowerCase()} pay schedule for ${employer.name}${employer.stateName ? `, ${employer.stateName}` : ""}, with the source document.`,
+      canonicalPath: occupationPath(slug, employer.stateSlug ?? "", employer.slug),
+    };
+    return page(c, meta, employerSchedulePage(slug, employer, schedules), {
+      control: OCCUPATION_CACHE,
+      tags: [occupationTag(slug), `employer-${employer.id}`],
+    });
+  });
+}
+
+/**
+ * Employer Hub: mọi bảng lương đã publish của một đơn vị. Chưa lập chỉ mục (noindex, không có trong
+ * sitemap): với học khu, nội dung trùng trang học khu; mở index khi có dữ liệu đủ khác biệt.
+ */
+app.get("/employers/:state/:employer", async (c) => {
+  if (!occupationRoutesEnabled(c.env)) {
+    return notFound(c);
+  }
+  const employer = await getEmployer(c.env.DB, c.req.param("state"), c.req.param("employer"));
+  if (!employer) {
+    return notFound(c);
+  }
+  const [occupations, teacherOk] = await Promise.all([
+    listEmployerOccupations(c.env.DB, employer.id),
+    employer.districtId === null
+      ? Promise.resolve(false)
+      : districtHasPublishedSchedule(c.env.DB, employer.districtId),
+  ]);
+  if (occupations.length === 0 && !teacherOk) {
+    return notFound(c);
+  }
+  const meta = {
+    title: pageTitle(`${employer.name} pay schedules`),
+    canonicalPath: employerHubPath(employer.stateSlug ?? "", employer.slug),
+    noindex: true,
+  };
+  const teacherPath = teacherOk ? districtPath(employer.stateSlug ?? "", employer.slug) : null;
+  return page(c, meta, employerHubPage({ employer, teacherPath, occupations }), {
+    control: OCCUPATION_CACHE,
+    tags: [`employer-${employer.id}`],
   });
 });
 

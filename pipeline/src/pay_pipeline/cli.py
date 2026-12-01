@@ -17,6 +17,7 @@ from pay_pipeline.acquisition.http import PoliteFetcher
 from pay_pipeline.acquisition.policy import CrawlPolicy
 from pay_pipeline.catalog.d1sql import catalog_sql, render_sql
 from pay_pipeline.catalog.districts import build_catalog, render_report
+from pay_pipeline.employers import seeds as employer_seeds
 from pay_pipeline.federal import tables as federal
 from pay_pipeline.pdf_pipeline import gather as pdf_gather
 from pay_pipeline.pdf_pipeline import run as pdf_run
@@ -562,6 +563,28 @@ def _cmd_contracts_crawl(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_employer_seeds(args: argparse.Namespace) -> int:
+    """CSV of researcher-provided pay-document links -> fetch-sources manifest + targets (D-166)."""
+    text = Path(args.csv).read_text(encoding="utf-8")
+    rows, skipped = employer_seeds.parse_csv(text)
+    manifest, targets = employer_seeds.build_outputs(rows, args.release_prefix, args.description)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "manifest.json").write_text(
+        json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    (out / "targets.json").write_text(
+        json.dumps(targets, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    (out / "skipped.csv").write_text(employer_seeds.skipped_csv(skipped), encoding="utf-8")
+    employers = {e for t in targets["targets"] for e in t["employers"]}
+    print(
+        f"{len(rows)} dòng hợp lệ, {len(manifest['files'])} URL, {len(employers)} employer, "
+        f"{len(skipped)} dòng bị loại (xem skipped.csv)"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pay-pipeline")
     parser.add_argument("--version", action="version", version=__version__)
@@ -571,6 +594,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("manifest", help="Tệp kê khai, vd. pipeline/sources/nces-ccd-2425.json")
     p.add_argument("--out", required=True, help="Thư mục đầu ra (phải trống)")
     p.set_defaults(func=_cmd_fetch_sources)
+
+    p = sub.add_parser(
+        "employer-seeds",
+        help="Đọc CSV link tài liệu (Gemini...) thành manifest cho fetch-sources và targets.json",
+    )
+    p.add_argument("csv", help="CSV theo cột của pay_pipeline.employers.seeds.COLUMNS")
+    p.add_argument("--out", required=True, help="Thư mục đầu ra: manifest, targets, skipped.csv")
+    p.add_argument(
+        "--release-prefix", required=True, help="Tiền tố Release, vd. src-employers-pilot"
+    )
+    p.add_argument("--description", default="Pilot police/fire: link do nhà nghiên cứu cung cấp")
+    p.set_defaults(func=_cmd_employer_seeds)
 
     p = sub.add_parser("verify-sources", help="Kiểm SHA-256 các tệp theo manifest.json")
     p.add_argument("directory")

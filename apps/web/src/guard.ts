@@ -13,6 +13,7 @@
  *    D1 chạy lại. Gặp thì chuyển 301 về địa chỉ chỉ còn tham số hợp lệ; bản chuyển hướng được cache.
  */
 
+import { OCCUPATIONS } from "@pay-schedules/db";
 import type { Context, Next } from "hono";
 import { NO_STORE } from "./cache";
 import { type AppEnv, type Env, isProduction, type RateLimiter } from "./env";
@@ -20,6 +21,8 @@ import { cleanPath } from "./paths";
 
 /** Tham số mỗi đường dẫn dùng. So theo thứ tự, mẫu đầu tiên khớp thắng. */
 const ALLOWED_PARAMS: [RegExp, readonly string[]][] = [
+  // Trang đa ngành (D-166) không nhận tham số nào: tham số lạ bị bỏ bằng 301 như các trang khác.
+  [new RegExp(`^/(?:teachers|employers|${OCCUPATIONS.map((o) => o.slug).join("|")})(?:/.*)?$`), []],
   [/^\/search$/, ["q"]],
   [/^\/jobs(\/[^/]+)?$/, ["state", "p"]],
   [/^\/recently-updated$/, ["page"]],

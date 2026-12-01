@@ -42,6 +42,10 @@
     "ADSENSE_CLIENT": "ca-pub-8299183709777846",
     // Trang /insights (D-136): tắt cho tới khi chủ dự án xem bản xem trước.
     "INSIGHTS_ENABLED": "false",
+    // Nền tảng đa ngành (D-166): tắt ở production cho tới khi chạy xong test hồi quy, xác nhận
+    // rollback và chủ dự án duyệt. Bật = đổi hai biến này thành "true" rồi deploy.
+    "OCCUPATION_ROUTES": "false",
+    "NAV_V2": "false",
     // Turnstile widget "pay-schedules report form", hostname payschedules.org (D-114). Form báo lỗi
     // chỉ bật khi có thêm secret TURNSTILE_SECRET_KEY (chủ dự án đặt; D-104).
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGEtWF5BQCsp2laT",
@@ -88,6 +92,8 @@
         "JOBS_ENABLED": "true",
         "JOBS_IN_MENU": "true",
         "INSIGHTS_ENABLED": "true",
+        "OCCUPATION_ROUTES": "true",
+        "NAV_V2": "true",
         "TURNSTILE_SITE_KEY": "",
         "CONTACT_EMAIL": ""
       },

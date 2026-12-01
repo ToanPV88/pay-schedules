@@ -27,6 +27,8 @@ export default defineConfig(async () => {
             JOBS_IN_MENU: "",
             ADSENSE_CLIENT: "",
             INSIGHTS_ENABLED: "",
+            OCCUPATION_ROUTES: "",
+            NAV_V2: "",
           },
         },
       }),
