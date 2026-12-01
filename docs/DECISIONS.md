@@ -2101,3 +2101,10 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Dùng:** 218 học khu (khoảng 0,5 triệu học sinh), ghi chú "D-164". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201e.csv`. Chạy sau khi lượt D-163 xong.
 - **Chủ dự án quyết định giữ nguyên 13 bảng đáng ngờ của D-161 và D-162** (không gỡ).
 
+## D-165: Link ChatGPT tìm đợt 6 (nhóm 1.500-1.999 học sinh)
+
+- **Ngày:** 2026-12-01. Chủ dự án gửi hai tệp `ket-qua-tier1500-1999-dot1.csv` và `dot2.csv` (đã gộp, bỏ trùng), làm tiếp như D-164.
+- **Không dùng (123 link, `docs/reports/chatgpt-links-20261201-dot-6-bo-qua.csv`):** 35 link đã có trong `schedule-urls.csv` của chính học khu đó; 88 link dùng chung nhiều học khu (D-066).
+- **Dùng:** 291 học khu (khoảng 0,5 triệu học sinh), ghi chú "D-165". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201f.csv`.
+- **Kết quả D-163 và D-164 (đã soát):** 67 + 19 bảng đăng, 65 + 26 chờ duyệt. 3 bảng nghi vấn (Springtown TX, Portsmouth NH, Halifax NC), chờ chủ dự án quyết định.
+
