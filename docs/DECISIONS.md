@@ -2074,3 +2074,11 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Làm:** thêm `/sitemap-pages.xml` (khai trong `robots.txt`) gồm `/rankings`, mọi trang bang có bảng, xếp hạng toàn quốc có dòng và xếp hạng theo bang từ 5 học khu trở lên có dòng. `/sitemap.xml` giữ nguyên (D-065). Trang xếp hạng toàn quốc hoặc theo bang không có dòng nào thì `noindex`.
 - **Không làm:** chia sitemap index (sitemap hiện vài nghìn URL, dưới hạn 50.000 của Google); Indexing API (Google chỉ cho tin tuyển dụng và livestream). Trang học khu đã có schema `Dataset`, `FAQPage` và `BreadcrumbList`.
 
+## D-161: Link ChatGPT tìm đợt 2 (410 học khu, 14 bang)
+
+- **Ngày:** 2026-12-01. Chủ dự án gửi `ket-qua-tong-hop-410-hoc-khu-14-bang.csv` (AK, CA, DE, FL, LA, MD, NM, NV, RI, SC, UT, VA, WV, WY), đã có mã NCES.
+- **Không dùng (126 link, danh sách ở `docs/reports/chatgpt-links-20261201-dot-2-bo-qua.csv`):** 72 link WVDE là PDF tổng hợp 55 hạt của bộ giáo dục bang WV, dùng chung cả bang (D-066); 54 link đã có trong `schedule-urls.csv` của chính học khu đó, pipeline đã thử mà không ra bảng. Không link nào nằm trên host chặn máy tải nên không có đợt tải tay.
+- **Dùng:** 340 học khu (khoảng 1,0 triệu học sinh), link mới đặt trước link cũ, ghi chú "D-161". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201b.csv`. Jemez Valley và Jemez Mountain (NM) không có trong danh mục NCES nên bỏ khỏi danh sách chạy.
+- **Sửa link dùng chung:** URL "Silver Fork" nằm ở Pollock Pines, đưa về Silver Fork; URL Vineland nằm ở Vineland (NJ), đưa về Vineland Elementary (CA); trang Contracts của Amador chỉ giữ ở Amador County Unified, Amador COE dùng PDF riêng. Mỗi URL một học khu (D-066).
+- **Chưa làm:** bảng WV. Cần xử lý riêng PDF tổng hợp WVDE tách theo hạt.
+

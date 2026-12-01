@@ -1,0 +1,127 @@
+﻿Bang,Học khu,Mã NCES,Link,Lý do
+AK,Bering Strait School District,0200020,https://www.bssd.org/page/pay-scales/,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+AK,Aleutian Region School District,0200010,https://www.aleutregion.org/salary_schedule,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CA,North Monterey County Unified,0627590,https://www.nmcusd.org/departments/human-resources/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CA,Sonora Union High,0637260,https://sonorahigh.org/33378_3,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CA,Union Hill Elementary,0640380,https://www.unionhillschooldistrict.org/apps/pages/index.jsp?uREC_ID=2229993&type=d&pREC_ID=2268403,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CA,Pollock Pines Elementary,0631290,https://www.ppesd.org/files/user/3/file/PPESD-Salary-Schedules-2026-2027.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CA,Bella Vista Elementary,0604350,https://www.bveagles.com/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CA,West Side Union Elementary,0642270,https://www.westsideusd.org/apps/pages/index.jsp?uREC_ID=1412794&type=d&pREC_ID=2391425,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CA,Siskiyou County Office of Education,0691038,https://www.siskiyoucoe.net/departments/human-resources/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CA,Sierra County Office of Education,0691120,https://www.sierracountyschools.org/apps/pages/index.jsp?uREC_ID=4078393&type=d&pREC_ID=2493671,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+DE,Colonial School District,1000230,https://www.colonialschooldistrict.org/careers/salary-scales-and-contracts,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+DE,Caesar Rodney School District,1000180,https://www.crk12.org/departments/finance/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+FL,MONROE,1201320,https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/5116/Mcs/d90565d6-40a4-453f-b28e-bf328d260207/2025-2026_Salary_Schedule.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+FL,JACKSON,1200960,https://www.jcsb.org/234056_3,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+FL,GULF,1200690,https://gulfschools-media.s3.amazonaws.com/uploads/2025/10/07113642/Instructional-Salary-Schedule-2025-2026.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+LA,St. Charles Parish,2201440,https://resources.finalsite.net/images/v1748691664/stcharlesk12laus/cjobcdpatkr4chnhvele/183-Day_Certified_Teacher_Salary_Scale_25-26.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+LA,St. Mary Parish,2201620,https://resources.finalsite.net/images/v1754327268/stmaryk12laus/zbnzhh8ii0sxhyq9j0vj/2025-2026GoldBook.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+LA,St. John the Baptist Parish,2201530,https://www.stjohn.k12.la.us/apps/pages/index.jsp?uREC_ID=535015&type=d&pREC_ID=1098874,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+LA,Avoyelles Parish,2200150,https://www.avoyellespsb.com/salaryschedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+LA,Jackson Parish,2200780,https://www.jpsb.us/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+LA,Winn Parish,2202010,https://www.winnpsb.org/273875_2,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+MD,Kent County Public Schools,2400450,https://www.kent.k12.md.us/NegotiatedAgreements.aspx,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+NM,T OR C,3502610,https://www.torcschools.net/page/salary-schedules/,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+NM,ZUNI,3502800,https://www.zpsd.org/apps/pages/index.jsp?uREC_ID=3829970&type=d&pREC_ID=2472730,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+NV,Churchill,3200030,https://www.churchillcsd.com/staff/general-information/salary-schedules-negotiated-agreements,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+NV,Lincoln,3200270,https://www.lcsdnv.com/page/Salary-Schedules/15670/Index.html,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+RI,Lincoln,4400570,https://resources.finalsite.net/images/v1767896000/lincolnpsorg/xkqutgj8yn9gkjvsmp3e/teachercontract.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+SC,Kershaw 01,4502550,https://www.kcsdschools.net/dept/hr/salary,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+SC,Darlington 01,4501860,https://resources.finalsite.net/images/v1752501119/darlingtonk12scus/axlkfy5o9akjkjogo5hf/2025-2026TeacherSalarySchedule37years.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+SC,Anderson 03,4500840,https://www.acsd3.org/documents/departments/financial-services/payroll/salary-schedules/2025-2026-salary-schedules/16903364,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+SC,Hampton,4503912,https://www.hcsdsc.org/departments/human-resources/employees,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+SC,Greenwood 52,4502400,https://www.greenwood52.org/apps/pages/index.jsp?uREC_ID=2725628&type=d&pREC_ID=2594206,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+UT,Logan City District,4900510,https://www.loganschools.org/licensed-salary-schedule,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+UT,Carbon District,4900150,https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/965/Carbon_School_District/5975151/Salary_Schedule_Master_FY26.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+UT,South Sanpete District,4900960,https://www.ssanpete.org/departments/human-resources/sssd-salary-schedule.html,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+UT,San Juan District,4900900,https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/1727/SJSD/5704404/Licensed_2025-26_With_Steps_thru_27_Includes_both_ESAs.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+UT,Grand District,4900330,https://www.grandschools.org/apps/pages/index.jsp?uREC_ID=1653057&type=d&pREC_ID=2073699,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+UT,Piute District,4900780,https://www.piutek12.org/employees/salary-schedule-fy15.html,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+VA,Williamsburg-James City County Public Schools,5104020,https://wjccschools.org/wjccfile/100357/,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+VA,Harrisonburg City Public Schools,5101860,https://www.harrisonburg.k12.va.us/District/Department/100-Careers/4633-Untitled.html,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+VA,Prince George County Public Schools,5103090,https://www.pgs.k12.va.us/salary-scales,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+VA,Petersburg City Public Schools,5102910,https://www.petersburg.k12.va.us/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+VA,Pulaski County Public Schools,5103150,https://www.pcva.us/page/hr-salary-scales-2026-2027/,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+VA,Fredericksburg City Public Schools,5101510,https://www.fxbgschools.us/salary-scales,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+VA,Patrick County Public Schools,5102880,https://www.patrick.k12.va.us/division_information/departments/human_resources/salary_scales,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+VA,Charlotte County Public Schools,5100750,https://www.ccpsk12.org/apps/pages/index.jsp?uREC_ID=4377548&type=d&pREC_ID=2581256,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+VA,Floyd County Public Schools,5101350,https://www.floyd.k12.va.us/employment-8e/salary-scales,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+VA,Colonial Beach Public Schools,5100930,https://www.cbschools.net/departments/human_resources/salary_scale,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+WV,Monongalia County Schools,5400930,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Monongalia County Schools,5400930,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Cabell County Schools,5400180,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Wood County Schools,5401620,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Wood County Schools,5401620,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Harrison County Schools,5400510,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Putnam County Schools,5401200,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Putnam County Schools,5401200,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Jefferson County Schools,5400570,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Mercer County Schools,5400840,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Mercer County Schools,5400840,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Marion County Schools,5400720,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Wayne County Schools,5401500,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Wayne County Schools,5401500,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Fayette County Schools,5400300,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Fayette County Schools,5400300,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Ohio County Schools,5401050,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Ohio County Schools,5401050,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Logan County Schools,5400690,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Logan County Schools,5400690,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Greenbrier County Schools,5400390,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Marshall County Schools,5400750,https://boe.mars.k12.wv.us/page/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+WV,Jackson County Schools,5400540,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Jackson County Schools,5400540,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Mineral County Schools,5400870,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Preston County Schools,5401170,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Mason County Schools,5400780,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Mason County Schools,5400780,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Randolph County Schools,5401260,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Upshur County Schools,5401470,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Wyoming County Schools,5401650,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Wyoming County Schools,5401650,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Nicholas County Schools,5401020,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Nicholas County Schools,5401020,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Boone County Schools,5400090,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Lincoln County Schools,5400660,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Lincoln County Schools,5400660,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Lewis County Schools,5400630,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Lewis County Schools,5400630,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Brooke County Schools,5400150,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Brooke County Schools,5400150,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Wetzel County Schools,5401560,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Wetzel County Schools,5401560,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Hardy County Schools,5400480,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Taylor County Schools,5401380,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Taylor County Schools,5401380,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Morgan County Schools,5400990,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Barbour County Schools,5400030,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Barbour County Schools,5400030,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Roane County Schools,5401320,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Roane County Schools,5401320,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Grant County Schools,5400360,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Grant County Schools,5400360,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Monroe County Schools,5400960,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Monroe County Schools,5400960,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Braxton County Schools,5400120,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Braxton County Schools,5400120,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Clay County Schools,5400240,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Clay County Schools,5400240,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Doddridge County Schools,5400270,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Doddridge County Schools,5400270,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Tyler County Schools,5401440,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Tyler County Schools,5401440,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Summers County Schools,5401350,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Webster County Schools,5401530,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Pleasants County Schools,5401110,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Tucker County Schools,5401410,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Tucker County Schools,5401410,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Wirt County Schools,5401590,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Calhoun County Schools,5400210,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Calhoun County Schools,5400210,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Gilmer County Schools,5400330,https://wvde.us/media/9665/professional-salary-schedules-summary-270pdf,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WV,Gilmer County Schools,5400330,https://wvde.us/media/10045/professional-salary-schedules-county-26,PDF tổng hợp 55 hạt của bộ giáo dục bang WV: tài liệu dùng chung cả bang (D-066)
+WY,Fremont County School District # 1,5602870,https://www.landerschools.org/documents/departments/human-resources/2026-2027-salary-schedules/27477345,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+WY,Sheridan County School District #1,5605690,https://www.sheridan.k12.wy.us/documents/employment/salary-schedules/274140,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+WY,Crook County School District #1,5602370,https://www.crook1.com/salaryschedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+WY,Laramie County School District #2,5604120,https://www.laramie2.org/employment/benefitssalary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+WY,Hot Springs County School District #1,5603310,https://www.hotsprings1.org/apps/pages/index.jsp?uREC_ID=3690828&type=d&pREC_ID=2259553,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
