@@ -164,6 +164,8 @@ SHARED_SEED_URLS = {
     "https://resources.finalsite.net/images/v1784925041/billingsschoolsorg/izpgx2muwqwlieraxaui/2026-27BEASalaryMatrix-WithMastersandPHDStipendAdded.pdf",
     "https://frazer.k12.mt.us/files/page/1865/Pay_Scales_2025.pdf",
     "https://www.blueponyk12.com/employment/certified-salary-schedule",
+    # Garfield (5303000) và Palouse (5306540), WA: chung một bảng giáo viên GarPal (D-158).
+    "https://resources.finalsite.net/images/v1788283677/garpalwednetedu/wp7tqsdmvos5x0rfnf5p/CertSalaryFinal.pdf",
 }
 
 
