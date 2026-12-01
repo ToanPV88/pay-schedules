@@ -1,0 +1,86 @@
+﻿Bang,Học khu,Mã NCES,Link,Lý do
+TX,CLARKSVILLE ISD,4814190,https://www.clarksvilleisd.net/102807_2,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,STRATFORD ISD,4841670,https://www.stratfordisd.net/100418_3,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+NJ,Belmar Elementary School District,3401410,https://www.perc.state.nj.us/publicsectorcontracts.nsf/e20dbee295d1a49c85256f2b00591946/1ab9e41ab1a9d1d585258d6900537608?OpenDocument,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+AR,MINERAL SPRINGS SCHOOL DISTRICT,0509780,https://www.msisd.net/439185_2,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,LAPOYNOR ISD,4826220,https://www.lapoynorisd.net/payscales,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+AR,BEARDEN SCHOOL DISTRICT,0500032,https://www.beardenschools.org/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CO,Huerfano School District Re-1,0807080,https://huerfano.k12.co.us/en-US/employment/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+KS,Ell-Saline,2005800,https://www.ellsaline.org/vimages/shared/vnews/stories/4e7263e875d17/Negotiated%20Agreement%20%202025-2026.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+WI,Thorp School District,5514820,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Woodruff J1 School District,5517160,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Elkhart Lake-Glenbeulah School District,5504260,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Minocqua J1 School District,5509690,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Three Lakes School District,5514850,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Tri-County Area School District,5511820,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Reedsville School District,5512690,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Edgar School District,5504080,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Montello School District,5509870,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+RI,Glocester,4400450,https://www.fg.k12.ri.us/district/business_office/collective_bargaining_agreements,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Wild Rose School District,5516710,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Randall J1 School District,5512390,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Old Colony Regional Vocational Technical,2509140,https://profiles.doe.mass.edu/statereport/educatorcontracts.aspx,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NH,Brookline School District,3302070,https://resources.finalsite.net/images/v1711733889/sau41org/y2lptxayykjlsc2kwphl/2025-2027-coop-heacontract-FINALPH.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Oakfield School District,5510860,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Gillett School District,5505250,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,New Lisbon School District,5510560,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Washburn School District,5515540,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Hurley School District,5506750,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Pittsville School District,5511790,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Augusta School District,5500630,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Gibraltar Area School District,5505220,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Halifax,2505610,https://www.slrsd.org/departments/human-resources/contracts,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Manawa School District,5508550,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Southwestern Wisconsin School District,5506300,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Clear Lake School District,5502610,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Rib Lake School District,5512780,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+SD,Platte - Geddes School District 11-5,4680438,https://www.sdea.org/resource-library/years-negotiated-agreements,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Cochrane-Fountain City School District,5502700,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Palmyra-Eagle Area School District,5511350,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Flambeau School District,5514970,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Port Edwards School District,5511970,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Swallow School District,5509240,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Independence School District,5506810,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NE,TRI COUNTY PUBLIC SCHOOLS,3105970,https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/4606/District/2f2e3c27-b7c8-43c5-abc5-2b6526ecfb37/2026-2027_-Salary-Schedule-%26-Master-Contract-FINAL.pdf?disposition=inline,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Lena School District,5507860,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Athens School District,5500570,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Bayfield School District,5500900,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Genoa City J2 School District,5505130,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Richmond School District,5508130,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Walworth J1 School District,5515450,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Frederic School District,5504860,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Oak Bluffs,2504650,https://mvyps.org/wp-content/uploads/2026/01/Teacher-2025-2028-m.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NH,Henniker School District,3303690,https://www.sau24.org/departments/human-resources/collective-bargaining-agreements,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,North Brookfield,2508760,https://profiles.doe.mass.edu/statereport/educatorcontracts.aspx,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Sherborn,2510710,https://www.doversherborn.org/programs-and-services/human-resources/contracts,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Cornell School District,5502880,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Up-Island Regional,2500043,https://mvyps.org/wp-content/uploads/2026/01/Teacher-2025-2028-m.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Wabeno Area School District,5515390,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Lac du Flambeau #1 School District,5504620,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Orange,2509180,https://profiles.doe.mass.edu/statereport/educatorcontracts.aspx,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Rosholt School District,5513140,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Dover,2504260,https://www.doversherborn.org/programs-and-services/human-resources/contracts,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Marion School District,5508730,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Holy Hill Area School District,5500080,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Fall River School District,5504530,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,River Ridge School District,5500017,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Hilbert School District,5506450,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Owen-Withee School District,5511310,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Southampton,2510950,https://www.hr-k12.org/en-US/human-resources-1599ddfc/contracts-7702d80b,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Rochester,2510140,https://profiles.doe.mass.edu/statereport/educatorcontracts.aspx,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Randolph School District,5512420,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+AR,LAFAYETTE COUNTY SCHOOL DISTRICT,0500065,https://www.lcscougars.org/documents/salary-schedules-for-all-school-district-employees/21521769,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Hillsboro School District,5506480,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+SD,Britton-Hecla School District 45-4,4600041,https://www.sdea.org/resource-library/years-negotiated-agreements,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Loyal School District,5508250,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Yorkville J2 School District,5517220,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Kickapoo Area School District,5512540,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Trevor-Wilmot Consolidated School District,5500052,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Royall School District,5504380,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Niagara School District,5510680,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Silver Lake J1 School District,5513860,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Turtle Lake School District,5515060,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Lake Country School District,5500013,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Maple Dale-Indian Hill School District,5504770,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Barneveld School District,5500840,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+SD,Bennett County School District 03-1,4606240,https://www.sdea.org/resource-library/years-negotiated-agreements,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
