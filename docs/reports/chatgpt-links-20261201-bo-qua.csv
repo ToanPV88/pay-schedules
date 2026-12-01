@@ -1,0 +1,140 @@
+state,district,school_year,url,reason
+AL,Colbert County,2021-22,https://resources.finalsite.net/images/v1735276696/colbertk12alus/xpncgis4sr6clecxdztc/2022_Salary_Schedule.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+AK,Aleutian Region School District,2026-27,https://www.aleutregion.org/salary_schedule,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+AZ,Chandler Unified District #80 (4242),2025-26,https://resources.finalsite.net/images/v1750874174/cusd80com/ctubigjt873gcyob84yf/Certified_Teacher_Salary_Schedule_2025-2026.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+AZ,Santa Cruz Elementary District (4459),2022-23,https://www.sced28.com/accnt_345348/site_345349/Documents/2022-2023-Certified-Salary-Schedule.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+AZ,Young Elementary District (4213),2024-25,https://www.youngschool.org/accnt_699322/site_699323/Documents/Salary-Schedule.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+AR,Lawrence County School District,2026-27,https://www.bobcats.k12.ar.us/files/documents/2026%2027%20Certfied%20Schedule%20with%20stipends%20final.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CT,The Gilbert School District,2026-27,https://cea.org/wp-content/uploads/2026/06/CT-Teacher-Salary-Schedules-2026-2030.pdf,"tệp chung của cả bang (CEA), không phải bảng riêng của học khu (D-066)"
+FL,Hamilton,2025-26,https://files.smartsites.parentsquare.com/5586/salary_schedule_2026_final_2_-_add_sha.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+GA,Charlton County,2021-22,https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1293203/FY22_Charlton_Certified_Salary_Schedule.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+GA,Columbia County,2026-27,https://4.files.edl.io/2dca/06/17/26/204131-c753d8e3-2af3-43d8-b8c1-c27d88b83c23.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+GA,Dodge County,2021-22,https://resources.finalsite.net/images/v1639407887/dodgek12gaus/q9lzrnjz2rjpigpdq4na/FY22DCSSCertifiedStaffSalaryScale.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+GA,Haralson County,2022-23,https://www.haralson.k12.ga.us/Downloads/FY23%20Certified%20Salary%20Scale.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+GA,Houston County,2026-27,https://content.myconnectsuite.com/api/documents/52754f4c66d24d7d957ad60b97b0940c,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+ID,Bruneau-Grand View Joint School District,2022-23,https://www.sd365.us/accnt_142250/site_142251/Documents/Certified-Salary-Schedule-Bruneau-Grand-View.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+ID,Horseshoe Bend School District,2021-22,https://www.idsba.org/contracts/wp-content/uploads/sites/5/2022/02/Horseshoe-Bend-2021-22-Master-Contract.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+IL,Brookwood SD 167,2020-21,https://www.brookwood167.org/wp-content/uploads/2020/10/GEA_Contract_2020_21.pdf,bảng cũ (2020-21); pipeline cũng chỉ đưa vào hàng duyệt
+IL,Peru ESD 124,2021-22,https://www.perued.net/vimages/shared/vnews/stories/50cbff9217190/PEA%20Contract%20Agreement%202020-2024%20Peru%20ESD%20124.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+IA,Cedar Falls Comm School District,2015-16,https://www.cfschools.org/attachments/7cc5e4d2efd49eabfed71348930113d3b6dd8b40/store/77607c93c01b9b95ec4ba47bfbe59e7effa81368f527574509b50dbf4c39/CFEA_Contract_2015-16_FINAL_pdf.pdf,bảng cũ (2015-16); pipeline cũng chỉ đưa vào hàng duyệt
+MI,Berrien Springs Public Schools,2022-23,https://www.homeoftheshamrocks.org/downloads/boe/principal_teacher_salary_information_22-23.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+NH,Concord School District,2011-12,https://www.nh.gov/pelrb/collective/documents/concord_edu.pdf,bảng cũ (2011-12); pipeline cũng chỉ đưa vào hàng duyệt
+NH,Moultonborough School District,2013-14,https://moultonboroughnh.gov/DocumentCenter/View/603/School-Collective-Bargaining-Agreement-CBA-PDF,bảng cũ (2013-14); pipeline cũng chỉ đưa vào hàng duyệt
+NH,Windham School District,2019-20,https://www.nh.gov/pelrb/collective/documents/windham_edu4.pdf,bảng cũ (2019-20); pipeline cũng chỉ đưa vào hàng duyệt
+NY,Gowanda Central School District,2020-21,https://www.seethroughny.net/contracts/Gowanda_T_2021.pdf,bảng cũ (2020-21); pipeline cũng chỉ đưa vào hàng duyệt
+NY,Montauk Union Free School District,2022-23,https://www.seethroughny.net/contracts/Montauk_T_2023.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+NY,Skaneateles Central School District,2017-20,https://www.skanschools.org/tfiles/folder4244/Skaneateles%20Teachers%27%20Collective%20Bargaining%20Agreement%202017-20%20No%20Mark-Up....pdf,bảng cũ (2017-20); pipeline cũng chỉ đưa vào hàng duyệt
+NY,Southampton Union Free School District,2022-23,https://content.myconnectsuite.com/api/documents/14cd17eb60c54ae186d635f6224b83eb.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+NY,Spencer-Van Etten Central School District,2013-14,https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/2902/Svecsd/fbf30f30-bc60-4583-94f8-33de2747b8bf/BoardPacket8-13-13.pdf?disposition=inline,bảng cũ (2013-14); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Ada Exempted Village,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2025/25-MED-04-0466.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Arlington Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2024/24-MED-03-0315.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Batavia Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2025/25-MED-01-0093.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Benton Carroll Salem Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2026/26-CON-01-1830.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Berkshire Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2024/24-MED-04-0514.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Bethel-Tate Local,2025-26,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2024/24-CON-01-0330.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Bexley City,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2024/24-MED-01-0082.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Bluffton Exempted Village,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2024/24-MED-04-0567.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Botkins Local,2025-26,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2026/26-MED-03-0269.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Bridgeport Exempted Village,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2024/24-MED-04-0537.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Carlisle Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2026/26-MED-02-0099.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Centerville City,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2026/26-CON-01-1689.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Chardon Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2025/25-CON-01-0849.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Clark-Shawnee Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2025/25-MED-02-0180.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Clear Fork Valley Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2026/26-CON-01-2028.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Columbus Grove Local,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2019/19-MED-04-0438.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Copley-Fairlawn City,2025-26,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2022/22-MED-01-0051.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Crooksville Exempted Village,2020-20,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-MED-03-0303.pdf,bảng cũ (2020-20); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Edison Local,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-03-0399.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Euclid City,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-02-0125.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Field Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2022/22-MED-03-0186.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Franklin Monroe Local,2022-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2022/22-MED-02-0098.pdf,bảng cũ (2022-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Garaway Local,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-03-0421.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Garfield Heights City Schools,2021-21,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-01-0035.pdf,bảng cũ (2021-21); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Geneva Area City,2021-21,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-10-1444.pdf,bảng cũ (2021-21); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Green Local,2023-24,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-02-0163.pdf,cùng một hợp đồng gán cho nhiều học khu trùng tên; hợp đồng không phải của học khu này hoặc chưa xác định được
+OH,Green Local,2023-24,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-02-0163.pdf,cùng một hợp đồng gán cho nhiều học khu trùng tên; hợp đồng không phải của học khu này hoặc chưa xác định được
+OH,Hardin-Houston Local,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-MED-02-0158.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Joseph Badger Local,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2019/19-CON-01-2319.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Kalida Local,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-MED-01-0082.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Logan Elm Local,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2019/19-CON-01-1894.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Lucas Local,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-MED-01-0042.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Madison-Plains Local,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2019/19-MED-03-0323.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Maplewood Local,2018-19,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2016/16-MED-06-0632.pdf,bảng cũ (2018-19); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Marlington Local,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2019/19-MED-03-0269.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Middletown City,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-MED-02-0143.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Midview Local,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-MED-02-0140.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Minford Local,2021-21,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-CON-02-2114.pdf,bảng cũ (2021-21); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Mount Gilead Exempted Village,2020-20,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Addendums/2020/20-CON-01-1767C.pdf,bảng cũ (2020-20); pipeline cũng chỉ đưa vào hàng duyệt
+OH,New Lebanon Local School District,2025-26,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2024/24-CON-01-1699.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,New Miami Local,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2019/19-CON-01-0223.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Newton Local,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Addendums/2021/21-MED-02-0175.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Niles City,2019-19,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2019/19-CON-02-2305.pdf,bảng cũ (2019-19); pipeline cũng chỉ đưa vào hàng duyệt
+OH,North Royalton City,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Addendums/2018/18-MED-02-0130.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Northmor Local,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-CON-01-1765.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Northwest Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2024/24-MED-02-0170.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Northwest Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2024/24-MED-02-0170.pdf,cùng một hợp đồng gán cho nhiều học khu trùng tên; hợp đồng không phải của học khu này hoặc chưa xác định được
+OH,Northwest Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2024/24-MED-02-0170.pdf,cùng một hợp đồng gán cho nhiều học khu trùng tên; hợp đồng không phải của học khu này hoặc chưa xác định được
+OH,Northwood Local Schools,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-CON-01-2574.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Old Fort Local,2021-21,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-03-0218.pdf,bảng cũ (2021-21); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Pike-Delta-York Local,2021-21,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-CON-01-0804.pdf,bảng cũ (2021-21); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Reading Community City,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-02-0092.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Ripley-Union-Lewis-Huntington Local,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-MED-02-0178.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Riverdale Local,2022-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2022/22-MED-04-0529.pdf,bảng cũ (2022-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Sebring Local,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2019/19-MED-04-0415.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,South Central Local,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-CON-01-1158.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Southeastern Local,2023-24,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-04-0577.pdf,cùng một hợp đồng gán cho nhiều học khu trùng tên; hợp đồng không phải của học khu này hoặc chưa xác định được
+OH,Southeastern Local,2023-24,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-04-0577.pdf,cùng một hợp đồng gán cho nhiều học khu trùng tên; hợp đồng không phải của học khu này hoặc chưa xác định được
+OH,Streetsboro City,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2019/19-MED-10-1228.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Toronto City,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-MED-05-0618.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Tri-County North Local,2020-20,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-MED-03-0322.pdf,bảng cũ (2020-20); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Trotwood-Madison City,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2019/19-MED-04-0450.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Vinton County Local,2021-21,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-CON-01-2437.pdf,bảng cũ (2021-21); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Wellston City,2020-20,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-MED-04-0557.pdf,bảng cũ (2020-20); pipeline cũng chỉ đưa vào hàng duyệt
+OH,West Muskingum Local,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Addendums/2019/19-MED-03-0296.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Western Reserve Local,2024-25,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2022/22-CON-01-1159.pdf,cùng một hợp đồng gán cho nhiều học khu trùng tên; hợp đồng không phải của học khu này hoặc chưa xác định được
+OH,Westfall Local,2021-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2019/19-CON-01-1893.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Wheelersburg Local,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-MED-04-0542.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Winton Woods City,2022-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2022/22-MED-05-0585.pdf,bảng cũ (2022-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Wooster City,2022-22,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2022/22-MED-04-0461.pdf,bảng cũ (2022-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Wynford Local,2024-25,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2022/22-CON-01-0444.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Wyoming City,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2020/20-CON-01-0948.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Zane Trace Local,2022-23,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2021/21-MED-03-0274.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+WA,Brinnon School District,2018-20,https://resources.finalsite.net/images/v1731420591/bsd46org/za3q5t5gzycaekgsncc6/bsdcertificatedcontract-2020.pdf,bảng cũ (2018-20); pipeline cũng chỉ đưa vào hàng duyệt
+WA,Cashmere School District,2018-19,https://www.cashmere.wednet.edu/cms/lib/WA01919372/Centricity/Domain/425/CEA%20Contract%202018-2019%20REVISED.pdf,bảng cũ (2018-19); pipeline cũng chỉ đưa vào hàng duyệt
+WA,Endicott School District,2022-23,https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/2845/SJESD/3013983/Endicott_22-23_Cert_Salary_Schedule.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+WA,Kettle Falls School District,2022-23,https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/3648/KFSD/5648539/KettleFallsCBA_2022-2025_2023_with_page_numbersned.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+WA,Kittitas School District,2019-20,https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/967400/KEACONTRACT2019-2021-FINAL.pdf,bảng cũ (2019-20); pipeline cũng chỉ đưa vào hàng duyệt
+WA,Lake Washington School District,2026-27,https://resources.finalsite.net/images/v1782757525/lwsdorg/jxbkpga2gyvruef0y7lb/LWEA26-27SalarySchedule.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+WA,Lynden School District,2025-26,https://lynden.wednet.edu/wp-content/uploads/2025/06/PF-SS-Sal-Sch-LEA_050725.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+WA,Oakesdale School District,,https://wasa-oly.org/WASA/images/WASA/6.0%20Resources/6.0%20Resources%20-%20LANDING%20PAGE/Download_Files/Bargaining%20Resources/Oakesdale%20Salary%20Schedule-Explanation%206-2018.pdf,"tài liệu của hiệp hội quản lý trường, không phải học khu hay công đoàn ký hợp đồng"
+WA,Ocosta School District,2022-23,https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/1254/Osd/fcdcbfa1-305c-43bf-9891-5afab74bff61/22.25_OEA_CBA.docx.pdf?disposition=inline,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+WA,Oroville School District,2020-21,https://cdnsm5-ss19.sharpschool.com/UserFiles/Servers/Server_73568/File/CBA%20OEA%20-%202020-2021.pdf,bảng cũ (2020-21); pipeline cũng chỉ đưa vào hàng duyệt
+WA,Prescott School District,2022-23,https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1949154/2022_CBA_final.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+WA,Taholah School District,2022-23,https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/5251/TSD/4974256/TEA-CBA-SY-22-25.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+WA,Warden School District,2025-26,https://go.boarddocs.com/wa/warden/Board.nsf/files/DNDPC363DBBE/%24file/WEA%20Salary%20Schedules%20Appendix%20B%2025-26.pdf,BoardDocs: chưa thu thập (D-156)
+TX,Brookeland ISD,2022-23,https://www.brookelandisd.net/page/open/4811/0/22-23%20SALARY%20SCHEDULE%20-%20TEACHERS.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Callisburg ISD,2022-23,https://s3.amazonaws.com/scschoolfiles/2521/cisd_2022-2023_approved_teacher_salary_scale.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+UT,Provo District,2026-27,https://provo.edu/human-resources/salary-schedules/,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+UT,Tooele District,2026-27,https://resources.finalsite.net/images/v1786644932/tooeleschoolsorg/yt4l21afdecanys4t9ur/FY27CertifiedSalarySchedule.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,Darrouzett ISD,2026-27,PDF),URL không hợp lệ
+TX,Fairfield ISD,2022-23,https://s3.amazonaws.com/scschoolfiles/743/comp_plan_2022-23.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Florence ISD,2022-23,https://s3.amazonaws.com/scschoolfiles/819/2022_2023_fisd_teacher_pay_scale.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Frost ISD,2021-22,https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/4922/FISD/4484349/FrostISD2021-2022TeacherSalarySchedule.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Hudson ISD,2026-27,https://files.smartsites.parentsquare.com/6135/hudson_teacher_payscale_2026-2027.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,Lackland ISD,2022-23,https://resources.finalsite.net/images/v1655247107/lacklandisdnet/tpvhz6tay4fqufre2lzo/LISD2022-2023CompensationPlanAdoptedJune142022.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Lamar CISD,2022-23,https://www.lcisd.org/docs/default-source/departments/human-resources/salary-schedules.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Laredo ISD,2020-21,https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/2695/LISD/2020987/2020-2021_Teacher_Pay_Schedule408_KB.pdf,bảng cũ (2020-21); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Liberty ISD,2026-27,https://files.smartsites.parentsquare.com/6080/2026-2027_liberty_isd_compensation_plan.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,Madisonville CISD,2026-27,https://files.smartsites.parentsquare.com/10798/2026-2027_salary_schedule.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,Marble Falls ISD,2026-27,https://files.smartsites.parentsquare.com/3965/2026-2027_comp_plan_1.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,Marshall ISD,2022-23,https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/2878/MISD/2116121/Marshall_ISD_2022_-_2023_Salary_Schedule.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Mccamey ISD,2018-19,https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/2247/Mccameyisd/bfaf7835-c700-4f5d-9e20-b25c7ba7ff95/Teacher_Salary_Schedule_2018-19.pdf?disposition=inline,bảng cũ (2018-19); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Mullin ISD,2020-21,https://s3.amazonaws.com/scschoolfiles/387/board_approved_2020-2021_teacher_scale.pdf,bảng cũ (2020-21); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Odem-Edroy ISD,2021-22,https://content.schoolinsites.com/api/documents/a0d0d8b7664946788295b132fc89588d.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Perryton ISD,2019-20,https://s3.amazonaws.com/scschoolfiles/1204/2019-2020_compensation_plan.pdf,bảng cũ (2019-20); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Pilot Point ISD,2022-23,https://www.pilotpointisd.com/pdfs/PPISD_Payscale_for_Teacher_2022-2023.pdf,bảng cũ (2022-23); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Seagraves ISD,2021-22,https://s3.amazonaws.com/scschoolfiles/820/2021-2022_seagraves_isd_salary_schedule_3-8-21.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Sharyland ISD,2026-27,https://www.sharylandisd.org/departments/human-resources/compensation,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,Vidor ISD,2021-22,https://s3.amazonaws.com/scschoolfiles/2524/21-22teacherpayscale.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+TX,Walnut Bend ISD,2021-22,https://resources.finalsite.net/images/v1720536160/walnutbendisdnet/o1qgpzzyjebu3mme7srw/2022certsalaryschedapproved.pdf,bảng cũ (2021-22); pipeline cũng chỉ đưa vào hàng duyệt
+OH,Central Local,2026-27,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2024/24-CON-01-0445.pdf,"hợp đồng SERB này là của Buckeye Central Local (3904650), không phải Central Local (3904671)"

@@ -2042,3 +2042,16 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - KDE: chỉ có "Certified Salary Schedule (2014-2026)".
 - **Cách theo dõi:** scheduled task "Kiểm tra file bảng lương 2026-27 của OK và KY" chạy ngày 1 hàng tháng, 10:23 giờ Bangkok. Task chỉ đọc hai trang và báo lại (có thông báo đẩy); không sửa repo, không chạy workflow.
 - **Khi có tệp mới:** nhập lại bằng importer `ok_sde` (OK) và importer Kentucky ở `pipeline/src/pay_pipeline/schedules`, theo D-029. Khóa mã học khu giữ nguyên.
+
+## D-158: Link bảng lương do ChatGPT tìm cho học khu còn thiếu
+
+- **Ngày:** 2026-12-01. Chủ dự án nhờ ChatGPT tìm link bảng lương giáo viên cho học khu chưa có bảng và giao xử lý tệp `payschedules_cumulative_checkpoint.csv` (529 dòng, 34 bang).
+- **Ghép mã NCES:** theo slug trong cột `payschedules_url` (cách tạo slug của `catalog/slugs.py`), dòng không có URL thì theo tên trong bang. Danh mục lấy từ log workflow Stats ngày 2026-11-25 (dòng `ALL`). Cả 529 dòng ghép được đúng một học khu; tất cả đều chưa có bảng đăng.
+- **Không dùng (139 dòng, danh sách ở `docs/reports/chatgpt-links-20261201-bo-qua.csv`):**
+  - 90 dòng ghi năm học trước 2023-24: pipeline cũng chỉ đưa vào hàng duyệt (`MAX_AGE_YEARS`).
+  - 37 link đã có trong `schedule-urls.csv` của chính học khu đó: pipeline đã thử mà không ra bảng.
+  - 8 hợp đồng SERB gán cho học khu sai hoặc chưa xác định được. Đọc PDF ngày 2026-12-01: 24-MED-02-0170 là Northwest Local quận Hamilton, 22-CON-01-1159 là Western Reserve quận Huron (chỉ giữ hai học khu này); Green Local và Southeastern Local chưa xác định. 24-CON-01-0445 là của Buckeye Central Local (đã có trong `ohio-serb.csv`), ChatGPT gán nhầm cho Central Local.
+  - 1 tệp CEA chung cả bang Connecticut (D-066), 1 link BoardDocs (D-156), 1 tài liệu của hiệp hội quản lý trường WASA, 1 URL hỏng.
+- **Host chặn máy tải (61 dòng):** ParentSquare, edl.io và Google Sheets chặn bằng robots.txt (20 học khu đã gắn link edl.io trước đây đều "Tải 0 tệp"). Không đưa vào lượt chạy; danh sách để chủ dự án tải tay: `docs/reports/tai-tay/dot-4-chatgpt-host-chan-bot.csv` (quy trình D-051).
+- **Dùng (329 học khu, khoảng 1,54 triệu học sinh):** link mới đặt trước link cũ của học khu trong `schedule-urls.csv`, ghi chú "D-158"; không xóa link cũ. Garfield và Palouse (WA) dùng chung bảng GarPal nên thêm vào `SHARED_SEED_URLS`. Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201.csv`.
+- **Kiểm tra:** soát mẫu 4 hợp đồng SERB (Valley, Southwest, Mount Vernon, North Baltimore) đều đúng học khu. Pipeline không kiểm tên học khu trong tài liệu, nên link chỉ đáng tin bằng mức ChatGPT ghép; bảng vẫn qua đủ các bước đọc hai lần và Validate như mọi tài liệu khác (D-038).
