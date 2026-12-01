@@ -235,10 +235,12 @@ import {
 import { headToHead, pairSummary } from "./views/pair";
 import { districtPath, placeLine } from "./views/parts";
 import {
+  indexablePagePaths,
   MILESTONE_INFO,
   MIN_INDEXED_STATE,
   milestoneBySlug,
   NATIONAL_LIMIT,
+  rankingHasRows,
   rankingPage,
   rankingPath,
   rankingsOverviewPage,
@@ -386,7 +388,7 @@ app.get("/robots.txt", (c) => {
   }
   const origin = new URL(c.req.url).origin;
   return c.text(
-    `User-agent: *\nDisallow: /report\nDisallow: /api/\nAllow: /\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-extra-pay.xml\n`,
+    `User-agent: *\nDisallow: /report\nDisallow: /api/\nAllow: /\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-extra-pay.xml\nSitemap: ${origin}/sitemap-pages.xml\n`,
   );
 });
 
@@ -442,6 +444,22 @@ ${urls.join("\n")}
  * Sitemap riêng cho trang phụ cấp HLV (PLAN Công đoạn 11): /sitemap.xml giữ nguyên, chỉ liệt kê
  * học khu có bảng phụ cấp published.
  */
+/** Sitemap riêng cho trang bang và trang xếp hạng có dữ liệu; /sitemap.xml giữ nguyên. */
+app.get("/sitemap-pages.xml", async (c) => {
+  const origin = new URL(c.req.url).origin;
+  const paths = indexablePagePaths(await latestSummaries(c.env.DB));
+  const urls = paths.map((path) => `<url><loc>${escapeXml(`${origin}${path}`)}</loc></url>`);
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join("\n")}
+</urlset>
+`;
+  c.header("Cache-Control", PAGE_CACHE);
+  c.header("Cache-Tag", cacheTags(TAG_SITEMAP));
+  c.header("Content-Type", "application/xml; charset=utf-8");
+  return c.body(body);
+});
+
 app.get("/sitemap-extra-pay.xml", async (c) => {
   const origin = new URL(c.req.url).origin;
   const entry =
@@ -1416,6 +1434,7 @@ app.get("/rankings/:milestone", async (c) => {
     title: pageTitle(`Highest teacher ${info.label.toLowerCase()} by school district`),
     description: `The top ${NATIONAL_LIMIT} school districts ranked by teacher ${info.label.toLowerCase()}: ${info.definition}. Rankings by state too.`,
     canonicalPath: rankingPath(milestone),
+    noindex: !rankingHasRows(entries, milestone),
   };
   const body = rankingPage(entries, milestone, null);
   return page(c, meta, body, { control: PAGE_CACHE, tags: [TAG_HOME] });
@@ -1439,7 +1458,7 @@ app.get("/rankings/:milestone/:state", async (c) => {
     title: pageTitle(`${state.name} teacher ${info.label.toLowerCase()} by district`),
     description: `${state.name} school districts ranked by teacher ${info.label.toLowerCase()}: ${info.definition}.`,
     canonicalPath: rankingPath(milestone, stateSlug),
-    noindex: inState.length < MIN_INDEXED_STATE,
+    noindex: inState.length < MIN_INDEXED_STATE || !rankingHasRows(entries, milestone, stateSlug),
   };
   const body = rankingPage(entries, milestone, state);
   return page(c, meta, body, {

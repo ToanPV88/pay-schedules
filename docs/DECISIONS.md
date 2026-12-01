@@ -2066,3 +2066,11 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - Bộ chuẩn (30 bảng) không có bảng nào trượt (Irvine "45", "60"; Elk Grove "…MA**" vẫn qua). Trên lượt D-158: 9 bảng published và 6 bảng chờ duyệt trượt.
 - **Gỡ 9 bảng** bằng `unpublish.yml` (danh sách URL `pipeline/sources/unpublish-20261201.txt`). Học khu về `no_schedule`; lần đọc sau bảng sẽ vào hàng chờ duyệt thay vì lên site.
 - **Hàng chờ 32 bảng 2025-26/2026-27 của D-158:** đối chiếu tài liệu gốc thì 4 bảng đúng (Tukwila, Sedro-Woolley, Norwich Free Academy, Latexo), 28 bảng nên loại (cột không tên, nhãn lẫn chữ, thiếu cột hoặc bậc, sai bảng). Trang duyệt chỉ sửa được số trong ô, không sửa được nhãn, nên bảng sai nhãn chỉ loại được.
+
+## D-160: Sitemap riêng cho trang bang và trang xếp hạng; trang xếp hạng rỗng noindex
+
+- **Ngày:** 2026-12-01. Chủ dự án đồng ý.
+- **Lý do:** `/sitemap.xml` chỉ có trang học khu và trang liên bang; trang bang và trang xếp hạng chỉ được Google tìm qua liên kết nội bộ. Trang xếp hạng một mốc không có học khu nào chỉ in "No districts have this figure yet" mà vẫn index được.
+- **Làm:** thêm `/sitemap-pages.xml` (khai trong `robots.txt`) gồm `/rankings`, mọi trang bang có bảng, xếp hạng toàn quốc có dòng và xếp hạng theo bang từ 5 học khu trở lên có dòng. `/sitemap.xml` giữ nguyên (D-065). Trang xếp hạng toàn quốc hoặc theo bang không có dòng nào thì `noindex`.
+- **Không làm:** chia sitemap index (sitemap hiện vài nghìn URL, dưới hạn 50.000 của Google); Indexing API (Google chỉ cho tin tuyển dụng và livestream). Trang học khu đã có schema `Dataset`, `FAQPage` và `BreadcrumbList`.
+
