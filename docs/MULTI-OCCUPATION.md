@@ -81,4 +81,12 @@ Hạn chế hiện tại: shell của phiên này không tới được website 
 Đánh giá tái sử dụng (sơ bộ, từ mã nguồn):
 - Dùng lại nguyên: `PoliteFetcher`, `CrawlPolicy`, robots, manifest, SHA-256, GitHub Release, đọc PDF tất định.
 - Cần làm: `pick_table` chỉ chọn một bảng giáo viên mỗi tài liệu, trong khi pay plan thành phố có nhiều bảng; `documents/classify.py` chấm điểm theo từ khóa giáo viên; `validate.py` có khoảng hợp lý theo năm/tháng cho giáo viên; nhiều câu SQL gắn với `district_*` (khoảng 26 chỗ trong `schedules/d1sql.py`).
-- Con số tỷ lệ đọc được chỉ có sau khi chạy pilot thật.
+
+### Kết quả pilot (2026-12-01, workflow `fetch-sources` run 46654762449, Release `src-employers-pilot-20261201-46654762449`)
+
+- Danh sách Gemini: 67 dòng, 25 employer; 49 dòng hợp lệ (43 URL), 18 dòng bị loại (NOT_FOUND hoặc chỉ là trang tuyển dụng).
+- Tải: 40/43 URL thành công. 3 lỗi: 1 URL Dallas trả 404; 2 URL Denver bị chặn vì không đọc được robots.txt (pipeline coi như cấm, đúng quy tắc).
+- 40 tệp: 27 HTML, 13 PDF (không có PDF dạng ảnh quét).
+- Bộ phân loại giáo viên hiện có chỉ nhận 5/40 tệp là "có bảng lương" (Dallas x3, Charlotte, Nashville). Đây là thước đo mức tái sử dụng khi chưa sửa, không phải tỷ lệ tài liệu thật sự có bảng lương.
+- Đếm thô: 13 tệp PDF/HTML có từ 30 số tiền trở lên cùng từ khóa chức danh; nhiều trang HTML chỉ có số tiền trong đoạn văn (không có `<table>`), một số có 0 số tiền (có thể do tải bằng JavaScript hoặc không phải trang lương).
+- Chưa đọc ra dòng lương nào và chưa publish gì; chưa đo độ chính xác. Đó là bước tiếp theo: đọc tất định nhiều bảng mỗi tài liệu (thay `pick_table`) rồi so với giá trị người đọc tay.
