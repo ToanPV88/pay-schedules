@@ -1,0 +1,124 @@
+﻿Bang,Học khu,Mã NCES,Link,Lý do
+GA,Dade County,1301590,https://www.dadecountyschools.org/departments-programs/human-resources/teacher-salary-schedule,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+WI,Cudahy School District,5503060,https://www.cudahysd.org/page/teacher-compensation-schedule/,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,LLANO ISD,4827810,https://www.llanoisd.org/apps/pages/index.jsp?uREC_ID=100917&type=d&pREC_ID=205968,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+MO,SULLIVAN,2929760,https://www.sullivaneagles.org/salary-schedules-sullivan-school-district,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+AZ,Balsz Elementary District (4268),0401050,https://www.balsz.org/departments/human-resources/staff-resources-logon-required/salary-schdules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,ATLANTA ISD,4808880,https://www.atlisd.net/63102_2,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+MI,Eaton Rapids Public Schools,2612690,https://www.mackinac.org/archives/epi/contracts/23/23050_2028-06-30_MEA_E.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+MO,WRIGHT CITY R-II OF WARREN CO.,2932310,https://www.wrightcity.k12.mo.us/our-district/human-resources/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,CARRIZO SPRINGS CISD,4812990,https://resources.finalsite.net/images/v1752865846/cscisdnet/yez5nvgy9fmsljwjfpfa/ApprovedCSCISD25-26Teacherpayscale.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TN,Cannon County,4700450,https://www.ccstn.net/apps/pages/index.jsp?uREC_ID=2145681&type=d&pREC_ID=2165809,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+MI,Birch Run Area Schools,2605820,https://www.mackinac.org/archives/epi/contracts/73/73170_2026-06-30_MEA_E.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CO,Bennett School District No. 29J,0802430,https://www.bsd29j.com/apps/pages/index.jsp?uREC_ID=1300839&type=d&pREC_ID=1694431,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Carrollton Exempted Village,3904527,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2025/25-MED-01-0069.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+CO,Weld County Reorganized School District No. Re-1,0804200,https://wcsdre1.org/en-US/human-resources-f0e36b4e/employment-and-salary-schedules-91aa2fe4,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+MS,Bay Waveland School District,2800570,https://www.bwsd.org/en-US/teacher-salary-scale-c4d3b7b8,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+MO,BOONVILLE R-I,2905580,https://www.bpsk12.net/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+OH,Clark-Shawnee Local,3904628,https://dam.assets.ohio.gov/image/upload/serb.ohio.gov/PDF/Contracts/2025/25-MED-02-0180.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,GLADEWATER ISD,4820760,https://www.gladewaterisd.com/150188_3,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+AZ,Union Elementary District (4277),0408820,https://www.unionesd.org/about_us/departments/employee_services/salary_schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+IN,Mill Creek Community Sch Corp,1806660,https://gateway.ifionline.org/public_download/cbr_contract_uploads/2026/13872_969_2026_20261103123756180.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+IN,Eastern Howard School Corporation,1803150,https://gateway.ifionline.org/public_download/cbr_contract_uploads/2026/13927_1848_2026_20261111081538668.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+AL,Tuscumbia City,0103420,https://www.tuscumbia.k12.al.us/departments/finance/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+IN,Salem Community Schools,1809810,https://gateway.ifionline.org/public_download/cbr_contract_uploads/2026/13880_1678_2026_20261104095347567.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+TX,HEMPSTEAD ISD,4822920,https://www.hempsteadisd.org/documents/departments/human-resources/teacher-salary-scale/446380,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+IN,Eastbrook Community Sch Corp,1803030,https://gateway.ifionline.org/public_download/cbr_contract_uploads/2026/13898_784_2026_20261109192127880.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+IN,Western Boone Co Com Sch Dist,1812990,https://gateway.ifionline.org/public_download/cbr_contract_uploads/2026/13899_164_2026_20261110091446739.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+IN,North Adams Community Schools,1807680,https://gateway.ifionline.org/public_download/cbr_contract_uploads/2026/14036_20_2026_20261113132101807.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+ID,FILER DISTRICT,1601050,https://filerschools.org/wp-content/uploads/2024/11/CERTIFIED-SALARY-SCHEDULE.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+IN,South Vermillion Com Sch Corp,1810590,https://gateway.ifionline.org/public_download/cbr_contract_uploads/2026/13841_1546_2026_20261027094554742.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+NJ,Florence Township School District,3405220,https://www.perc.state.nj.us/publicsectorcontracts.nsf/e20dbee295d1a49c85256f2b00591946/ad96f81f0bf8c42a85258c1f004d4e8e/$FILE/Florence%20TP%20BE%20and%20Florence%20Tp%20EA%202023.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+AL,Satsuma City,0100189,https://www.satsumaschools.com/departments/human-resources/salary-schedule,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+MO,MAPLEWOOD-RICHMOND HEIGHTS,2920010,https://www.mrhschools.net/departmentstest/human-resources/salary-schedules,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+IN,Rensselaer Central School Corp,1809420,https://gateway.ifionline.org/public_download/cbr_contract_uploads/2026/13801_1930_2026_20260929153433078.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+IN,Lakeland School Corporation,1805520,https://gateway.ifionline.org/public_download/cbr_contract_uploads/2026/13963_2153_2026_20261111192945001.pdf,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+IA,Harlan Comm School District,1913500,https://www.harlan.k12.ia.us/apps/pages/index.jsp?uREC_ID=4429215&type=d&pREC_ID=2709367,"link đã có trong schedule-urls.csv, pipeline đã thử mà không ra bảng"
+MS,Calhoun County School District,2800870,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Kosciusko School District,2802340,https://mdek12.org/financialservices/teachersalaryschedule/,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Kosciusko School District,2802340,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Poplarville School District,2803720,https://mdek12.org/financialservices/teachersalaryschedule/,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Poplarville School District,2803720,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Arrowhead UHS School District,5506180,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NH,Contoocook Valley School District,3302480,https://www.education.nh.gov/sites/g/files/ehbemt326/files/inline-documents/sonh/teacher-salary-schedule-25-26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Edgerton School District,5504110,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NC,Camden County Schools,3700600,https://www.dpi.nc.gov/documents/fbs/resources/fy27webschedules-07-01-2026pdf/download?attachment,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NC,Camden County Schools,3700600,https://www.dpi.nc.gov/documents/fbs/budget/fy26webschedulespdf/download,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Shorewood School District,5513800,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Concord,2503840,https://resources.finalsite.net/images/v1737744646/concordpsorg/idtlglpqgo6eqxpwvf3t/SIGNEDFINALCCTA-2024-20271.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Marinette School District,5508700,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Mosinee School District,5509960,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Antigo Unified School District,5500360,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Whitewater Unified School District,5516680,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Hayward Community School District,5506270,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+AR,ARKADELPHIA SCHOOL DISTRICT,0502430,https://dese.ade.arkansas.gov/Offices/fiscal-and-administrative-services/publication-and-reports/salary-reports,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NC,Swain County Schools,3704440,https://www.dpi.nc.gov/documents/fbs/resources/fy27webschedules-07-01-2026pdf/download?attachment,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NC,Swain County Schools,3704440,https://www.dpi.nc.gov/documents/fbs/budget/fy26webschedulespdf/download,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Waupun School District,5515870,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Clarksdale Municipal School District,2801050,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+IN,South Dearborn Community Sch Corp,1800240,https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=collBargain&rpt=contract_uploads&rptName=Collective%20Bargaining%20Contract%20Uploads,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Northbridge,2508940,https://profiles.doe.mass.edu/statereport/educatorcontracts.aspx,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Grantsburg School District,5505670,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,MS Achievement SD Of Yazoo City,2804770,https://mdek12.org/financialservices/teachersalaryschedule/,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,MS Achievement SD Of Yazoo City,2804770,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NH,Laconia School District,3304140,https://www.education.nh.gov/sites/g/files/ehbemt326/files/inline-documents/sonh/teacher-salary-schedule-25-26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,West Salem School District,5516350,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Kewaskum School District,5507380,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Wisconsin Dells School District,5517040,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NC,Perquimans County Schools,3703600,https://www.dpi.nc.gov/documents/fbs/resources/fy27webschedules-07-01-2026pdf/download?attachment,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Ashland School District,5500510,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NC,Avery County Schools,3700300,https://www.dpi.nc.gov/documents/fbs/resources/fy27webschedules-07-01-2026pdf/download?attachment,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NC,Avery County Schools,3700300,https://www.dpi.nc.gov/documents/fbs/budget/fy26webschedulespdf/download,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Altoona School District,5500270,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+IN,School Town of Speedway,1810920,https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=collBargain&rpt=contract_uploads&rptName=Collective%20Bargaining%20Contract%20Uploads,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Seymour Community School District,5513530,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+IN,Decatur County Community Schools,1802610,https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=collBargain&rpt=contract_uploads&rptName=Collective%20Bargaining%20Contract%20Uploads,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Senatobia Municipal School District,2803930,https://mdek12.org/financialservices/teachersalaryschedule/,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Senatobia Municipal School District,2803930,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Two Rivers Public School District,5515120,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Winneconne Community School District,5516830,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NC,Mitchell County Schools,3703000,https://www.dpi.nc.gov/documents/fbs/resources/fy27webschedules-07-01-2026pdf/download?attachment,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NC,Mitchell County Schools,3703000,https://www.dpi.nc.gov/documents/fbs/budget/fy26webschedulespdf/download,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+AR,BAUXITE SCHOOL DISTRICT,0502790,https://dese.ade.arkansas.gov/Offices/fiscal-and-administrative-services/publication-and-reports/salary-reports,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Webster County Schools,2804560,https://mdek12.org/financialservices/teachersalaryschedule/,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Webster County Schools,2804560,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NC,Bertie County Schools,3700360,https://www.dpi.nc.gov/documents/fbs/resources/fy27webschedules-07-01-2026pdf/download?attachment,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NC,Bertie County Schools,3700360,https://www.dpi.nc.gov/documents/fbs/budget/fy26webschedulespdf/download,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Walthall County School District,2804440,https://mdek12.org/financialservices/teachersalaryschedule/,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Walthall County School District,2804440,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NH,Bow School District,3301950,https://www.education.nh.gov/sites/g/files/ehbemt326/files/inline-documents/sonh/teacher-salary-schedule-25-26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Lake Geneva J1 School District,5507620,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NH,Kearsarge Regional School District,3304040,https://www.education.nh.gov/sites/g/files/ehbemt326/files/inline-documents/sonh/teacher-salary-schedule-25-26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Baldwin-Woodville Area School District,5500720,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Lawrence County School District,2802490,https://mdek12.org/financialservices/teachersalaryschedule/,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Lawrence County School District,2802490,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Delavan-Darien School District,5503640,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Oconto Falls Public School District,5510950,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,COLUMBIA  SCHOOL DISTRICT,2801170,https://mdek12.org/financialservices/teachersalaryschedule/,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,COLUMBIA  SCHOOL DISTRICT,2801170,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NH,Lebanon School District,3304230,https://www.education.nh.gov/sites/g/files/ehbemt326/files/inline-documents/sonh/teacher-salary-schedule-25-26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Evansville Community School District,5504440,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Greene County Schools,2801590,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+AR,CROSSETT SCHOOL DISTRICT,0504800,https://dese.ade.arkansas.gov/Offices/fiscal-and-administrative-services/publication-and-reports/salary-reports,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,South Hadley,2510920,https://profiles.doe.mass.edu/statereport/educatorcontracts.aspx,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Brown Deer School District,5501800,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Jefferson School District,5507050,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Moss Point School District,2803000,https://mdek12.org/financialservices/teachersalaryschedule/,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Moss Point School District,2803000,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+NH,Monadnock Regional School District,3304890,https://www.education.nh.gov/sites/g/files/ehbemt326/files/inline-documents/sonh/teacher-salary-schedule-25-26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Athol-Royalston,2502160,https://profiles.doe.mass.edu/statereport/educatorcontracts.aspx,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+AR,MONTICELLO SCHOOL DISTRICT,0509840,https://dese.ade.arkansas.gov/Offices/fiscal-and-administrative-services/publication-and-reports/salary-reports,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+IN,Benton Community School Corp,1800480,https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=collBargain&rpt=contract_uploads&rptName=Collective%20Bargaining%20Contract%20Uploads,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Tunica  School District,2804290,https://mdek12.org/financialservices/teachersalaryschedule/,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MS,Tunica  School District,2804290,https://mdek12.org/wp-content/uploads/sites/36/2025/03/Salary-Schedule-for-FY26.pdf,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Ellsworth Community School District,5504320,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+IA,Central DeWitt School District,1906810,https://reports.educateiowa.gov/COE/home/salaryBenefit?Length=4,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,North Fond du Lac School District,5510740,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Ipswich,2506480,https://profiles.doe.mass.edu/statereport/educatorcontracts.aspx,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+IA,Vinton-Shellsburg Comm School District,1929310,https://reports.educateiowa.gov/COE/home/salaryBenefit?Length=4,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Black River Falls School District,5501260,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Platteville School District,5511850,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+WI,Freedom Area School District,5504920,https://publicstaffreports.dpi.wi.gov/PubStaffReport/Public/PublicReport/TeacherSalaryReport,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Central Berkshire,2503390,https://profiles.doe.mass.edu/statereport/educatorcontracts.aspx,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Tyngsborough,2511760,https://profiles.doe.mass.edu/statereport/educatorcontracts.aspx,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
+MA,Westport,2512780,https://profiles.doe.mass.edu/statereport/educatorcontracts.aspx,URL dùng chung nhiều học khu (D-066): chưa xác định học khu nào đúng
