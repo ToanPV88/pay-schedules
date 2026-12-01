@@ -2088,3 +2088,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Không dùng (203 link, danh sách ở `docs/reports/chatgpt-links-20261201-dot-3-bo-qua.csv`):** 156 link đã có trong `schedule-urls.csv` của chính học khu đó (pipeline đã thử mà không ra bảng); 47 link dùng chung cho nhiều học khu: hai PDF thang lương cơ bản của DPI bắc Carolina (dùng chung cả bang, D-066), trang gateway.ifionline.org (Center Grove, Plainfield), hợp đồng SERB 25-MED-02-0154 gán cho cả Hamilton City và Mentor.
 - **Dùng:** 393 học khu (khoảng 2,9 triệu học sinh), link mới đặt trước link cũ, ghi chú "D-162". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201c.csv`. Không link nào nằm trên host chặn máy tải.
 
+## D-163: Link ChatGPT tìm đợt 4 (763 học khu, hai nhóm 2.500-3.000+ học sinh)
+
+- **Ngày:** 2026-12-01. Chủ dự án gửi `ket-qua-tong-hop-tier3k-moi.csv` (541 dòng) và `ket-qua-tier2500-2999-moi.csv` (222 dòng), đã có mã NCES, làm tiếp như D-161 và D-162.
+- **Không dùng (161 link, danh sách ở `docs/reports/chatgpt-links-20261201-dot-4-bo-qua.csv`):** 96 link đã có trong `schedule-urls.csv` của chính học khu đó (pipeline đã thử mà không ra bảng); 65 link dùng chung nhiều học khu: hai PDF DPI bắc Carolina và báo cáo WI DPI (dùng chung cả bang, D-066), trang tổng hợp creditsforteachers.com và education.nh.gov, trang profiles.doe.mass.edu. Bốn cặp Montana (Bozeman, Missoula, Kalispell, Great Falls: học khu tiểu học và trung học dùng chung một hợp đồng) chưa kiểm tay nên chưa thêm vào `SHARED_SEED_URLS`.
+- **Dùng:** 655 học khu (khoảng 2,3 triệu học sinh), link mới đặt trước link cũ, ghi chú "D-163". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201d.csv`.
+
