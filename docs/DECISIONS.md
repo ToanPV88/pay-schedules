@@ -2108,3 +2108,10 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Dùng:** 291 học khu (khoảng 0,5 triệu học sinh), ghi chú "D-165". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201f.csv`.
 - **Kết quả D-163 và D-164 (đã soát):** 67 + 19 bảng đăng, 65 + 26 chờ duyệt. 3 bảng nghi vấn (Springtown TX, Portsmouth NH, Halifax NC), chờ chủ dự án quyết định.
 
+## D-166: Link ChatGPT tìm đợt 7 (nhóm 1.000-1.499 học sinh)
+
+- **Ngày:** 2026-12-01. Chủ dự án gửi 4 tệp `ket-qua-tier1000-1499-dot1..dot4.csv` (đã gộp, bỏ trùng: 446 học khu), làm tiếp như D-165.
+- **Không dùng (112 link, `docs/reports/chatgpt-links-20261201-dot-7-bo-qua.csv`):** 52 link đã có trong `schedule-urls.csv` của chính học khu đó; 60 link dùng chung nhiều học khu (D-066).
+- **Dùng:** 350 học khu (khoảng 0,44 triệu học sinh), ghi chú "D-166". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201g.csv`.
+- **Kết quả D-165 (đã soát):** 21 bảng đăng, 38 chờ duyệt; Midlothian SD 143 (IL) chỉ có 1 lane, chủ dự án chọn giữ như 3 bảng nghi vấn trước.
+

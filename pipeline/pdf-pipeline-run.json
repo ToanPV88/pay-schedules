@@ -3,10 +3,10 @@
   "limit": 400,
   "state": "",
   "rerun": [],
-  "shards": 10,
+  "shards": 12,
   "deadline_minutes": 120,
   "seeded_only": false,
-  "ids_file": "pipeline/sources/chatgpt-seeds-20261201f.csv",
+  "ids_file": "pipeline/sources/chatgpt-seeds-20261201g.csv",
   "manual_release": "",
   "reread_drafts": false,
   "extra_docs": false
