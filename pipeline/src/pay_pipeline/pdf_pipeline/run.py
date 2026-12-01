@@ -177,6 +177,15 @@ _PROSE_IN_LABEL = re.compile(
     re.I,
 )
 
+_OTHER_STAFF = re.compile(
+    r"\b(?:librarians?|nurses?|RN|counselors?|administrat\w*|principals?|general office"
+    r"|paraprofessionals?|aides?|custodian\w*|bus drivers?|secretar\w*)\b",
+    re.I,
+)
+_TEACHER_WORD = re.compile(r"\bteach\w*|\bcertif\w*|\blicensed|\binstruction\w*|\bfaculty", re.I)
+# "$400 $550 BS", "*** Education BA+30", a GUID, an index "1.05" in place of the lane name.
+_JUNK_IN_LABEL = re.compile(r"\$|^\*+\s|\b[0-9A-F]{8}-[0-9A-F]{4}-|^\d+\.\d+$", re.I)
+
 
 # A document on a district website that is more than two school years old is probably not the
 # schedule in force; a person checks before it goes on the site.
@@ -199,6 +208,17 @@ def pdf_checks(answer: dict[str, Any], draft: ScheduleDraft, today: dt.date) -> 
         issues.append(
             Issue("schedule_scope", f"Bảng chỉ cho một nhóm giáo viên: {answer['scope_note']}")
         )
+    heading = " ".join([draft.title or "", *(ln.label_raw for ln in draft.lanes)])
+    other = _OTHER_STAFF.search(heading)
+    if other and not _TEACHER_WORD.search(heading):
+        # Bảng thủ thư, y tá, quản lý… không có chữ nào về giáo viên (Harlingen, D-159).
+        issues.append(
+            Issue("schedule_scope", f"Bảng có thể không phải của giáo viên: {other.group(0)!r}")
+        )
+    junk = [ln.label_raw for ln in draft.lanes if _JUNK_IN_LABEL.search(ln.label_raw.strip())]
+    if junk and len(draft.lanes) >= 2:
+        # Số tiền, mã lạ, dấu * đầu nhãn hay chỉ số index lọt vào tiêu đề cột (D-159).
+        issues.append(Issue("lane_label", f"Nhãn lane lẫn số tiền hoặc mã: {junk[0][:80]!r}"))
     bad = [ln.label_raw for ln in draft.lanes if _PROSE_IN_LABEL.search(ln.label_raw)]
     if bad:
         issues.append(Issue("lane_label", f"Nhãn lane lẫn chữ của đoạn văn: {bad[0][:80]!r}"))
