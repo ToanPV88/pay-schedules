@@ -2055,3 +2055,14 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Host chặn máy tải (61 dòng):** ParentSquare, edl.io và Google Sheets chặn bằng robots.txt (20 học khu đã gắn link edl.io trước đây đều "Tải 0 tệp"). Không đưa vào lượt chạy; danh sách để chủ dự án tải tay: `docs/reports/tai-tay/dot-4-chatgpt-host-chan-bot.csv` (quy trình D-051).
 - **Dùng (329 học khu, khoảng 1,54 triệu học sinh):** link mới đặt trước link cũ của học khu trong `schedule-urls.csv`, ghi chú "D-158"; không xóa link cũ. Garfield và Palouse (WA) dùng chung bảng GarPal nên thêm vào `SHARED_SEED_URLS`. Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201.csv`.
 - **Kiểm tra:** soát mẫu 4 hợp đồng SERB (Valley, Southwest, Mount Vernon, North Baltimore) đều đúng học khu. Pipeline không kiểm tên học khu trong tài liệu, nên link chỉ đáng tin bằng mức ChatGPT ghép; bảng vẫn qua đủ các bước đọc hai lần và Validate như mọi tài liệu khác (D-038).
+
+## D-159: Chặn bảng thủ thư, y tá và nhãn cột lẫn số tiền; gỡ 9 bảng của lượt D-158
+
+- **Ngày:** 2026-12-01. Chủ dự án đồng ý.
+- **Lý do:** soát 70 bảng lượt D-158 vừa publish thì thấy Validate để lọt: Harlingen là bảng thủ thư, Galveston và La Villa là bảng y tá; Savannah ("$400 $400 $550 $750 BS"), Tea Area (mã GUID trong nhãn), Finley ("*** Education BA+30"), Troy ("BA FTE $ per FTE"), Mount Vernon và Western Reserve (chỉ số index "1.05", "150.00000" thay tên lane).
+- **Kiểm tra mới trong `pdf_checks`** (chỉ bảng đọc từ website):
+  - `schedule_scope`: tiêu đề hoặc nhãn lane có chữ librarian, nurse, RN, counselor, administrative, principal, general office, paraprofessional, aide, custodian, bus driver, secretary, mà không có chữ teach…, certif…, licensed, instruction…, faculty.
+  - `lane_label`: bảng từ 2 lane có nhãn chứa "$", bắt đầu bằng dấu "*", có mã GUID, hoặc chỉ là số thập phân.
+  - Bộ chuẩn (30 bảng) không có bảng nào trượt (Irvine "45", "60"; Elk Grove "…MA**" vẫn qua). Trên lượt D-158: 9 bảng published và 6 bảng chờ duyệt trượt.
+- **Gỡ 9 bảng** bằng `unpublish.yml` (danh sách URL `pipeline/sources/unpublish-20261201.txt`). Học khu về `no_schedule`; lần đọc sau bảng sẽ vào hàng chờ duyệt thay vì lên site.
+- **Hàng chờ 32 bảng 2025-26/2026-27 của D-158:** đối chiếu tài liệu gốc thì 4 bảng đúng (Tukwila, Sedro-Woolley, Norwich Free Academy, Latexo), 28 bảng nên loại (cột không tên, nhãn lẫn chữ, thiếu cột hoặc bậc, sai bảng). Trang duyệt chỉ sửa được số trong ô, không sửa được nhãn, nên bảng sai nhãn chỉ loại được.

@@ -863,6 +863,16 @@ class TestReader:
         assert [i.code for i in pdf_checks({}, draft, NOW.date())] == ["school_year"]
         draft.school_year = "2024-25"
         assert pdf_checks({}, draft, NOW.date()) == []
+        # D-159: bảng thủ thư, y tá; nhãn lẫn số tiền, mã GUID, dấu * đầu nhãn, chỉ số index.
+        draft.lanes = [Lane("Librarians 2 New Hire Salary")]
+        assert [i.code for i in pdf_checks({}, draft, NOW.date())] == ["schedule_scope"]
+        draft.lanes = [Lane("Teachers & Librarians Month Salary")]
+        assert pdf_checks({}, draft, NOW.date()) == []
+        for junk in ("$400 $550 BS", "*** Education BA+30", "02B98F3E-8D7F-4DDD B+12", "1.05"):
+            draft.lanes = [Lane("BA"), Lane(junk)]
+            assert [i.code for i in pdf_checks({}, draft, NOW.date())] == ["lane_label"], junk
+        draft.lanes = [Lane("BA + Cred"), Lane("45"), Lane("CLASS G BA + 90 Incl. MA**")]
+        assert pdf_checks({}, draft, NOW.date()) == []
         assert rd.lane_label("Annual Rate") == "Annual Rate"  # nothing else left: keep it
         # Every step paid the same (Volusia performance-pay tiers): a person confirms.
         flat = ScheduleDraft(
