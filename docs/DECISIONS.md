@@ -2082,3 +2082,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Sửa link dùng chung:** URL "Silver Fork" nằm ở Pollock Pines, đưa về Silver Fork; URL Vineland nằm ở Vineland (NJ), đưa về Vineland Elementary (CA); trang Contracts của Amador chỉ giữ ở Amador County Unified, Amador COE dùng PDF riêng. Mỗi URL một học khu (D-066).
 - **Chưa làm:** bảng WV. Cần xử lý riêng PDF tổng hợp WVDE tách theo hạt.
 
+## D-162: Link ChatGPT tìm đợt 3 (506 học khu lớn nhất còn thiếu, 31 bang)
+
+- **Ngày:** 2026-12-01. Chủ dự án gửi `ket-qua-tong-hop-top643-moi.csv` (đã có mã NCES), làm tiếp như D-161.
+- **Không dùng (203 link, danh sách ở `docs/reports/chatgpt-links-20261201-dot-3-bo-qua.csv`):** 156 link đã có trong `schedule-urls.csv` của chính học khu đó (pipeline đã thử mà không ra bảng); 47 link dùng chung cho nhiều học khu: hai PDF thang lương cơ bản của DPI bắc Carolina (dùng chung cả bang, D-066), trang gateway.ifionline.org (Center Grove, Plainfield), hợp đồng SERB 25-MED-02-0154 gán cho cả Hamilton City và Mentor.
+- **Dùng:** 393 học khu (khoảng 2,9 triệu học sinh), link mới đặt trước link cũ, ghi chú "D-162". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201c.csv`. Không link nào nằm trên host chặn máy tải.
+
