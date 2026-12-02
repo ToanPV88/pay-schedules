@@ -97,4 +97,4 @@ jobs:
         with:
           name: extra-pay-survey
           path: extra-pay-survey.jsonl
-          retention-days: 90
+          retention-days: 7

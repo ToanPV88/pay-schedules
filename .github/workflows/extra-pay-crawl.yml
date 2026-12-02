@@ -157,7 +157,7 @@ jobs:
         with:
           name: docs-${{ matrix.shard }}
           path: ${{ runner.temp }}/pack/
-          retention-days: 7
+          retention-days: 3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: read-${{ matrix.shard }}
@@ -236,7 +236,7 @@ jobs:
           path: |
             extra-pay-report.md
             sql/
-          retention-days: 90
+          retention-days: 7
       - name: Load into D1
         if: ${{ env.LOAD == 'true' }}
         working-directory: apps/web

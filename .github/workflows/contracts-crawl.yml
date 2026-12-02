@@ -133,7 +133,7 @@ jobs:
         with:
           name: docs-${{ matrix.shard }}
           path: ${{ runner.temp }}/pack/
-          retention-days: 7
+          retention-days: 3
 
   archive:
     needs: crawl
