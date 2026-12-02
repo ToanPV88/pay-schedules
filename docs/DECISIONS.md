@@ -2133,3 +2133,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Không dùng (41 link, `docs/reports/chatgpt-links-20261201-dot-10-bo-qua.csv`):** 3 link đã có trong `schedule-urls.csv` của chính học khu đó; 38 link dùng chung nhiều học khu (D-066).
 - **Dùng:** 76 học khu (khoảng 26 nghìn học sinh), ghi chú "D-169". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261201j.csv`. Chạy sau khi lượt D-168 xong.
 
+## D-170: Link ChatGPT tìm đợt 11 (nhóm dưới 500 học sinh, tệp 12 đợt)
+
+- **Ngày:** 2026-12-02. Chủ dự án gửi 1 tệp `tier-duoi500-12-dot` (576 dòng), bỏ trùng còn 575 học khu; bỏ Bethany CT vì link trỏ về chính payschedules.org.
+- **Không dùng (380 link, `docs/reports/chatgpt-links-20261202-dot-11-bo-qua.csv`):** 182 link đã có trong `schedule-urls.csv` của chính học khu đó; 198 link dùng chung nhiều học khu (D-066).
+- **Dùng:** 215 học khu (khoảng 34 nghìn học sinh; 2 học khu, Lopez SD và Ramirez CSD, không có trong bảng thống kê), ghi chú "D-170". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261202k.csv`.
+
