@@ -314,7 +314,7 @@ jobs:
           path: |
             work/docs/
             work/pipeline.sql
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: error
 
   archive:

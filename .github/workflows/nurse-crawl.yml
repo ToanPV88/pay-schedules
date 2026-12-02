@@ -157,7 +157,7 @@ jobs:
             state-nurse.sql
             nurse-readings.jsonl
             nurse-report.md
-          retention-days: 90
+          retention-days: 7
       - name: Load into D1
         if: ${{ env.LOAD == 'true' }}
         working-directory: apps/web

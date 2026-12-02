@@ -79,7 +79,7 @@ jobs:
         with:
           name: contracts-import
           path: sql/
-          retention-days: 90
+          retention-days: 7
       - name: Load into D1
         if: ${{ env.LOAD == 'true' }}
         working-directory: apps/web
