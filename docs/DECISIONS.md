@@ -2139,3 +2139,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Không dùng (380 link, `docs/reports/chatgpt-links-20261202-dot-11-bo-qua.csv`):** 182 link đã có trong `schedule-urls.csv` của chính học khu đó; 198 link dùng chung nhiều học khu (D-066).
 - **Dùng:** 215 học khu (khoảng 34 nghìn học sinh; 2 học khu, Lopez SD và Ramirez CSD, không có trong bảng thống kê), ghi chú "D-170". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261202k.csv`.
 
+## D-171: Link Gemini dò lại các học khu chưa thấy bảng (đợt 12)
+
+- **Ngày:** 2026-12-03. Chủ dự án gửi tệp `payschedules-473-districts-for-claude.csv` (473 học khu, do Gemini dò lại; cột khác với tệp ChatGPT: có độ tin cậy và ghi chú). Độ tin cậy: 219 Cao, 253 Trung bình, 1 Thấp; chuyển sang cùng định dạng rồi dùng chung bước xử lý D-164 đến D-170.
+- **Không dùng:** 55 link đã có trong `schedule-urls.csv` của chính học khu đó (`docs/reports/gemini-links-20261203-bo-qua.csv`); 11 link host `files.smartsites.parentsquare.com` chặn máy tải, cần tải tay (`docs/reports/gemini-links-20261203-tai-tay.csv`).
+- **Dùng:** 417 học khu (khoảng 444 nghìn học sinh; Swartz Creek CS không có trong bảng thống kê), ghi chú "D-171". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261203l.csv`.
+
