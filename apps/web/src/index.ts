@@ -105,7 +105,9 @@ import {
   jobsEnabled,
   reportsEnabled,
   SITE_NAME,
+  thinNoindexEnabled,
 } from "./env";
+import { thinDistrictPage } from "./facts";
 import { escapeXml, isSchoolYear } from "./format";
 import { guard } from "./guard";
 import { computeGuideData } from "./guides";
@@ -1737,7 +1739,10 @@ async function districtRoute(c: Context<AppEnv>, yearParam: string | null) {
     description: districtDescription(data),
     canonicalPath: path,
     // PLAN Công đoạn 7: chỉ index trang có phần so sánh lân cận. Áp dụng sẵn ở đây.
-    noindex: hasQuery(c) || neighbors.length === 0,
+    noindex:
+      hasQuery(c) ||
+      neighbors.length === 0 ||
+      (thinNoindexEnabled(c.env) && thinDistrictPage(schedules)),
     script: true,
   };
   return page(c, meta, districtPage(site(c), data), { control: PAGE_CACHE, tags });
