@@ -2158,3 +2158,8 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Bước 1:** thêm `/guides` và 8 bài `/guides/<slug>` (`apps/web/src/views/guides.ts`). Phần chữ giải thích viết riêng cho site; mọi con số tính lúc render từ `latestSummaries` và `listSummaryChanges` (`apps/web/src/guides.ts`), không gõ tay. Bang cần từ 5 học khu mới được xếp hạng (như Insights). Bài vào `/sitemap-pages.xml`; `/sitemap.xml` giữ nguyên. Link "Guides" ở menu chính và chân trang.
 - **Insights:** `INSIGHTS_ENABLED` bản production đổi thành `true` (trước đó chờ chủ dự án xem bản xem trước). Link ở chân trang chỉ hiện khi trang bật.
 - URL và title trang cũ không đổi.
+
+## D-174: Mục "Key facts" trên trang học khu
+
+- **Ngày:** 2026-12-04. Bước 2 của kế hoạch D-173. Trang học khu thêm mục "Key facts about <học khu> teacher pay" ngay dưới câu so sánh, gồm các câu chỉ hiện khi đủ số liệu (`apps/web/src/facts.ts`): vị trí so với học khu lân cận (cần ít nhất 3), bậc sớm nhất đạt mốc $100.000/$75.000/$60.000, chênh lệch cột MA với cột BA ở bậc 10, thay đổi so với năm học liền trước, lương khởi điểm theo ngày hợp đồng, số bậc và số cột.
+- Mọi số lấy từ ô bảng, mốc tóm tắt, lân cận hoặc lịch sử năm; không ước tính. URL, title và meta description không đổi.
