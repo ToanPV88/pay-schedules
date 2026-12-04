@@ -147,6 +147,8 @@ export interface StatePageData {
   /** Học khu xếp theo lương khởi điểm và theo mức tối đa, giảm dần (cho hai bảng xếp hạng). */
   topStart?: DistrictListItem[];
   topMax?: DistrictListItem[];
+  /** Đoạn phân tích của bang (D-175); rỗng khi bang ít học khu. */
+  analysis?: Html;
   sort: DistrictSort;
   dir: SortDirection;
   /** Trang hiện tại, đếm từ 1. */
@@ -328,6 +330,7 @@ ${recentList(data.recent, false)}
 ${coverageMeter(totals)}
 ${payOverview(data.pay, `in ${state.name}`, false)}
 ${stateTopLists(state, data.topStart ?? [], data.topMax ?? [])}
+${data.analysis ?? ""}
 ${listHeading}
 ${table}
 ${pagination}
