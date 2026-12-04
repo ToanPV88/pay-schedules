@@ -8,6 +8,7 @@ import {
   milestoneFact,
   neighborFact,
   shapeFact,
+  statePctFact,
   thinDistrictPage,
 } from "../src/facts";
 import { page, reset, seed } from "./helpers";
@@ -130,6 +131,27 @@ describe("Key facts (D-174)", () => {
         history: [],
       }),
     ).toEqual([]);
+  });
+
+  it("phần trăm so với trung vị bang; bang ít học khu thì bỏ mốc", () => {
+    const m = (cents: number, districts: number) => ({ cents, districts });
+    const pay = {
+      start: m(4_000_000, 10),
+      maStep10: m(6_000_000, 3),
+      max: m(8_000_000, 10),
+      lowestStart: null,
+      highestStart: null,
+      highestMax: null,
+    };
+    const summary = {
+      schoolYear: "2025-26",
+      startBaCents: 4_400_000,
+      maStep10Cents: 7_000_000,
+      maxSalaryCents: 7_600_000,
+    };
+    expect(statePctFact(summary, pay as never, "Ohio")).toBe(
+      "Compared with other Ohio districts on this site, starting pay is 10.0% above the Ohio median, the top of the scale is 5.0% below the Ohio median.",
+    );
   });
 
   it("trang mỏng: không có bảng năm, hoặc dưới 8 ô", () => {

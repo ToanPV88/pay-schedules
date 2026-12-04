@@ -2192,3 +2192,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - Không ghi tên người thật trên About.
 - Tạm ẩn Jobs khỏi menu chính (`JOBS_IN_MENU: "false"` ở production) trong lúc chờ AdSense duyệt lại; trang `/jobs` vẫn mở và vẫn `noindex`.
 - Bật `THIN_NOINDEX: "true"` ở production (D-178).
+
+## D-180: AdSense vòng 2: thêm 4 bài hướng dẫn, % so với bang, nguồn tài liệu trong Methodology
+
+- **Ngày:** 2026-12-04. Chủ dự án gửi danh sách 4 điểm cần làm để qua AdSense. Đối chiếu: noindex trang rỗng hoặc mỏng (xếp hạng D-160, học khu D-178/D-179, `/compare/*` chỉ index cặp nổi bật D-118) và About, Contact, Privacy, Terms, Methodology đã có.
+- **Thêm:** 4 bài `/guides`: chuyển cột lương (BA→MA, MA+30), phụ cấp và longevity, ngày và giờ hợp đồng, lương dạy thay (tổng 12 bài). "Key facts" trên trang học khu thêm câu % so với trung vị của bang ở ba mốc. Methodology thêm mục "Document types and school years".
+- **Không làm:** bài "lương theo bang điều chỉnh chi phí sinh hoạt": chưa có nguồn chỉ số giá theo bang thu thập đúng quy tắc của AGENTS.md (URL, thời điểm tải, SHA-256). Cần chủ dự án duyệt nguồn (ví dụ Regional Price Parities của BEA) trước.

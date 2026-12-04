@@ -95,6 +95,9 @@ const methodology: ContentPage = {
 <p class="lede">Every table on this site comes from a document that a school district or a state education agency publishes. Each table links to that document.</p>
 <h2 id="sources">Sources</h2>
 <p>The list of districts comes from the National Center for Education Statistics (Common Core of Data). Schedules come from district websites and, where available, from data that state education agencies publish. Documents are downloaded only from public pages, respecting each site’s robots.txt and a minimum delay between requests.</p>
+<h2 id="document-types">Document types and school years</h2>
+<p>Schedules come from three kinds of public documents: board-approved salary schedules posted by the district, collective bargaining agreements between the district and its teachers’ union (where the schedule is usually an appendix), and state data files in which districts report their schedules (for example California’s Form J-90). Every table names its document and links to it.</p>
+<p>Each table is labeled with the school year it applies to, for example 2025–26 or 2026–27, read from the document itself. When a multi-year contract lists schedules for several years, the site shows the year currently in force and keeps earlier years on their own pages. If a district has not yet published the current year, its latest schedule is shown with its year, and the page says that a newer schedule may exist.</p>
 <h2 id="extraction">Extraction</h2>
 <p>Tables are read from the documents automatically. The original labels for steps and lanes are kept as written; lanes are also mapped to common levels (BA, MA and so on) when the mapping is unambiguous, so that districts can be compared. Amounts are stored exactly as printed. Nothing is rounded, interpolated or estimated.</p>
 <h2 id="checks">Checks</h2>

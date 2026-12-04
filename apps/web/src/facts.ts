@@ -3,7 +3,7 @@
  * có nội dung riêng thay vì cùng một khuôn chỉ đổi số. Mỗi câu chỉ xuất hiện khi đủ số liệu, và mọi
  * con số lấy thẳng từ ô của bảng, mốc tóm tắt, học khu lân cận hoặc lịch sử các năm.
  */
-import type { Neighbor, Schedule, Summary, YearHistory } from "@pay-schedules/db";
+import type { Neighbor, PayOverview, Schedule, Summary, YearHistory } from "@pay-schedules/db";
 import { formatCents, schoolYearLabel } from "./format";
 import { median } from "./insights";
 
@@ -15,6 +15,8 @@ export interface FactInput {
   summary: Summary | null;
   neighbors: Neighbor[];
   history: YearHistory[];
+  stateName?: string;
+  statePay?: PayOverview | null;
 }
 
 /** Mốc lương xét theo thứ tự giảm dần; chọn mốc cao nhất mà bảng đạt được. */
@@ -53,6 +55,30 @@ export function mainSchedule(schedules: Schedule[]): Schedule | null {
     }
   }
   return best;
+}
+
+/** Phần trăm chênh so với trung vị của bang ở ba mốc (bang cần từ 5 học khu). */
+export function statePctFact(summary: Summary, pay: PayOverview, state: string): string | null {
+  const parts: string[] = [];
+  const add = (label: string, own: number | null, m: PayOverview["start"]) => {
+    if (own === null || own <= 0 || m.cents === null || m.cents <= 0 || m.districts < 5) {
+      return;
+    }
+    const d = ((own - m.cents) / m.cents) * 100;
+    parts.push(
+      Math.abs(d) < 0.5
+        ? `${label} matches the ${state} median`
+        : `${label} is ${Math.abs(d).toFixed(1)}% ${d > 0 ? "above" : "below"} the ${state} median`,
+    );
+  };
+  add("starting pay", summary.startBaCents, pay.start);
+  add("master’s pay at step 10", summary.maStep10Cents, pay.maStep10);
+  add("the top of the scale", summary.maxSalaryCents, pay.max);
+  if (parts.length === 0) {
+    return null;
+  }
+  const text = parts.join(", ");
+  return `Compared with other ${state} districts on this site, ${text}.`;
 }
 
 /** Bậc 10 (hoặc bậc cuối chung nếu ngắn hơn): chênh lệch cột MA so với cột BA. */
@@ -210,6 +236,9 @@ export function keyFacts(input: FactInput): string[] {
   const facts: (string | null)[] = [];
   const latest = input.year === input.latestYear;
   if (latest && input.summary && input.summary.schoolYear === input.year) {
+    if (input.statePay && input.stateName) {
+      facts.push(statePctFact(input.summary, input.statePay, input.stateName));
+    }
     facts.push(neighborFact(input.summary, input.neighbors, input.districtName));
   }
   facts.push(milestoneFact(s));

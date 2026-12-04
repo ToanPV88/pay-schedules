@@ -655,6 +655,8 @@ export function keyFactsSection(data: DistrictPageData): Html {
     summary: data.summary,
     neighbors: data.neighbors,
     history: data.history,
+    stateName: data.district.state.name,
+    statePay: data.statePay ?? null,
   });
   if (facts.length === 0) {
     return html``;
