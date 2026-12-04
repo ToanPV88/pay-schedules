@@ -193,6 +193,7 @@ ${site.env.INSIGHTS_ENABLED === "true" ? html`<a href="/insights">Insights</a>` 
 <a href="/recently-updated">Recently updated</a>
 <a href="/about">About</a>
 <a href="/methodology">Methodology</a>
+<a href="/editorial-policy">Editorial policy</a>
 <a href="/privacy">Privacy</a>
 <a href="/terms">Terms</a>
 <a href="/contact">Contact</a>

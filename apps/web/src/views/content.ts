@@ -15,17 +15,77 @@ export interface ContentPage {
 
 const about: ContentPage = {
   title: "About",
-  description: `What ${SITE_NAME} is and who it is for.`,
+  description: `What ${SITE_NAME} is, who it is for, what it covers and how it is run.`,
   body: () => html`<h1>About ${SITE_NAME}</h1>
-<p class="lede">${SITE_NAME} collects the salary schedules that public school districts in the United States publish, and shows each one as a searchable table with a link to its source document.</p>
-<p>It is meant for teachers comparing districts, people entering the profession and people moving between states. Each district page adds what a PDF alone does not: a salary calculator, a comparison with nearby districts and earlier school years.</p>
+<p class="lede">${SITE_NAME} collects the salary schedules that public employers in the United States publish, starting with school districts, and shows each one as a searchable table with a link to its source document.</p>
+<p>Public pay is public information, but it is scattered across thousands of district websites, board meeting packets and union contracts, often as scanned PDFs. Finding and comparing two districts can take an afternoon. This site puts the schedules in one place, in the same format, so that anyone can look up, compare and check them in a minute.</p>
+
+<h2>Who it is for</h2>
+<ul>
+<li>Teachers comparing districts, negotiating a step placement or planning graduate credits.</li>
+<li>People entering the profession and people moving between states.</li>
+<li>Coaches, substitute teachers and nurses looking for what public employers pay for their work.</li>
+<li>Reporters, researchers, union members and school board members who need a sourced figure quickly.</li>
+</ul>
+
+<h2>What it covers</h2>
+<ul>
+<li><strong>Teacher salary schedules</strong> for public school districts in all 50 states and the District of Columbia, with earlier school years where available. Browse <a href="/#states-heading">by state</a> or see the <a href="/rankings">rankings</a>.</li>
+<li><strong>Other school pay:</strong> <a href="/coaching-stipends">coaching and activity stipends</a>, <a href="/substitute-teacher-pay">substitute teacher pay</a> and <a href="/teacher-contracts">contract terms</a> such as days and hours.</li>
+<li><strong>Nurse pay</strong> from union contracts and state government pay plans, and <strong>federal pay</strong> (General Schedule with locality pay, and VA nurse pay). See <a href="/nurse-pay">nurse pay</a> and <a href="/federal-pay">federal pay</a>.</li>
+<li><strong>Guides and analysis</strong> written for this site: <a href="/guides">guides</a> to how teacher pay works, and trends computed from the schedules.</li>
+</ul>
+<p>Each district page adds what a PDF alone does not: a salary calculator, key facts, a comparison with nearby districts and the state, and earlier school years.</p>
+
+<h2>How it works</h2>
+<p>Documents are collected from public pages and read by software; every table must pass automated checks before it is published, and every table links to the document it came from. The <a href="/methodology">methodology</a> explains the process and its measured accuracy, and the <a href="/editorial-policy">editorial policy</a> explains how we write, correct and update content.</p>
+
 <h2>What this site does not do</h2>
 <ul>
-<li>It does not publish the names or pay of individual employees. Only the district’s schedule is shown.</li>
+<li>It does not publish the names or pay of individual employees. Only the employer’s schedule is shown.</li>
 <li>It does not estimate or fill in missing figures. A blank cell means the source has no amount there.</li>
 <li>It is not affiliated with any school district, union or government agency.</li>
 </ul>
-<p>See the <a href="/methodology">methodology</a> for how data is collected and checked.</p>`,
+
+<h2>Who runs it</h2>
+<p>${SITE_NAME} is an independent project. It is free to use and is supported by advertising; advertisers have no say over which districts are covered or what is written about them. Questions, corrections and data requests are welcome on the <a href="/contact">contact page</a>.</p>`,
+};
+
+const editorial: ContentPage = {
+  title: "Editorial policy",
+  description: `How ${SITE_NAME} sources, writes, checks, corrects and updates its content.`,
+  body: () => html`<h1>Editorial policy</h1>
+<p class="lede">This page explains the standards behind everything on ${SITE_NAME}: the salary tables, the figures computed from them and the guides that explain them.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Every pay table comes from a document an employer or a state agency publishes: a salary schedule, a board-approved pay plan or a collective bargaining agreement. Every table links to that document, with the date we retrieved it.</li>
+<li>We only use documents that are publicly available without logging in, and we respect each website’s robots.txt.</li>
+<li>We do not use figures from job boards, salary surveys or self-reported data, and we never estimate a figure that a document does not state.</li>
+</ul>
+
+<h2 id="automation">Automation and its limits</h2>
+<p>Tables are read from documents by software and must pass automated checks before they are published. The checks are described in the <a href="/methodology#checks">methodology</a>, along with a measured accuracy rate. Passing the checks does not mean a person has verified the table, and every page says so. Figures are never generated, rounded or filled in by a language model.</p>
+
+<h2 id="analysis">Figures, rankings and guides</h2>
+<ul>
+<li>Medians, rankings, key facts and comparisons are computed by code from the published tables each time a page is generated, so they always match the tables on the site.</li>
+<li>Guide text is written for this site to explain how pay works; the numbers in guides are computed in the same way and are not typed in by hand.</li>
+<li>We say what a figure covers. A median of the districts on this site is not an official state average, and base pay from a schedule does not include stipends or benefits.</li>
+<li>Each guide shows when its text was published and last updated.</li>
+</ul>
+
+<h2 id="corrections">Corrections</h2>
+<p>If a figure is wrong, use “Report an error” on the district page, or the <a href="/contact">contact page</a>. A published table is never edited in place: a corrected table replaces it as a new record, and the earlier version is kept for reference. Requests from districts, agencies and rights holders to correct, update or remove a table are handled before any other work.</p>
+
+<h2 id="updates">Updates</h2>
+<p>We regularly look for newer schedules. When a district publishes a new school year, the new table is added and the earlier one stays available. Pages list the school year of each table and when the document was retrieved, and a <a href="/recently-updated">list of recent updates</a> is on the site.</p>
+
+<h2 id="privacy">Individuals</h2>
+<p>We do not publish the names or pay of individual employees, even when a source document includes them. Only the employer’s schedule is shown.</p>
+
+<h2 id="independence">Independence and advertising</h2>
+<p>${SITE_NAME} is not affiliated with any school district, union, employer or government agency. The site is supported by advertising. Ads are kept separate from content, and advertisers have no influence over which employers are covered, how tables are presented or what guides say.</p>`,
 };
 
 const methodology: ContentPage = {
@@ -143,6 +203,7 @@ ${email}`;
 
 export const CONTENT_PAGES: Record<string, ContentPage> = {
   about,
+  "editorial-policy": editorial,
   methodology,
   privacy,
   terms,

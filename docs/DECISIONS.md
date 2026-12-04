@@ -2168,3 +2168,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 
 - **Ngày:** 2026-12-04. Bước 3 của kế hoạch D-173. Trang bang thêm mục "How <bang> teacher pay compares" (`stateAnalysis` trong `apps/web/src/views/guides.ts`), sau hai bảng top: trung vị lương khởi điểm và mức tối đa so với trung vị toàn site, hạng giữa các bang có từ 5 học khu, độ chênh phân vị 10–90 trong bang (từ 10 học khu), tỷ lệ đạt $100.000, bội số sự nghiệp, học khu lớn nhất, tăng lương so với năm liền trước (từ 5 học khu có hai năm liền).
 - Bang có dưới 5 học khu có số thì không hiện mục này. Số tính lúc render; URL và title không đổi.
+
+## D-176: About mở rộng, trang Editorial policy, byline bài hướng dẫn
+
+- **Ngày:** 2026-12-04. Bước 4 của kế hoạch D-173 (E-E-A-T). Trang `/about` viết lại: vì sao có site, dành cho ai, phạm vi (giáo viên, phụ cấp, dạy thay, hợp đồng, y tá, liên bang, guides), cách làm, ai vận hành (dự án độc lập, sống bằng quảng cáo, quảng cáo không ảnh hưởng nội dung). Thêm `/editorial-policy`: nguồn, giới hạn của tự động hoá, cách tính số và viết guides, sửa lỗi, cập nhật, không công bố cá nhân, độc lập với quảng cáo. Link ở chân trang.
+- Byline bài hướng dẫn link tới About và Editorial policy; JSON-LD Article có `publishingPrinciples`.
+- Chưa ghi tên người thật: chờ chủ dự án quyết có hiện tên hay không.
