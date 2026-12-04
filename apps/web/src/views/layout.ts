@@ -173,6 +173,7 @@ ${statesMenu(site.menuStates)}
 <a href="/compare">Compare</a>
 <a href="/calculator">Calculator</a>
 <a href="/rankings">Rankings</a>
+<a href="/guides">Guides</a>
 ${site.env.JOBS_IN_MENU === "true" ? html`<a href="/jobs">Jobs</a>` : ""}
 ${MORE_PAY_MENU}
 </nav>
@@ -187,6 +188,8 @@ ${body}
 <p>Figures are for reference only. They are extracted automatically from public documents and may contain errors; the linked source document governs. Actual pay is set by each district. This site is not affiliated with any school district or government agency.</p>
 <p class="copyright">© ${new Date().getUTCFullYear()} ${SITE_NAME}. Pay figures come from public district documents; the compilation, checks and site text are our own.</p>
 <nav aria-label="Footer">
+<a href="/guides">Guides</a>
+${site.env.INSIGHTS_ENABLED === "true" ? html`<a href="/insights">Insights</a>` : ""}
 <a href="/recently-updated">Recently updated</a>
 <a href="/about">About</a>
 <a href="/methodology">Methodology</a>

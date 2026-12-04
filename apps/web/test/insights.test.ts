@@ -87,7 +87,7 @@ describe("Insights (D-136)", () => {
       expect(html).toContain("$50,000");
       expect(html).toContain("+4.2%");
       expect(html).toContain('id="top-raises"');
-      expect(html).not.toContain('href="/insights"');
+      expect(html).toContain('href="/insights"');
     });
   });
 });

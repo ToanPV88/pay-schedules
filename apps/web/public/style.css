@@ -1987,3 +1987,18 @@ p.job-note {
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+/* Bài hướng dẫn (D-173) */
+
+.byline {
+  font-size: 0.9rem;
+  margin-top: -0.25rem;
+}
+
+.guide-list {
+  padding-left: 1.1rem;
+}
+
+.guide-list li {
+  margin-bottom: 0.9rem;
+}

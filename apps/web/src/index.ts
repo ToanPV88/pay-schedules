@@ -108,6 +108,7 @@ import {
 } from "./env";
 import { escapeXml, isSchoolYear } from "./format";
 import { guard } from "./guard";
+import { computeGuideData } from "./guides";
 import { computeInsights } from "./insights";
 import { refreshUsajobs } from "./jobs";
 import {
@@ -195,6 +196,14 @@ import {
   vaStationPage,
   vaStationPath,
 } from "./views/federal";
+import {
+  GUIDES,
+  GUIDES_PATH,
+  guideBySlug,
+  guidePage,
+  guidePath,
+  guidesIndexPage,
+} from "./views/guides";
 import { INSIGHTS_PATH, insightsPage } from "./views/insights";
 import {
   JOBS_PAGE_SIZE,
@@ -447,7 +456,11 @@ ${urls.join("\n")}
 /** Sitemap riêng cho trang bang và trang xếp hạng có dữ liệu; /sitemap.xml giữ nguyên. */
 app.get("/sitemap-pages.xml", async (c) => {
   const origin = new URL(c.req.url).origin;
-  const paths = indexablePagePaths(await latestSummaries(c.env.DB));
+  const entries = await latestSummaries(c.env.DB);
+  const paths = indexablePagePaths(entries);
+  if (entries.length > 0) {
+    paths.push(GUIDES_PATH, ...GUIDES.map((g) => guidePath(g.slug)));
+  }
   const urls = paths.map((path) => `<url><loc>${escapeXml(`${origin}${path}`)}</loc></url>`);
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -1344,6 +1357,46 @@ app.get("/compare/:pair", async (c) => {
   });
   const tags = [TAG_COMPARE, districtTag(a.id), districtTag(b.id)];
   return page(c, meta, body, { control: PAGE_CACHE, tags });
+});
+
+// ---------------------------------------------------------------- bài hướng dẫn (D-173)
+
+app.get(GUIDES_PATH, async (c) => {
+  const [entries, changes] = await Promise.all([
+    latestSummaries(c.env.DB),
+    listSummaryChanges(c.env.DB),
+  ]);
+  const data = computeGuideData(entries, changes);
+  const meta = {
+    title: pageTitle("Teacher pay guides: salary schedules, raises and pay by state explained"),
+    description:
+      "Plain-language guides to public school teacher pay: how to read a salary schedule, starting pay, pay by state, raises and comparing job offers.",
+    canonicalPath: GUIDES_PATH,
+    noindex: hasQuery(c) || data.districts === 0,
+  };
+  return page(c, meta, guidesIndexPage(data), { control: PAGE_CACHE, tags: [TAG_HOME] });
+});
+
+app.get(`${GUIDES_PATH}/:slug`, async (c) => {
+  const guide = guideBySlug(c.req.param("slug"));
+  if (!guide) {
+    return notFound(c);
+  }
+  const [entries, changes] = await Promise.all([
+    latestSummaries(c.env.DB),
+    listSummaryChanges(c.env.DB),
+  ]);
+  const data = computeGuideData(entries, changes);
+  const meta = {
+    title: pageTitle(guide.title),
+    description: guide.description,
+    canonicalPath: guidePath(guide.slug),
+    noindex: hasQuery(c) || data.districts === 0,
+  };
+  return page(c, meta, guidePage(guide, data, site(c).origin), {
+    control: PAGE_CACHE,
+    tags: [TAG_HOME],
+  });
 });
 
 // ---------------------------------------------------------------- insights (D-136)
