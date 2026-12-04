@@ -653,6 +653,247 @@ high-cost area is worth questioning; one well above them in a low-cost area is a
 ${ABOUT_NUMBERS}`,
 };
 
+const lanes: Guide = {
+  slug: "how-to-move-across-salary-lanes",
+  title: "How to move across salary lanes: BA to MA and MA+30 explained",
+  description:
+    "How teachers move to a higher lane on a salary schedule: what counts as graduate credit, deadlines, approval rules, and how much a lane change is worth.",
+  summary: "What counts toward a higher lane, the paperwork, and how to price a lane change.",
+  published: "2026-12-04",
+  updated: "2026-12-04",
+  related: [
+    "teacher-pay-with-masters-degree",
+    "how-to-read-a-teacher-salary-schedule",
+    "teacher-stipends-longevity-extra-duty-pay",
+  ],
+  body: (
+    d,
+  ) => html`<p class="lede">Steps reward years of service; lanes reward education. Moving one
+lane to the right is the only raise most teachers can earn by their own effort, and it usually
+lasts for the rest of their career in the district. It is also where the most paperwork mistakes
+happen.</p>
+
+<h2 id="what-lanes-are">What a lane stands for</h2>
+<p>Each lane on a schedule is defined by a level of education beyond the bachelor’s degree. A
+typical set is BA, BA+15, BA+30, MA, MA+15, MA+30, MA+45 or MA+60, and sometimes a doctorate. The
+number is usually graduate semester hours earned after the degree named. Some districts use quarter
+hours, continuing-education units or “salary credits” from district courses instead, and some
+name lanes by letter or class. The definitions are in the salary schedule notes or the collective
+bargaining agreement, not on the grid itself.</p>
+<p>On ${SITE_NAME}, each district’s lanes keep their original labels. Where a lane clearly maps to
+a common level, it is also mapped so that districts can be compared.</p>
+
+<h2 id="what-counts">What usually counts, and what often does not</h2>
+<ul>
+<li><strong>Usually counts:</strong> graduate-level credit from a regionally accredited institution,
+earned after the degree that defines your current lane.</li>
+<li><strong>Often needs approval first:</strong> courses outside your teaching area, credits from
+online providers, and district professional development offered for “salary credit”.</li>
+<li><strong>Often does not count:</strong> undergraduate courses, courses taken before the lower
+degree was conferred, and credits already used to reach your current lane.</li>
+</ul>
+<p>Rules differ a great deal between districts, so read your contract and ask human resources in
+writing before you pay for a course you are counting on.</p>
+
+<h2 id="timing">Deadlines and timing</h2>
+<p>Most districts move teachers across lanes only on set dates, often at the start of the contract
+year and sometimes at mid-year. To be paid in the new lane you normally have to file an official
+transcript by a deadline, which can fall weeks before the change takes effect. Missing it can cost
+a full semester or year of the higher pay, so build the deadline into your course plan.</p>
+
+<h2 id="worth">How much a lane change is worth</h2>
+<p>The value of a lane change is the difference between two cells in the same row, repeated every
+year you stay. Across the ${count(d.districts)} districts on ${SITE_NAME}${yearNote(d)}, a teacher with
+a master’s degree at step 10 earns a median of ${about(d.ma10?.p50 ?? null)}, or
+${times(d.ma10Multiple)} starting pay. Part of that is nine years of steps and part is the move
+from the bachelor’s to the master’s lane; the split differs by district.</p>
+<p>To price a change in your own district:</p>
+<ol>
+<li>Open the district page and find your step in your current lane and in the target lane.</li>
+<li>Subtract to get the yearly difference, then repeat for the steps ahead of you. Lanes often
+spread apart at higher steps, so the gap usually grows.</li>
+<li>Multiply by the years you expect to stay, and compare with tuition after any district
+reimbursement.</li>
+<li>If your state’s pension is based on final salary, a higher lane late in a career can also raise
+your pension.</li>
+</ol>
+
+<h2 id="caps">Caps and dead ends</h2>
+<p>Some schedules stop at MA+30 or MA+45, so further credits add nothing. Some cap how many credits
+you can count in one year. A few districts have frozen lane movement in hard budget years. Check the
+highest lane on your schedule before planning a long program.</p>
+${ABOUT_NUMBERS}`,
+};
+
+const stipends: Guide = {
+  slug: "teacher-stipends-longevity-extra-duty-pay",
+  title: "Teacher stipends, longevity pay and extra duty pay explained",
+  description:
+    "The pay teachers earn beyond the salary schedule: coaching and activity stipends, extra duty pay, longevity payments, and how they are calculated.",
+  summary: "Pay beyond the schedule: coaching and activity stipends, extra duty and longevity.",
+  published: "2026-12-04",
+  updated: "2026-12-04",
+  related: [
+    "six-figure-teacher-salary",
+    "comparing-teacher-job-offers",
+    "how-to-read-a-teacher-salary-schedule",
+  ],
+  body: (
+    d,
+  ) => html`<p class="lede">The salary schedule sets base pay, but many teachers earn more. Stipends
+for coaching and activities, pay for extra duties and longevity payments are set out in separate
+tables, usually in the collective bargaining agreement or a board-approved supplemental schedule.</p>
+
+<h2 id="stipends">Coaching and activity stipends</h2>
+<p>A stipend is a fixed payment for a role outside the normal teaching day: head or assistant coach
+of a sport, band or choir director, yearbook or newspaper adviser, department chair, club sponsor.
+Districts set stipends in one of two ways:</p>
+<ul>
+<li><strong>A flat dollar amount</strong> for each position, sometimes with steps for years in that
+role.</li>
+<li><strong>A percentage of a base salary</strong>, often the bachelor’s step 1 cell or another
+reference cell. When the schedule rises, these stipends rise with it.</li>
+</ul>
+<p>Head coaches of large varsity sports usually earn the most, and the gap between a head and an
+assistant position can be large. See <a href="/coaching-stipends">coaching stipends</a> for
+schedules that districts publish, by district and state.</p>
+
+<h2 id="extra-duty">Extra duty and hourly pay</h2>
+<p>Extra duty pay covers work beyond the contract day that is not a season-long role: teaching a
+sixth class period, summer school, tutoring, curriculum writing, chaperoning, or professional
+development outside contract hours. It is usually paid per hour or per class at a rate set in the
+contract, sometimes a fraction of the teacher’s own daily rate. Look for “extended day”,
+“curriculum rate” or “hourly rate” in the contract.</p>
+
+<h2 id="longevity">Longevity pay</h2>
+<p>Longevity pay rewards long service after a teacher has reached the last regular step. It takes
+two common forms:</p>
+<ul>
+<li><strong>Longevity steps</strong> built into the schedule, such as extra rows at 15, 20 or 25
+years. These are part of base salary and appear on the grid.</li>
+<li><strong>Longevity payments</strong> outside the schedule: a yearly amount added after a set
+number of years. These do not appear on the grid, so the schedule understates pay for veteran
+teachers.</li>
+</ul>
+<p>Whether longevity counts toward retirement depends on the state pension system and how the
+payment is classified; check with your district or pension system.</p>
+
+<h2 id="other">Other supplements</h2>
+<ul>
+<li><strong>National Board certification</strong> stipends, paid by some districts and some
+states.</li>
+<li><strong>Hard-to-staff and high-need</strong> supplements for subjects such as special
+education, math, science or bilingual education, or for certain schools.</li>
+<li><strong>Advanced degree</strong> stipends in districts that pay a flat amount for a degree
+instead of, or in addition to, a separate lane.</li>
+</ul>
+
+<h2 id="compare">Comparing districts</h2>
+<p>When you compare offers, add only the stipends you will actually earn. A district with a lower
+schedule but a well-paid coaching position you will hold for years can pay more in total. For base
+pay benchmarks, the median top of the scale across the ${count(d.districts)} districts on this site
+is ${about(d.max?.p50 ?? null)}.</p>
+${ABOUT_NUMBERS}`,
+};
+
+const substitute: Guide = {
+  slug: "substitute-teacher-pay-explained",
+  title: "Substitute teacher pay explained: daily rates, long-term rates and requirements",
+  description:
+    "How school districts pay substitute teachers: daily and half-day rates, higher rates for long-term and certified substitutes, and how to compare districts.",
+  summary: "Daily, half-day and long-term rates, and why certified substitutes often earn more.",
+  published: "2026-12-04",
+  updated: "2026-12-04",
+  related: [
+    "teacher-starting-salary",
+    "comparing-teacher-job-offers",
+    "teacher-stipends-longevity-extra-duty-pay",
+  ],
+  body: (
+    d,
+  ) => html`<p class="lede">Substitute teachers are usually paid by the day, not on the salary
+schedule. Rates are set by each district’s board and published in a substitute pay table, a board
+resolution or a staffing agency contract.</p>
+
+<h2 id="daily">Daily and half-day rates</h2>
+<p>The basic unit is a full-day rate, with a half-day rate for assignments under a set number of
+hours. Many districts pay more as a substitute works more days in the same school year, or more days
+in the district overall.</p>
+
+<h2 id="tiers">Tiers by qualification</h2>
+<p>Districts often pay different rates depending on the substitute’s qualifications: no degree
+(where the state allows it), a bachelor’s degree, or a teaching certificate. Retired teachers from
+the district sometimes have their own rate.</p>
+
+<h2 id="long-term">Long-term substitutes</h2>
+<p>When a substitute covers the same position for an extended period, such as a parental leave,
+many districts switch to a higher long-term rate after a set number of consecutive days. Some pay a
+certified long-term substitute on the teacher salary schedule, often at bachelor’s step 1, which on
+this site has a median of ${about(d.start?.p50 ?? null)} a year across ${count(d.start?.count ?? 0)}
+districts.</p>
+
+<h2 id="agencies">Agencies</h2>
+<p>Some districts hire substitutes through staffing agencies. The agency then sets the pay, and it
+may differ from the district’s own published rate.</p>
+
+<h2 id="compare">How to compare districts</h2>
+<ul>
+<li>Compare the rate for your qualification level, not the lowest tier.</li>
+<li>Check whether the rate rises after a number of days, and whether the count resets each year.</li>
+<li>Look at long-term rates if you are interested in extended assignments.</li>
+</ul>
+<p>See <a href="/substitute-teacher-pay">substitute teacher pay</a> for rates published by school
+districts, by state.</p>
+${ABOUT_NUMBERS}`,
+};
+
+const contractDays: Guide = {
+  slug: "teacher-contract-days-and-hours",
+  title: "Teacher contract days and hours: what a teaching contract covers",
+  description:
+    "How many days and hours a teacher contract covers, the difference between student days and teacher work days, and how to turn a salary into a daily rate.",
+  summary: "Student days vs. work days, the contract day, and turning salary into a daily rate.",
+  published: "2026-12-04",
+  updated: "2026-12-04",
+  related: [
+    "comparing-teacher-job-offers",
+    "teacher-starting-salary",
+    "teacher-stipends-longevity-extra-duty-pay",
+  ],
+  body: (d) => html`<p class="lede">A teacher’s salary pays for a set number of days, not a calendar
+year. Knowing what the contract covers lets you compare districts fairly and understand when extra
+work should be paid.</p>
+
+<h2 id="days">Student days and teacher days</h2>
+<p>Most states set a minimum number of instructional days or hours for students. Teacher contracts
+add work days on top: days before school starts, professional development days and records days at
+the end of a term. The total is the number of contract days the salary covers. It is usually printed
+on the salary schedule or in the contract, and it varies between districts in the same state.</p>
+
+<h2 id="hours">The contract day</h2>
+<p>Contracts also define the length of the work day, the duty-free lunch period, and planning time.
+Work outside those hours, such as an extra class or evening events beyond those the contract
+requires, is often paid at an hourly or extra duty rate.</p>
+
+<h2 id="daily-rate">Turning salary into a daily rate</h2>
+<p>Divide the annual salary by the number of contract days. For example, the median starting salary
+on this site, ${about(d.start?.p50 ?? null)}, works out to about
+${d.start ? about(d.start.p50 / 185) : "—"} a day over a 185-day contract and about
+${d.start ? about(d.start.p50 / 190) : "—"} over 190 days. The daily rate is a fairer comparison
+between districts with different calendars, and some contracts use it to pay for extra days.</p>
+
+<h2 id="leave">Leave</h2>
+<p>Contracts list sick days, personal days and other leave, and whether unused days carry over or are
+paid out at retirement. These have real value even though they do not show on the salary
+schedule.</p>
+
+<h2 id="where">Where to find it</h2>
+<p>District pages on this site show contract days when the schedule states them, and
+<a href="/teacher-contracts">teacher contracts</a> lists work days, sick leave and personal days for
+districts where we have read the contract.</p>
+${ABOUT_NUMBERS}`,
+};
+
 export const GUIDES: Guide[] = [
   howToRead,
   starting,
@@ -662,6 +903,10 @@ export const GUIDES: Guide[] = [
   raises,
   largest,
   offers,
+  lanes,
+  stipends,
+  contractDays,
+  substitute,
 ];
 
 export function guideBySlug(slug: string): Guide | null {
