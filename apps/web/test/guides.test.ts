@@ -119,6 +119,9 @@ describe("Guides (D-173)", () => {
       const start = await page("/guides/teacher-starting-salary");
       expect(start).toContain("$50,000");
       expect((await request("/guides/nope")).status).toBe(404);
+      const policy = await page("/editorial-policy");
+      expect(policy).toContain("<h1>Editorial policy</h1>");
+      expect(await page("/about")).toContain('href="/editorial-policy"');
       const sitemap = await (await request("/sitemap-pages.xml")).text();
       expect(sitemap).toContain("/guides/how-to-read-a-teacher-salary-schedule");
     });

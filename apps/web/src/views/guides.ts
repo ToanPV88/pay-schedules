@@ -671,7 +671,7 @@ export function guideBySlug(slug: string): Guide | null {
 // ---------------------------------------------------------------- trang
 
 function byline(g: Guide, d: GuideData): Html {
-  return html`<p class="byline muted">By the ${SITE_NAME} editorial team · Published
+  return html`<p class="byline muted">By the <a href="/about">${SITE_NAME} editorial team</a> (<a href="/editorial-policy">editorial policy</a>) · Published
 <time datetime="${g.published}">${formatDate(g.published)}</time> · Text updated
 <time datetime="${g.updated}">${formatDate(g.updated)}</time> · Figures recomputed from
 ${count(d.districts)} published schedules each time this page is generated</p>`;
