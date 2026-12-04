@@ -2185,3 +2185,10 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 
 - **Ngày:** 2026-12-04. Bước 6 của kế hoạch D-173, chỉ đề xuất. Trang học khu được coi là mỏng khi năm đang xem không có bảng tính theo năm, hoặc mọi bảng cộng lại có dưới 8 ô có số (`thinDistrictPage` trong `apps/web/src/facts.ts`).
 - Bật bằng biến `THIN_NOINDEX: "true"` trong `apps/web/wrangler.jsonc`; production đang `"false"` vì chủ dự án muốn giữ các trang đang được index. Khi bật, chỉ thêm `noindex` vào trang; URL, title và `/sitemap.xml` không đổi.
+
+## D-179: Chủ dự án trả lời ba câu hỏi của kế hoạch D-173
+
+- **Ngày:** 2026-12-04.
+- Không ghi tên người thật trên About.
+- Tạm ẩn Jobs khỏi menu chính (`JOBS_IN_MENU: "false"` ở production) trong lúc chờ AdSense duyệt lại; trang `/jobs` vẫn mở và vẫn `noindex`.
+- Bật `THIN_NOINDEX: "true"` ở production (D-178).
