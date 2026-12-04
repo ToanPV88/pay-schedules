@@ -137,7 +137,7 @@ export function renderPage(site: Site, meta: PageMeta, body: Html): Html {
     html`<meta property="og:image" content="${site.origin}${OG_IMAGE}">\n`,
     html`<meta property="og:image:width" content="1200">\n`,
     html`<meta property="og:image:height" content="630">\n`,
-    html`<meta property="og:image:alt" content="${SITE_NAME}: public school teacher salary schedules">\n`,
+    html`<meta property="og:image:alt" content="${SITE_NAME}: public pay schedules for teachers, nurses and other public employees">\n`,
     html`<meta name="twitter:card" content="summary_large_image">\n`,
   ];
   if (meta.description) {

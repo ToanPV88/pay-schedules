@@ -2174,3 +2174,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Ngày:** 2026-12-04. Bước 4 của kế hoạch D-173 (E-E-A-T). Trang `/about` viết lại: vì sao có site, dành cho ai, phạm vi (giáo viên, phụ cấp, dạy thay, hợp đồng, y tá, liên bang, guides), cách làm, ai vận hành (dự án độc lập, sống bằng quảng cáo, quảng cáo không ảnh hưởng nội dung). Thêm `/editorial-policy`: nguồn, giới hạn của tự động hoá, cách tính số và viết guides, sửa lỗi, cập nhật, không công bố cá nhân, độc lập với quảng cáo. Link ở chân trang.
 - Byline bài hướng dẫn link tới About và Editorial policy; JSON-LD Article có `publishingPrinciples`.
 - Chưa ghi tên người thật: chờ chủ dự án quyết có hiện tên hay không.
+
+## D-177: Rà phần mỏng trước khi nộp lại AdSense
+
+- **Ngày:** 2026-12-04. Bước 5 của kế hoạch D-173. Trang `/nurse-pay` thêm mục "How to read a nurse wage scale" (bậc, khung lương bang, đơn vị, phụ cấp ca không tính). Alt của ảnh chia sẻ đổi thành mô tả chung cho mọi loại lương (trước ghi "teacher" trên cả trang y tá). Đã đối chiếu mọi link tĩnh trong `views/` với route: không có link hỏng.
+- Đã có sẵn: Jobs `noindex` (D-135), bang và xếp hạng rỗng `noindex` (D-160), trang 404 gợi ý tìm kiếm (D-154).
+- **Đề xuất, chưa làm (chờ chủ dự án):** Jobs gồm tin lấy lại từ USAJOBS, AppliTrack, EdJoin; AdSense có thể coi là nội dung thu thập lại. Nên tạm ẩn khỏi menu (`JOBS_IN_MENU: "false"`) trong lúc chờ duyệt.
