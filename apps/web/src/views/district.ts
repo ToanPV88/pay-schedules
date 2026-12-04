@@ -12,6 +12,7 @@ import { html, raw } from "hono/html";
 import { scheduleGrowth } from "../analysis";
 import { scheduleRange } from "../calc";
 import { csvPath } from "../csv";
+import { keyFacts } from "../facts";
 import { formatCents, payBasisNoun, safeHttpUrl, schoolYearLabel, sourceLanding } from "../format";
 import { ordinal, type Rank, topPercent } from "../ranks";
 import { XLSX_TYPE, xlsxPath } from "../xlsx";
@@ -641,6 +642,29 @@ export function onThisPage(data: DistrictPageData): Html {
   return html`<nav class="on-page" aria-label="On this page"><span>On this page</span>${links}</nav>`;
 }
 
+/** "Key facts" (D-174): câu chọn từ dữ liệu của chính học khu; không có câu nào thì bỏ cả mục. */
+export function keyFactsSection(data: DistrictPageData): Html {
+  if (data.demo) {
+    return html``;
+  }
+  const facts = keyFacts({
+    districtName: data.district.name,
+    year: data.year,
+    latestYear: data.latestYear,
+    schedules: data.schedules,
+    summary: data.summary,
+    neighbors: data.neighbors,
+    history: data.history,
+  });
+  if (facts.length === 0) {
+    return html``;
+  }
+  return html`<section aria-labelledby="key-facts-heading">
+<h2 id="key-facts-heading">Key facts about ${data.district.name} teacher pay</h2>
+<ul class="key-facts">${facts.map((f) => html`<li>${f}</li>`)}</ul>
+</section>`;
+}
+
 export function districtPage(site: Site, data: DistrictPageData): Html {
   const { district } = data;
   const crumbs = breadcrumbs([
@@ -662,6 +686,7 @@ export function districtPage(site: Site, data: DistrictPageData): Html {
 ${notice}
 ${summaryFacts(data.schedules)}
 ${comparisonLine(data)}
+${keyFactsSection(data)}
 ${onThisPage(data)}
 ${schedulePicker(data.schedules, data.year)}
 ${adSlot(site, "below-summary")}
