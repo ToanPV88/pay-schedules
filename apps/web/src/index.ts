@@ -203,6 +203,7 @@ import {
   guidePage,
   guidePath,
   guidesIndexPage,
+  stateAnalysis,
 } from "./views/guides";
 import { INSIGHTS_PATH, insightsPage } from "./views/insights";
 import {
@@ -1550,12 +1551,22 @@ app.get("/:state", async (c) => {
       limit: TOP_LIMIT,
       offset: 0,
     });
-  const [pay, recent, topStart, topMax] = await Promise.all([
+  const [pay, recent, topStart, topMax, entries, changes] = await Promise.all([
     getPayOverview(c.env.DB, state.code),
     listRecentlyUpdated(c.env.DB, { limit: STATE_RECENT, stateCode: state.code }),
     top("start"),
     top("max"),
+    latestSummaries(c.env.DB),
+    listSummaryChanges(c.env.DB).catch(() => []),
   ]);
+  const analysis = stateAnalysis(
+    state,
+    computeGuideData(
+      entries.filter((e) => e.stateCode === state.code),
+      changes.filter((ch) => ch.stateCode === state.code),
+    ),
+    computeGuideData(entries, changes),
+  );
   const body = statePage({
     state,
     pay,
@@ -1567,6 +1578,7 @@ app.get("/:state", async (c) => {
     page: pageNumber,
     topStart,
     topMax,
+    analysis,
   });
   return page(c, meta, body, { control: PAGE_CACHE, tags: [stateTag(state.code)] });
 });

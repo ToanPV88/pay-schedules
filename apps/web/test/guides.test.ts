@@ -1,7 +1,7 @@
 import type { SummaryChange, SummaryEntry } from "@pay-schedules/db";
 import { beforeEach, describe, expect, it } from "vitest";
 import { computeGuideData, distribution, percentile, statesBy } from "../src/guides";
-import { GUIDES, guidePath } from "../src/views/guides";
+import { GUIDES, guidePath, stateAnalysis } from "../src/views/guides";
 import { page, request, reset, seed } from "./helpers";
 
 function entry(
@@ -74,6 +74,22 @@ describe("Guides (D-173)", () => {
     expect(d.raises.flatShare).toBe(0.5);
     expect(d.raises.bigRaises).toBe(1);
     expect(statesBy(d.states, (s) => s.medianStart).length).toBe(1);
+  });
+
+  it("phân tích trang bang: so với toàn site, hạng, học khu lớn nhất; bang nhỏ thì bỏ", () => {
+    const aa = [1, 2, 3, 4, 5, 6].map((i) =>
+      entry(i, "AA", 5_000_000 + i * 100_000, 10_000_000 + i * 100_000, i * 1000),
+    );
+    const bb = [7, 8, 9, 10, 11].map((i) => entry(i, "BB", 4_000_000, 7_000_000));
+    const all = computeGuideData([...aa, ...bb], []);
+    const local = computeGuideData(aa, []);
+    const text = String(stateAnalysis({ code: "AA", slug: "aa", name: "State AA" }, local, all));
+    expect(text).toContain("How State AA teacher pay compares");
+    expect(text).toContain("ranks 1st of the 2 states");
+    expect(text).toContain("6 of 6 districts (100%)");
+    expect(text).toContain("Test District 6");
+    const small = computeGuideData(bb.slice(0, 4), []);
+    expect(String(stateAnalysis({ code: "BB", slug: "bb", name: "B" }, small, all))).toBe("");
   });
 
   it("dữ liệu rỗng: không lỗi, mọi bài vẫn render", () => {

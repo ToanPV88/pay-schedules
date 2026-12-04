@@ -2163,3 +2163,8 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 
 - **Ngày:** 2026-12-04. Bước 2 của kế hoạch D-173. Trang học khu thêm mục "Key facts about <học khu> teacher pay" ngay dưới câu so sánh, gồm các câu chỉ hiện khi đủ số liệu (`apps/web/src/facts.ts`): vị trí so với học khu lân cận (cần ít nhất 3), bậc sớm nhất đạt mốc $100.000/$75.000/$60.000, chênh lệch cột MA với cột BA ở bậc 10, thay đổi so với năm học liền trước, lương khởi điểm theo ngày hợp đồng, số bậc và số cột.
 - Mọi số lấy từ ô bảng, mốc tóm tắt, lân cận hoặc lịch sử năm; không ước tính. URL, title và meta description không đổi.
+
+## D-175: Đoạn phân tích trên trang bang
+
+- **Ngày:** 2026-12-04. Bước 3 của kế hoạch D-173. Trang bang thêm mục "How <bang> teacher pay compares" (`stateAnalysis` trong `apps/web/src/views/guides.ts`), sau hai bảng top: trung vị lương khởi điểm và mức tối đa so với trung vị toàn site, hạng giữa các bang có từ 5 học khu, độ chênh phân vị 10–90 trong bang (từ 10 học khu), tỷ lệ đạt $100.000, bội số sự nghiệp, học khu lớn nhất, tăng lương so với năm liền trước (từ 5 học khu có hai năm liền).
+- Bang có dưới 5 học khu có số thì không hiện mục này. Số tính lúc render; URL và title không đổi.

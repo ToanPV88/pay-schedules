@@ -7,6 +7,7 @@ import { html, raw } from "hono/html";
 import { SITE_NAME } from "../env";
 import { formatCents, formatDate, schoolYearLabel } from "../format";
 import { type GuideData, type GuideState, SIX_FIGURES_CENTS, statesBy } from "../guides";
+import { ordinal } from "../ranks";
 import { jsonForScript } from "./faq";
 import { breadcrumbs, type Html } from "./layout";
 import { districtPath } from "./parts";
@@ -748,4 +749,97 @@ as schedules are added.</p>
 <ul class="guide-list">${items}</ul>
 <p>For trends across all districts, see <a href="/insights">teacher pay insights</a>. For how the data
 is collected and checked, see the <a href="/methodology">methodology</a>.</p>`;
+}
+
+// ---------------------------------------------------------------- phân tích trên trang bang (D-175)
+
+function vsNation(own: number | null, nation: number | null): string {
+  if (own === null || nation === null || nation === 0) {
+    return "";
+  }
+  const diff = ((own - nation) / nation) * 100;
+  if (Math.abs(diff) < 1) {
+    return "about the same as the median across all districts on this site";
+  }
+  return `${Math.abs(diff).toFixed(0)}% ${diff > 0 ? "above" : "below"} the median across all districts on this site (${about(nation)})`;
+}
+
+function rankAmong(states: GuideState[], code: string, pick: (s: GuideState) => number | null) {
+  const ranked = statesBy(states, pick);
+  const i = ranked.findIndex((s) => s.code === code);
+  return i < 0 ? null : { rank: i + 1, total: ranked.length };
+}
+
+/**
+ * Đoạn phân tích trên trang bang: so với trung vị toàn site, hạng giữa các bang, độ chênh trong bang,
+ * tốc độ tăng theo sự nghiệp, tỷ lệ đạt $100.000, học khu lớn nhất, tăng lương. Bang ít hơn
+ * GUIDE_MIN_STATE học khu có số thì không có mục này.
+ */
+export function stateAnalysis(
+  state: { code: string; slug: string; name: string },
+  local: GuideData,
+  national: GuideData,
+): Html {
+  if (local.districts < 5) {
+    return html``;
+  }
+  const name = state.name;
+  const paras: Html[] = [];
+  const start = local.start;
+  const max = local.max;
+  const rs = rankAmong(national.states, state.code, (s) => s.medianStart);
+  const rm = rankAmong(national.states, state.code, (s) => s.medianMax);
+  if (start) {
+    const rank = rs
+      ? ` That ranks ${ordinal(rs.rank)} of the ${rs.total} states with at least five districts here.`
+      : "";
+    const cmp = vsNation(start.p50, national.start?.p50 ?? null);
+    paras.push(html`<p>The median starting salary for a teacher with a bachelor’s degree across the
+${count(start.count)} ${name} districts on this site is ${about(start.p50)}${cmp ? `, ${cmp}` : ""}.${rank}</p>`);
+  }
+  if (start && start.count >= 10) {
+    paras.push(html`<p>Pay varies a lot inside ${name}. The best-paying tenth of districts start
+teachers above ${about(start.p90)}, while the lowest-paying tenth start below ${about(start.p10)}: a
+difference of about ${about(start.p90 - start.p10)} a year for the same first-year job. Half of
+districts start between ${about(start.p25)} and ${about(start.p75)}.</p>`);
+  }
+  if (max) {
+    const rank = rm ? ` (${ordinal(rm.rank)} of ${rm.total} states)` : "";
+    const cmp = vsNation(max.p50, national.max?.p50 ?? null);
+    const share = local.sixFigureBase === 0 ? null : local.sixFigureDistricts / local.sixFigureBase;
+    const six =
+      local.sixFigureDistricts > 0
+        ? `${count(local.sixFigureDistricts)} of ${count(local.sixFigureBase)} districts (${pct(share)}) have a schedule that reaches $100,000 in base pay.`
+        : "None of these districts has a schedule that reaches $100,000 in base pay.";
+    paras.push(html`<p>At the top of the scale, the median ${name} district pays ${about(max.p50)}${rank}${cmp ? `, ${cmp}` : ""}.
+${six} In the median district the top of the scale is ${times(local.careerMultiple?.p50 ?? null)}
+starting pay, compared with ${times(national.careerMultiple?.p50 ?? null)} across all districts on
+this site${(local.careerMultiple?.p50 ?? 0) > (national.careerMultiple?.p50 ?? 0) ? ", so experience and education are rewarded more steeply than average" : ""}.</p>`);
+  }
+  const big = local.largest[0];
+  if (big && start) {
+    const own = big.startBaCents;
+    const rel =
+      own === null
+        ? ""
+        : Math.abs(own - start.p50) < 50_000
+          ? ", close to the state median"
+          : `, ${about(Math.abs(own - start.p50))} ${own > start.p50 ? "above" : "below"} the state median`;
+    paras.push(html`<p>The largest district with a schedule here is ${districtLink(big)}
+(${count(big.enrollment ?? 0)} students). It starts teachers at ${dollars(own)}${rel}, and its
+schedule tops out at ${dollars(big.maxSalaryCents)}.</p>`);
+  }
+  const r = local.raises;
+  if (r.compared >= 5) {
+    paras.push(html`<p>${count(r.compared)} ${name} districts have schedules for two consecutive
+school years on this site. ${pct(r.raisedShare)} of them raised starting pay, with a median change
+of ${signed(r.medianStartPct)}; the top of the scale changed by a median of ${signed(r.medianMaxPct)}.</p>`);
+  }
+  return html`<section aria-labelledby="analysis-heading">
+<h2 id="analysis-heading">How ${name} teacher pay compares</h2>
+${paras}
+<p class="muted">Computed from each district’s latest published schedule on this site. Coverage is
+not complete, so these are medians of the districts listed below, not official state figures. See
+<a href="${guidePath("teacher-salary-by-state")}">teacher salary by state</a> for every state.</p>
+</section>`;
 }
