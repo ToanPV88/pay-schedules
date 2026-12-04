@@ -221,3 +221,20 @@ export function keyFacts(input: FactInput): string[] {
   facts.push(shapeFact(s, input.schedules.length));
   return facts.filter((f): f is string => f !== null);
 }
+
+/** Dưới chừng này ô có số thì bảng được coi là mỏng (D-178). */
+export const THIN_MIN_CELLS = 8;
+
+/**
+ * Trang học khu quá mỏng để index (D-178, chỉ áp dụng khi bật THIN_NOINDEX): không có bảng tính
+ * theo năm, hoặc mọi bảng của năm cộng lại có ít hơn THIN_MIN_CELLS ô có số.
+ */
+export function thinDistrictPage(schedules: Schedule[]): boolean {
+  if (!schedules.some((s) => s.payBasis === "annual")) {
+    return true;
+  }
+  const cells = schedules
+    .flatMap((s) => s.cells.flat())
+    .filter((c) => (c?.amountCents ?? 0) > 0).length;
+  return cells < THIN_MIN_CELLS;
+}

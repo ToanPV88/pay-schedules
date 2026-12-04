@@ -37,11 +37,14 @@
     "AD_SLOTS": "false",
     // Mục Jobs (D-135, D-137): trang bật và có link trên menu (chủ dự án duyệt 2026-11-24).
     "JOBS_ENABLED": "true",
-    "JOBS_IN_MENU": "true",
+    // D-179: ẩn khỏi menu trong lúc chờ AdSense duyệt lại (chủ dự án duyệt 2026-12-04); trang vẫn mở.
+    "JOBS_IN_MENU": "false",
     // Google AdSense (D-141): mã xác minh trong <head> và ads.txt. Mã nhà xuất bản là công khai.
     "ADSENSE_CLIENT": "ca-pub-8299183709777846",
     // Trang /insights (D-136): bật 2026-12-04 (D-173), chủ dự án duyệt làm nội dung cho AdSense.
     "INSIGHTS_ENABLED": "true",
+    // D-178/D-179: noindex trang học khu quá mỏng; chủ dự án duyệt bật 2026-12-04.
+    "THIN_NOINDEX": "true",
     // Turnstile widget "pay-schedules report form", hostname payschedules.org (D-114). Form báo lỗi
     // chỉ bật khi có thêm secret TURNSTILE_SECRET_KEY (chủ dự án đặt; D-104).
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGEtWF5BQCsp2laT",

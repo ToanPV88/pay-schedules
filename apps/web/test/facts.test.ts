@@ -8,6 +8,7 @@ import {
   milestoneFact,
   neighborFact,
   shapeFact,
+  thinDistrictPage,
 } from "../src/facts";
 import { page, reset, seed } from "./helpers";
 
@@ -129,6 +130,21 @@ describe("Key facts (D-174)", () => {
         history: [],
       }),
     ).toEqual([]);
+  });
+
+  it("trang mỏng: không có bảng năm, hoặc dưới 8 ô", () => {
+    expect(thinDistrictPage([s])).toBe(true);
+    expect(
+      thinDistrictPage([
+        schedule([
+          [1, 2],
+          [3, 4],
+          [5, 6],
+          [7, 8],
+        ]),
+      ]),
+    ).toBe(false);
+    expect(thinDistrictPage([{ ...s, payBasis: "hourly" as const }])).toBe(true);
   });
 
   describe("trang", () => {
