@@ -189,5 +189,17 @@ ${rows}</tbody>
 </div>`
     : ""
 }
-${stateSection ?? ""}`;
+${stateSection ?? ""}
+<h2 id="how-to-read">How to read a nurse wage scale</h2>
+<p>Union contracts for hospital nurses usually set an hourly rate for each step, where a step stands
+for years of experience as a registered nurse. A nurse hired with experience is placed on a step
+according to the contract’s rules for credited experience, then moves up one step each year,
+typically on the anniversary of hire. The lowest and highest rates above are the first and last
+steps of the scale in force.</p>
+<p>State government pay plans work differently: they list a range for each job class, often as a
+monthly or annual amount, and the agency sets pay within the range. Units are shown on each
+state’s page, so compare hourly with hourly and monthly with monthly.</p>
+<p>Base rates do not include shift, weekend, charge or certification differentials, overtime or
+on-call pay, which contracts list separately and which can add substantially to earnings. The
+source contract governs; each page links to it.</p>`;
 }
