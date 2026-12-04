@@ -2151,3 +2151,10 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Không dùng:** 535 link đã có trong `schedule-urls.csv` của chính học khu đó, phần lớn do D-171 vừa nạp; 33 link dùng chung nhiều học khu (D-066) (`docs/reports/gemini-links-20261203-dot-2-bo-qua.csv`); 18 link host `files.smartsites.parentsquare.com` chặn máy tải, cần tải tay (`docs/reports/gemini-links-20261203-dot-2-tai-tay.csv`).
 - **Dùng:** 120 học khu (khoảng 132 nghìn học sinh), ghi chú "D-172". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261203m.csv`.
 
+
+## D-173: Mục Guides và bật trang Insights (AdSense từ chối vì "nội dung giá trị thấp")
+
+- **Ngày:** 2026-12-04. Google AdSense từ chối payschedules.org với lý do nội dung giá trị thấp. Chủ dự án duyệt kế hoạch 6 bước (bài hướng dẫn, làm giàu trang học khu, phân tích trang bang, E-E-A-T, rà phần mỏng, đề xuất noindex trang mỏng nhất).
+- **Bước 1:** thêm `/guides` và 8 bài `/guides/<slug>` (`apps/web/src/views/guides.ts`). Phần chữ giải thích viết riêng cho site; mọi con số tính lúc render từ `latestSummaries` và `listSummaryChanges` (`apps/web/src/guides.ts`), không gõ tay. Bang cần từ 5 học khu mới được xếp hạng (như Insights). Bài vào `/sitemap-pages.xml`; `/sitemap.xml` giữ nguyên. Link "Guides" ở menu chính và chân trang.
+- **Insights:** `INSIGHTS_ENABLED` bản production đổi thành `true` (trước đó chờ chủ dự án xem bản xem trước). Link ở chân trang chỉ hiện khi trang bật.
+- URL và title trang cũ không đổi.
