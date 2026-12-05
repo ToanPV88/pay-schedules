@@ -1,0 +1,55 @@
+# Xuất danh sách học khu CHƯA có bảng lương giáo viên đã đăng (chỉ đọc D1 production, không ghi).
+# Kết quả: artifact `missing` (missing.csv: mã NCES, bang, tên, số học sinh, website).
+# Chạy tay (workflow_dispatch).
+name: Export missing districts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Read from D1
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          npx wrangler d1 execute pay-schedules --remote --json --command \
+            "SELECT d.nces_id, d.state, d.name, d.enrollment, d.website, (SELECT MAX(s.school_year) FROM schedules s WHERE s.district_id = d.id AND s.schedule_type = 'teacher' AND s.status = 'published') AS latest_year, (SELECT COUNT(*) FROM schedules s WHERE s.district_id = d.id AND s.schedule_type = 'teacher' AND s.status = 'published') AS published_count FROM districts d WHERE d.active = 1 AND d.employer_type = 'school_district'" \
+            > "$GITHUB_WORKSPACE/out/all.json"
+      - name: Build CSV
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import csv, json
+          rows = json.load(open("out/all.json"))[0]["results"]
+          have = [r for r in rows if r["published_count"]]
+          miss = [r for r in rows if not r["published_count"]]
+          miss.sort(key=lambda r: -(r["enrollment"] or 0))
+          with open("out/missing.csv", "w", encoding="utf-8-sig", newline="") as fh:
+              w = csv.writer(fh)
+              w.writerow(["Mã NCES", "Bang", "Học khu", "Học sinh", "Website học khu"])
+              for r in miss:
+                  w.writerow([r["nces_id"], r["state"], r["name"], r["enrollment"] or 0, r["website"] or ""])
+          with open("out/have.csv", "w", encoding="utf-8-sig", newline="") as fh:
+              w = csv.writer(fh)
+              w.writerow(["Mã NCES", "Bang", "Học khu", "Học sinh", "Năm mới nhất"])
+              for r in have:
+                  w.writerow([r["nces_id"], r["state"], r["name"], r["enrollment"] or 0, r["latest_year"]])
+          print(f"Học khu đang hoạt động: {len(rows)}; đã có bảng: {len(have)}; còn thiếu: {len(miss)}")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: missing
+          path: out/
+          retention-days: 7
+          if-no-files-found: error
