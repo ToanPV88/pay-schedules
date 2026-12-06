@@ -2198,3 +2198,10 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Ngày:** 2026-12-04. Chủ dự án gửi danh sách 4 điểm cần làm để qua AdSense. Đối chiếu: noindex trang rỗng hoặc mỏng (xếp hạng D-160, học khu D-178/D-179, `/compare/*` chỉ index cặp nổi bật D-118) và About, Contact, Privacy, Terms, Methodology đã có.
 - **Thêm:** 4 bài `/guides`: chuyển cột lương (BA→MA, MA+30), phụ cấp và longevity, ngày và giờ hợp đồng, lương dạy thay (tổng 12 bài). "Key facts" trên trang học khu thêm câu % so với trung vị của bang ở ba mốc. Methodology thêm mục "Document types and school years".
 - **Không làm:** bài "lương theo bang điều chỉnh chi phí sinh hoạt": chưa có nguồn chỉ số giá theo bang thu thập đúng quy tắc của AGENTS.md (URL, thời điểm tải, SHA-256). Cần chủ dự án duyệt nguồn (ví dụ Regional Price Parities của BEA) trước.
+
+## D-181: Link Gemini dò lại các học khu chưa thấy bảng (đợt 14)
+
+- **Ngày:** 2026-12-06. Chủ dự án gửi tệp `payschedules-787-districts-for-claude.csv` (787 học khu, Gemini dò lại; gộp cả các học khu đã chạy ở D-171 và D-172). Độ tin cậy: 261 high, 335 medium, 1 low, 111 Cao, 79 Trung bình.
+- **Không dùng:** 747 link đã có trong `schedule-urls.csv` của chính học khu đó, phần lớn do D-171 và D-172 nạp; 33 link dùng chung nhiều học khu (D-066) (`docs/reports/gemini-links-20261206-bo-qua.csv`); 18 link host `files.smartsites.parentsquare.com` chặn máy tải, cần tải tay (`docs/reports/gemini-links-20261206-tai-tay.csv`, trùng 18 link của D-172).
+- **Dùng:** 84 học khu (khoảng 2,77 triệu học sinh, gồm nhiều học khu rất lớn), ghi chú "D-181". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261206n.csv`.
+
