@@ -135,12 +135,13 @@ function toSummary(row: SummaryColumns): Summary | null {
 const SQL_STATES = `
   SELECT s.code, s.name, s.slug,
          COUNT(d.id) AS districts,
-         COUNT(p.district_id) AS with_schedule
+         -- EXISTS dùng chỉ mục schedules_district_year. Bản cũ nối bảng con DISTINCT không có chỉ
+         -- mục, D1 đọc ~60 triệu dòng mỗi lần (D-187).
+         COALESCE(SUM(EXISTS (SELECT 1 FROM schedules p
+                               WHERE p.district_id = d.id AND p.status = 'published'
+                                 AND p.schedule_type = 'teacher')), 0) AS with_schedule
     FROM states s
     LEFT JOIN districts d ON d.state = s.code AND d.active = 1
-    LEFT JOIN (SELECT DISTINCT district_id FROM schedules
-                WHERE status = 'published' AND schedule_type = 'teacher') p
-           ON p.district_id = d.id
    GROUP BY s.code
    ORDER BY s.name`;
 

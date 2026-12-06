@@ -1,9 +1,10 @@
 /**
  * Xếp hạng học khu theo ba mốc lương (BA bậc 1, MA bậc 10, mức tối đa), toàn quốc và trong bang.
- * Nguồn là mốc của năm mới nhất mỗi học khu (`listLatestSummaries`), giữ trong bộ nhớ isolate 10
- * phút để mỗi lần dựng trang không phải đọc lại mọi học khu từ D1.
+ * Nguồn là mốc của năm mới nhất mỗi học khu (`listLatestSummaries`), giữ qua `sharedData`
+ * (D-187) để mỗi lần dựng trang không phải đọc lại mọi học khu từ D1.
  */
 import { listLatestSummaries, type SummaryEntry } from "@pay-schedules/db";
+import { resetSharedData, sharedData } from "./shared-data";
 
 export type Milestone = "start" | "ma10" | "max";
 
@@ -16,23 +17,13 @@ export function milestoneValue(entry: SummaryEntry, milestone: Milestone): numbe
   return milestone === "ma10" ? entry.maStep10Cents : entry.maxSalaryCents;
 }
 
-const TTL_MS = 10 * 60 * 1000;
-let cached: { at: number; value: Promise<SummaryEntry[]> } | null = null;
-
+/** Mốc mới nhất của mọi học khu, giữ qua `sharedData` (bộ nhớ isolate và Cache API, D-187). */
 export function latestSummaries(db: D1Database, now = Date.now()): Promise<SummaryEntry[]> {
-  if (cached && now - cached.at < TTL_MS) {
-    return cached.value;
-  }
-  const value = listLatestSummaries(db);
-  cached = { at: now, value };
-  value.catch(() => {
-    cached = null;
-  });
-  return value;
+  return sharedData("latest-summaries", () => listLatestSummaries(db), now);
 }
 
 export function resetSummaryCache(): void {
-  cached = null;
+  resetSharedData("latest-summaries");
 }
 
 export interface Rank {
