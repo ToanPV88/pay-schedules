@@ -2273,3 +2273,10 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Giới hạn:** câu ghép mệnh đề lúc chạy (jobs.ts) bị bỏ qua; test không bắt được kế hoạch tốn vì
   dữ liệu (như `SQL_STATES` cũ ở D-187, không có `SCAN` bảng lớn nhưng nhân hai bảng với nhau).
 - Kèm theo: `listSummaryChanges` (insights, bài hướng dẫn) cũng giữ qua `sharedData` (D-187).
+
+## D-186: Link Gemini dò lại các học khu chưa thấy bảng (đợt 19, đợt 8 đến 16)
+
+- **Ngày:** 2026-12-06. Chủ dự án gửi tệp `payschedules-dot8-to-dot16-404-districts-for-claude.csv` (404 học khu, các đợt Gemini 8 đến 16).
+- **Không dùng:** 267 link đã có trong `schedule-urls.csv` của chính học khu đó; 5 link dùng chung nhiều học khu (D-066) (`docs/reports/gemini-links-20261206-dot-6-bo-qua.csv`); không có link host chặn tải (`docs/reports/gemini-links-20261206-dot-6-tai-tay.csv` rỗng).
+- **Dùng:** 168 học khu (khoảng 220 nghìn học sinh), ghi chú "D-186". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261206s.csv`.
+
