@@ -2243,3 +2243,21 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   chỉ đọc ô của các bảng extra_duty đã published. Không thêm migration.
 - **Kiểm tra sau deploy:** D1 > pay-schedules > Metrics (Rows read) hoặc
   `wrangler d1 insights pay-schedules --sort-by=reads --timePeriod=7d` phải giảm rõ trong 1–2 ngày.
+
+## D-187: Số liệu tổng hợp toàn site giữ ở Cache API 6 giờ; sửa truy vấn danh sách bang
+
+- **Ngày:** 2026-12-06. Claude quyết, sau khi chủ dự án gửi D1 Insights của `pay-schedules`.
+- **Bối cảnh:** trong ~14 giờ, D1 đọc ~1,97 tỷ dòng. Đứng đầu: menu bang (`SQL_MENU_STATES`, 7.757 lần,
+  225 triệu dòng), mốc mới nhất mọi học khu (`listLatestSummaries`, 3.683 lần, 173 triệu), trung vị
+  bang (`getPayOverview`, 3.756 lần, 149 triệu), danh sách bang ở trang chủ (`SQL_STATES`, 5 lần,
+  308 triệu: ~60 triệu dòng mỗi lần do nối bảng con `DISTINCT` không có chỉ mục). Ba truy vấn đầu đã
+  được nhớ 10 phút trong isolate, nhưng Cloudflare chạy rất nhiều isolate ở nhiều PoP nên vẫn chạy
+  hàng nghìn lần mỗi ngày.
+- **Nội dung:**
+  - `apps/web/src/shared-data.ts`: `sharedData(key, load)` giữ kết quả trong isolate 10 phút và trong
+    Cache API (`caches.default`) của PoP 6 giờ. Dùng cho menu bang, `latestSummaries` (ranks.ts) và
+    trung vị bang ở trang học khu. Lớp Cache API chỉ bật ở production có `CANONICAL_ORIGIN`.
+  - `SQL_STATES` đếm học khu có bảng bằng `EXISTS` (chỉ mục `schedules_published_key`/
+    `schedules_district_year`).
+- **Hệ quả:** hạng, trung vị và menu có thể cũ tối đa ~6 giờ sau khi publish (trang đã cache 1 ngày).
+  Đổi dạng dữ liệu lưu thì tăng `DATA_VERSION` trong `shared-data.ts`.

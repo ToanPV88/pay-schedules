@@ -132,6 +132,7 @@ import {
 import { recoverPath, searchHint } from "./paths";
 import { latestSummaries, rankOf } from "./ranks";
 import { SECURITY_HEADERS } from "./security";
+import { configureSharedData, resetSharedData, sharedData } from "./shared-data";
 import { verifyTurnstile } from "./turnstile";
 import { CONTENT_PAGES } from "./views/content";
 import {
@@ -295,6 +296,11 @@ app.use("*", async (c, next) => {
     c.header("Cache-Control", "private, max-age=86400");
     return c.redirect(target, 301);
   }
+  // Lớp Cache API của số liệu tổng hợp (D-187) chỉ bật khi có tên miền chính: test đặt
+  // CANONICAL_ORIGIN rỗng nên luôn đọc D1.
+  configureSharedData(
+    isProduction(c.env) && c.env.CANONICAL_ORIGIN ? c.env.CANONICAL_ORIGIN : null,
+  );
   await next();
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     c.header(name, value);
@@ -319,25 +325,22 @@ interface Caching {
 
 /** Số bang trong menu "States" ở header. */
 const MENU_STATE_LIMIT = 8;
-const MENU_TTL_MS = 10 * 60 * 1000;
-let menuCache: { at: number; value: Promise<{ name: string; slug: string }[]> } | null = null;
 
 /**
- * Bang cho menu "States": đọc D1 một lần mỗi 10 phút trong isolate (header có ở mọi trang, không
- * nên thêm một truy vấn cho mỗi lần dựng trang). Lỗi truy vấn thì trả rỗng để dùng danh sách sẵn.
+ * Bang cho menu "States": header có ở mọi trang, nên giữ qua `sharedData` (bộ nhớ isolate và Cache
+ * API, D-187) thay vì đọc D1 mỗi lần dựng trang. Lỗi truy vấn thì trả rỗng để dùng danh sách sẵn.
  */
 function menuStates(db: D1Database): Promise<{ name: string; slug: string }[]> {
-  const now = Date.now();
-  if (!menuCache || now - menuCache.at > MENU_TTL_MS) {
-    const value = listMenuStates(db, MENU_STATE_LIMIT).catch(() => []);
-    menuCache = { at: now, value };
-  }
-  return menuCache.value;
+  return sharedData("menu-states", () =>
+    listMenuStates(db, MENU_STATE_LIMIT).then((rows) =>
+      rows.map((r) => ({ name: r.name, slug: r.slug })),
+    ),
+  ).catch(() => []);
 }
 
 /** Chỉ dùng trong test: bỏ danh sách bang đã nhớ để đọc lại từ D1. */
 export function resetMenuCache(): void {
-  menuCache = null;
+  resetSharedData("menu-states");
 }
 
 async function page(
@@ -1587,22 +1590,11 @@ app.get("/:state", async (c) => {
 
 /**
  * Trung vị của bang cho câu so sánh trên trang học khu. Truy vấn đọc mọi học khu của bang, nên giữ
- * trong bộ nhớ của isolate 10 phút: trang học khu nào chưa có trong cache edge cũng không phải đọc
- * lại cả bang (giới hạn số dòng đọc của D1).
+ * qua `sharedData` (bộ nhớ isolate và Cache API, D-187): trang học khu nào chưa có trong cache edge
+ * cũng không phải đọc lại cả bang.
  */
-const STATE_PAY_TTL_MS = 10 * 60 * 1000;
-const statePayCache = new Map<string, { at: number; value: Promise<PayOverview> }>();
-
 function statePayOverview(db: D1Database, stateCode: string): Promise<PayOverview> {
-  const now = Date.now();
-  const hit = statePayCache.get(stateCode);
-  if (hit && now - hit.at < STATE_PAY_TTL_MS) {
-    return hit.value;
-  }
-  const value = getPayOverview(db, stateCode);
-  statePayCache.set(stateCode, { at: now, value });
-  value.catch(() => statePayCache.delete(stateCode));
-  return value;
+  return sharedData(`state-pay-${stateCode}`, () => getPayOverview(db, stateCode));
 }
 
 /** Hạng của học khu ở mốc khởi điểm và tối đa, trong bang và toàn quốc (ranks.ts). */
