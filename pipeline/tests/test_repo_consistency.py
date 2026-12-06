@@ -35,6 +35,7 @@ SECRET_STEP_COMMAND = {
 }
 # Job duy nhất được ghi repo: tạo Release chứa tệp nguồn (D-014). Không ra Internet, không secret.
 WRITE_JOBS = {
+    ("export-missing.yml", "export"): {"contents": "write"},
     ("fetch-sources.yml", "archive"): {"contents": "write"},
     ("import-districts.yml", "publish-report"): {"contents": "write"},
     ("import-schedules.yml", "publish-report"): {"contents": "write"},
