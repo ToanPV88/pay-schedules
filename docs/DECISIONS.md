@@ -2229,3 +2229,17 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Không dùng:** 1282 link đã có trong `schedule-urls.csv` của chính học khu đó; 42 link dùng chung nhiều học khu (D-066) (`docs/reports/gemini-links-20261206-dot-5-bo-qua.csv`); 18 link host `files.smartsites.parentsquare.com` chặn máy tải, cần tải tay (`docs/reports/gemini-links-20261206-dot-5-tai-tay.csv`, trùng 18 link của các đợt trước).
 - **Dùng:** 21 học khu (khoảng 47 nghìn học sinh), ghi chú "D-185". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261206r.csv`.
 
+
+## D-186: Trang xếp hạng phụ cấp HLV không quét toàn bảng `cells`
+
+- **Ngày:** 2026-12-06. Claude quyết.
+- **Bối cảnh:** hóa đơn Cloudflare kỳ 06/11–05/12/2026 tính 11,45 tỷ rows read D1 vượt mức (≈ 36,45 tỷ
+  cả tháng, 11,46 USD). Rà `EXPLAIN QUERY PLAN` mọi truy vấn của Worker web: `listStipendLines`
+  (`packages/db/src/extra-rankings.ts`) nối `cells` chỉ theo `step_id`, cột này không có chỉ mục, nên
+  SQLite quét toàn bảng `cells` (mọi bảng lương, cả draft) cho mỗi lần dựng `/sitemap-extra-pay.xml`,
+  trang xếp hạng phụ cấp HLV toàn quốc và từng bang. Thẻ `sitemap` bị xóa sau mỗi lần publish, nên
+  sitemap này dựng lại nhiều lần mỗi ngày ở mỗi PoP.
+- **Nội dung:** nối thêm `c.schedule_id = s.id`, để truy vấn dùng chỉ mục `cells_schedule` có sẵn và
+  chỉ đọc ô của các bảng extra_duty đã published. Không thêm migration.
+- **Kiểm tra sau deploy:** D1 > pay-schedules > Metrics (Rows read) hoặc
+  `wrangler d1 insights pay-schedules --sort-by=reads --timePeriod=7d` phải giảm rõ trong 1–2 ngày.

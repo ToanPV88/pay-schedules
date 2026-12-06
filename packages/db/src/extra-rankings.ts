@@ -29,7 +29,9 @@ export async function listStipendLines(
          JOIN districts d ON d.id = s.district_id AND d.active = 1
          JOIN states st ON st.code = d.state
          JOIN steps stp ON stp.schedule_id = s.id
-         JOIN cells c ON c.step_id = stp.id AND c.amount_cents IS NOT NULL
+         -- Nối theo schedule_id trước: cells chỉ có chỉ mục (schedule_id, ...). Nối riêng theo step_id
+         -- làm D1 quét toàn bảng cells mỗi lần dựng trang (D-186).
+         JOIN cells c ON c.schedule_id = s.id AND c.step_id = stp.id AND c.amount_cents IS NOT NULL
         WHERE s.schedule_type = 'extra_duty' AND s.status = 'published'
           AND (?1 IS NULL OR d.state = ?1)
           AND (lower(stp.label_raw) LIKE '%football%' OR lower(stp.label_raw) LIKE '%basketball%'
