@@ -61,6 +61,7 @@ import {
   type Schedule,
   type SearchHit,
   type SortDirection,
+  type SummaryChange,
   type SummaryEntry,
   searchDistricts,
   stateContractStats,
@@ -1370,7 +1371,7 @@ app.get("/compare/:pair", async (c) => {
 app.get(GUIDES_PATH, async (c) => {
   const [entries, changes] = await Promise.all([
     latestSummaries(c.env.DB),
-    listSummaryChanges(c.env.DB),
+    summaryChanges(c.env.DB),
   ]);
   const data = computeGuideData(entries, changes);
   const meta = {
@@ -1390,7 +1391,7 @@ app.get(`${GUIDES_PATH}/:slug`, async (c) => {
   }
   const [entries, changes] = await Promise.all([
     latestSummaries(c.env.DB),
-    listSummaryChanges(c.env.DB),
+    summaryChanges(c.env.DB),
   ]);
   const data = computeGuideData(entries, changes);
   const meta = {
@@ -1413,7 +1414,7 @@ app.get(INSIGHTS_PATH, async (c) => {
   }
   const [entries, changes] = await Promise.all([
     latestSummaries(c.env.DB),
-    listSummaryChanges(c.env.DB),
+    summaryChanges(c.env.DB),
   ]);
   const data = computeInsights(entries, changes);
   const meta = {
@@ -1562,7 +1563,7 @@ app.get("/:state", async (c) => {
     top("start"),
     top("max"),
     latestSummaries(c.env.DB),
-    listSummaryChanges(c.env.DB).catch(() => []),
+    summaryChanges(c.env.DB).catch(() => []),
   ]);
   const analysis = stateAnalysis(
     state,
@@ -1595,6 +1596,11 @@ app.get("/:state", async (c) => {
  */
 function statePayOverview(db: D1Database, stateCode: string): Promise<PayOverview> {
   return sharedData(`state-pay-${stateCode}`, () => getPayOverview(db, stateCode));
+}
+
+/** Học khu có mốc của hai năm gần nhất (insights, bài hướng dẫn), giữ qua `sharedData` (D-187). */
+function summaryChanges(db: D1Database): Promise<SummaryChange[]> {
+  return sharedData("summary-changes", () => listSummaryChanges(db));
 }
 
 /** Hạng của học khu ở mốc khởi điểm và tối đa, trong bang và toàn quốc (ranks.ts). */

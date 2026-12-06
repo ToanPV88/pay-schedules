@@ -2261,3 +2261,15 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
     `schedules_district_year`).
 - **Hệ quả:** hạng, trung vị và menu có thể cũ tối đa ~6 giờ sau khi publish (trang đã cache 1 ngày).
   Đổi dạng dữ liệu lưu thì tăng `DATA_VERSION` trong `shared-data.ts`.
+
+## D-188: Test chặn truy vấn quét toàn bảng lớn
+
+- **Ngày:** 2026-12-06. Chủ dự án đồng ý.
+- **Nội dung:** `apps/web/test/query-plans.test.ts` lấy mọi câu SQL (`SELECT`/`WITH`) trong
+  `apps/web/src` và `packages/db/src`, chạy `EXPLAIN QUERY PLAN` trên D1 cục bộ có migration thật, và
+  đỏ khi có `SCAN` một bảng lớn (`cells`, `schedules`, `district_summary`, `districts`...) mà câu đó
+  chưa nằm trong `ALLOWED` kèm lý do. Câu trong `ALLOWED` thôi quét cũng làm test đỏ để dọn danh sách.
+  Đã thử: trả lại lỗi của D-186 thì test đỏ.
+- **Giới hạn:** câu ghép mệnh đề lúc chạy (jobs.ts) bị bỏ qua; test không bắt được kế hoạch tốn vì
+  dữ liệu (như `SQL_STATES` cũ ở D-187, không có `SCAN` bảng lớn nhưng nhân hai bảng với nhau).
+- Kèm theo: `listSummaryChanges` (insights, bài hướng dẫn) cũng giữ qua `sharedData` (D-187).
