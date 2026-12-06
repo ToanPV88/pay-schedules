@@ -2223,3 +2223,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Không dùng:** 1217 link đã có trong `schedule-urls.csv` của chính học khu đó; 41 link dùng chung nhiều học khu (D-066) (`docs/reports/gemini-links-20261206-dot-4-bo-qua.csv`); 18 link host `files.smartsites.parentsquare.com` chặn máy tải, cần tải tay (`docs/reports/gemini-links-20261206-dot-4-tai-tay.csv`, trùng 18 link của các đợt trước).
 - **Dùng:** 29 học khu (khoảng 76 nghìn học sinh), ghi chú "D-184". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261206q.csv`.
 
+## D-185: Link Gemini dò lại các học khu chưa thấy bảng (đợt 18)
+
+- **Ngày:** 2026-12-06. Chủ dự án gửi tệp `payschedules-1199-districts-for-claude.csv` (1199 học khu, gồm hầu hết các học khu đã chạy ở D-171, D-172, D-181 đến D-184).
+- **Không dùng:** 1282 link đã có trong `schedule-urls.csv` của chính học khu đó; 42 link dùng chung nhiều học khu (D-066) (`docs/reports/gemini-links-20261206-dot-5-bo-qua.csv`); 18 link host `files.smartsites.parentsquare.com` chặn máy tải, cần tải tay (`docs/reports/gemini-links-20261206-dot-5-tai-tay.csv`, trùng 18 link của các đợt trước).
+- **Dùng:** 21 học khu (khoảng 47 nghìn học sinh), ghi chú "D-185". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261206r.csv`.
+
