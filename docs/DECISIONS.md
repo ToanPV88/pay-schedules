@@ -2286,3 +2286,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Không dùng:** 1837 link đã có trong `schedule-urls.csv` của chính học khu đó; 74 link dùng chung nhiều học khu (D-066) (`docs/reports/gemini-links-20261207-bo-qua.csv`); 26 link host `files.smartsites.parentsquare.com` chặn máy tải, cần tải tay (`docs/reports/gemini-links-20261207-tai-tay.csv`).
 - **Dùng:** 190 học khu (khoảng 70 nghìn học sinh; Jemez Valley, Jemez Mtn, Ramirez CSD và Swartz Creek CS không có trong bảng thống kê), ghi chú "D-187". Danh sách chạy: `pipeline/sources/chatgpt-seeds-20261207t.csv`.
 
+## D-188: Tải tay 26 tệp ParentSquare của các đợt Gemini (D-171 đến D-187)
+
+- **Ngày:** 2026-12-07. Host `files.smartsites.parentsquare.com` chặn máy tải (robots.txt) nên các đợt Gemini bỏ 26 link khác nhau (`docs/reports/gemini-links-2026*-tai-tay.csv`). Chủ dự án yêu cầu tải tay; tải bằng trình duyệt trên máy chủ dự án (cùng nguồn gốc, tải về thư mục Downloads), cả 26 tệp trả về 200 và đúng định dạng PDF.
+- **Đóng gói (quy trình D-051):** `files.tar` (39 MB) trên nhánh `manual-files/manual-20261207-parentsquare`, danh sách `pipeline/sources/manual-20261207-parentsquare.csv` (`nces_id,file,url`): 23 học khu, 26 tệp. Link gốc là nguồn hiển thị.
+- **Chạy:** `manual_release` = `manual-20261207-parentsquare`, `ids_file` để trống.
+
