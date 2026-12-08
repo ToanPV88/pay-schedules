@@ -8,16 +8,21 @@ export function districtPath(stateSlug: string, districtSlug: string): string {
   return `/${stateSlug}/${districtSlug}`;
 }
 
-/** "Testville, Test County, Test State": bỏ phần nào dữ liệu không có. */
+/** "Testville, Test County, Test State": bỏ phần trống và phần trùng lặp (vd. Washington, DC). */
 export function placeLine(city: string | null, county: string | null, state: string): string {
   const parts: string[] = [];
-  if (city) {
-    parts.push(city);
+  const seen = new Set<string>();
+  for (const part of [city, county, state]) {
+    const trimmed = part?.trim();
+    if (!trimmed) {
+      continue;
+    }
+    const key = trimmed.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      parts.push(trimmed);
+    }
   }
-  if (county) {
-    parts.push(county);
-  }
-  parts.push(state);
   return parts.join(", ");
 }
 

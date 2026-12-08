@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { districtAliases } from "../src/aliases";
 import { resetMenuCache } from "../src/index";
+import { districtDocumentTitle } from "../src/views/district";
+import { placeLine } from "../src/views/parts";
 import { db, page, request, reset, seed } from "./helpers";
 
 beforeEach(async () => {
@@ -153,7 +156,52 @@ describe("trang chủ và trang bang", () => {
     expect(secRedir.headers.get("Location")).toBe("/.well-known/security.txt");
 
     const district = await page("/test-state/test-valley-unified");
-    expect(district).toContain("teacher salary schedule and pay scale for 2025–26");
+    expect(district).toContain("2025–26 teacher salary schedule and pay scale: $50,000–$62,000.");
     expect(district).toContain('"Test Valley Unified School District pay scale"');
+    expect(district).toContain('id="lane-summary-heading"');
+    expect(district).toContain("How much does a teacher with a master’s degree make in");
+    expect(district).toContain('"dateModified":"');
+  });
+
+  it("tên viết tắt học khu, khử trùng địa danh và tiêu đề gọn chuẩn SERP (D-194)", () => {
+    expect(placeLine("Washington", "District of Columbia", "District of Columbia")).toBe(
+      "Washington, District of Columbia",
+    );
+    expect(
+      districtAliases({
+        name: "District of Columbia Public Schools",
+        slug: "district-of-columbia-public-schools",
+        state: { code: "DC" },
+      }),
+    ).toEqual({ acronym: "DCPS", expandedName: null, all: ["DCPS"] });
+    expect(
+      districtAliases({
+        name: "Denton ISD",
+        slug: "denton-isd",
+        state: { code: "TX" },
+      }),
+    ).toEqual({
+      acronym: null,
+      expandedName: "Denton Independent School District",
+      all: ["Denton Independent School District"],
+    });
+    expect(
+      districtDocumentTitle(
+        {
+          id: 1,
+          ncesId: "1100030",
+          name: "District of Columbia Public Schools",
+          slug: "district-of-columbia-public-schools",
+          city: "Washington",
+          county: "District of Columbia",
+          enrollment: 50000,
+          website: null,
+          active: true,
+          state: { code: "DC", name: "District of Columbia", slug: "district-of-columbia" },
+        },
+        "2026-27",
+        false,
+      ),
+    ).toBe("DCPS (District of Columbia Public Schools) Teacher Pay Scale 2026–27");
   });
 });

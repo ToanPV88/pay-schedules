@@ -167,6 +167,17 @@ class TestChecks:
         assert len(reasons) == 2
         assert reasons[0].startswith("[monotonic_step]") and "chỗ khác" in reasons[0]
 
+    def test_check_steps_catches_doubled_bold_digits(self) -> None:
+        from pay_pipeline.schedules.validate import check_steps
+
+        s = grid([[50000], [51000], [52000], [53000], [54000]])
+        s.steps = [Step(x) for x in ["00", "11", "22", "33", "44"]]
+        issues = check_steps(s)
+        assert issues and issues[0].code == "step_start"
+        assert "00" in issues[0].message
+        s.steps = [Step(x) for x in ["0", "1", "2", "3", "4"]]
+        assert check_steps(s) == []
+
 
 def labelled(labels: list[str], rows: list[list[float]]) -> ScheduleDraft:
     s = grid([list(r) for r in rows])

@@ -2359,6 +2359,25 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/src/views/district.ts`: bổ sung tự nhiên cụm `pay scale` vào `districtDescription` và `Dataset` JSON-LD `keywords` (khớp với hành vi tìm kiếm thực tế như `<district> pay scale` trên Google), giữ nguyên URL và H1.
 - **Ghi chú:** Không đặt `Cross-Origin-Opener-Policy` (giữ nguyên lý do tránh lỗi `NO_NAVSTART` của Lighthouse CI trong `security.ts`) và không thêm SRI cho script bên thứ ba động (GTM/AdSense).
 
+## D-194: Tối ưu mạnh SEO on-page trang học khu theo kiểm toán SERP thực tế (tên viết tắt, Featured Snippet theo bằng cấp, PAA, silo liên kết nội bộ và chặn lỗi nhãn bậc lặp)
+
+- **Ngày:** 2026-12-08. Sau khi kiểm toán trực tiếp 4 trang đang áp sát Trang 1 (`denton-isd`, `irving-isd`, `dcps`, `klein-isd`) và đối chiếu với đối thủ trên Trang 1 (`creditsforteachers.com`).
+- **Phát hiện chính:**
+  - Học khu lớn thiếu tên viết tắt chính thức (`DCPS`, `LAUSD`, `NISD`, `FCPS`, `CCSD`, `WCPSS`…) trong `<title>`, mô tả, `lede` và JSON-LD; các học khu Texas thiếu tên mở rộng `Independent School District`.
+  - `<title>` dài 74–99 ký tự (cắt mất năm học trên SERP) và `<meta description>` dài 221–226 ký tự (bị cắt giữa chừng ở ~155 ký tự).
+  - `placeLine` lặp tên địa danh (`Washington, District of Columbia, District of Columbia`).
+  - Trang học khu chưa có bảng tóm tắt nhanh theo từng cột bằng cấp ở đầu trang; FAQ bỏ sót lương khởi điểm khi `district_summary.start_ba_cents` trống dù bảng có cột `Bachelors`, và chưa có câu hỏi mức lương thạc sĩ / số bậc lên trần.
+  - Liên kết nội bộ trên trang học khu trỏ về `/rankings` chung thay vì trang xếp hạng của bang và chưa nối sang 15 bài hướng dẫn bang.
+  - Bản đọc PDF của Denton ISD có lỗi lặp chữ số in đậm ở nhãn bậc (`00, 11, 22, 33…`).
+- **Nội dung triển khai:**
+  - `apps/web/src/aliases.ts`: bảng ánh xạ tên viết tắt chính thức theo `STATE:slug` cho ~75 học khu lớn nhất Mỹ + tự động mở rộng hậu tố `ISD` → `Independent School District`.
+  - `apps/web/src/views/parts.ts`: khử trùng lặp thành phố/quận/bang trong `placeLine`.
+  - `apps/web/src/views/district.ts`: đưa tên viết tắt vào `<title>` gọn không cắt năm học, rút gọn `<meta description>` vừa khung ~155 ký tự, bổ sung `quickLaneSummary` (`pay by education lane`) ngay phần trên trang, thêm `alternateName` + `dateModified` + từ khóa viết tắt vào `Dataset` JSON-LD, và nối liên kết silo từ trang học khu tới `/rankings/starting-pay/{state}` và `/guides/{state}-teacher-salary-guide`.
+  - `apps/web/src/views/faq.ts`: đọc trực tiếp cột BA/MA/Doctorate từ bảng chính khi `summary` thiếu, liệt kê lương khởi điểm theo bằng cấp, thêm câu hỏi lương Thạc sĩ (`How much does a teacher with a master’s degree make...`) và số bậc lên đỉnh bảng, kèm tên viết tắt học khu.
+  - `pipeline/src/pay_pipeline/schedules/validate.py`: bổ sung bộ chặn nhãn bậc bị lặp chữ số (`00, 11, 22, 33…`) trong `check_steps` để giữ lại kiểm tay thay vì tự publish.
+- **Giữ nguyên:** Mọi URL trang học khu chính và dữ liệu D1 hiện có không đổi.
+
+
 
 
 

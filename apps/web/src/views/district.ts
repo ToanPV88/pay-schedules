@@ -9,18 +9,21 @@ import type {
   YearHistory,
 } from "@pay-schedules/db";
 import { html, raw } from "hono/html";
+import { districtAliases } from "../aliases";
 import { scheduleGrowth } from "../analysis";
 import { scheduleRange } from "../calc";
 import { csvPath } from "../csv";
-import { keyFacts } from "../facts";
+import { keyFacts, mainSchedule } from "../facts";
 import { formatCents, payBasisNoun, safeHttpUrl, schoolYearLabel, sourceLanding } from "../format";
 import { ordinal, type Rank, topPercent } from "../ranks";
 import { XLSX_TYPE, xlsxPath } from "../xlsx";
 import { payChart } from "./chart";
 import { morePayBlock } from "./extra";
 import { faqSection } from "./faq";
+import { guideBySlug, guidePath } from "./guides";
 import { adSlot, breadcrumbs, type Html, type Site } from "./layout";
 import { benchmarkRow, districtPath, placeLine } from "./parts";
+import { rankingPath } from "./rankings";
 import {
   calculator,
   hasStipendsOrNotes,
@@ -98,9 +101,19 @@ export function districtDocumentTitle(
   sameNameInState: boolean,
 ): string {
   const where = sameNameInState && district.city ? ` (${district.city})` : "";
+  const { acronym } = districtAliases(district);
+  const label = schoolYearLabel(year);
+  if (acronym) {
+    // Học khu tên dài có viết tắt chính thức (vd. DCPS, LAUSD): đặt tên viết tắt lên đầu để cả
+    // tên viết tắt, "Pay Scale" và năm học đều không bị Google cắt ngắn trong SERP (D-194).
+    if (district.name.length > 26) {
+      return `${acronym} (${district.name}) Teacher Pay Scale ${label}`;
+    }
+    return `${district.name} (${acronym}), ${district.state.code} Teacher Pay Scale & Salary Schedule ${label}`;
+  }
   // D-139: "Pay Scale" là truy vấn phổ biến, thêm cho mọi trang học khu.
   const kind = "Teacher Salary Schedule & Pay Scale";
-  return `${district.name}${where}, ${district.state.code} ${kind} ${schoolYearLabel(year)}`;
+  return `${district.name}${where}, ${district.state.code} ${kind} ${label}`;
 }
 
 function gap(own: number, median: number): string {
@@ -183,18 +196,23 @@ export function yearFacts(schedules: Schedule[]): YearFacts {
 
 export function districtDescription(data: DistrictPageData): string {
   const { district } = data;
-  const place = placeLine(district.city, null, district.state.name);
+  const { acronym } = districtAliases(district);
+  const place = placeLine(district.city, null, district.state.code);
   const year = schoolYearLabel(data.year);
   const facts = yearFacts(data.schedules);
   let range = "";
   if (facts.minCents !== null && facts.maxCents !== null && facts.basis === "annual") {
-    range = `, from ${formatCents(facts.minCents)} to ${formatCents(facts.maxCents)}`;
+    range = `: ${formatCents(facts.minCents)}–${formatCents(facts.maxCents)}`;
   }
-  const comparison = stateComparison(data);
-  if (comparison) {
-    return `${district.name} (${place}) teacher salary schedule and pay scale for ${year}${range}. ${comparison}`;
+  const tag = acronym ? `${acronym}, ${place}` : place;
+  const base = `${district.name} (${tag}) ${year} teacher salary schedule and pay scale${range}.`;
+  if (base.length <= 105) {
+    return `${base} Full step-by-lane table, calculator & source PDF.`;
   }
-  return `${district.name} (${place}) teacher salary schedule and pay scale for ${year}${range}. Full step and lane table, salary calculator and a link to the source document.`;
+  if (base.length <= 128) {
+    return `${base} Step-by-lane grid, calculator & source PDF.`;
+  }
+  return base;
 }
 
 function summaryFacts(schedules: Schedule[]): Html {
@@ -217,6 +235,41 @@ function summaryFacts(schedules: Schedule[]): Html {
 <div><dt>Highest salary on schedule</dt><dd>${highest}</dd></div>
 <div><dt>Contract days</dt><dd>${days}</dd></div>
 </dl>`;
+}
+
+/**
+ * Bảng tóm tắt nhanh theo bằng cấp (BA, MA, MA+30…) ngay đầu trang (D-194): giúp người đọc thấy
+ * ngay lương khởi điểm và mức trần của từng cột trình độ, đồng thời tạo bảng ngắn gọn chuẩn
+ * Featured Snippet cho Google.
+ */
+function quickLaneSummary(schedules: Schedule[], districtName: string, year: string): Html {
+  const main = mainSchedule(schedules);
+  if (!main || main.lanes.length < 2 || main.lanes.length > 10) {
+    return html``;
+  }
+  const lanes = scheduleGrowth(main);
+  if (lanes.length < 2) {
+    return html``;
+  }
+  const rows = lanes.slice(0, 8).map(
+    (g) => html`<tr>
+<th scope="row">${laneName(main, g.laneIndex)}</th>
+<td>${formatCents(g.startCents)}</td>
+<td>${formatCents(g.topCents)}</td>
+</tr>
+`,
+  );
+  return html`<section aria-labelledby="lane-summary-heading">
+<h2 id="lane-summary-heading">${schoolYearLabel(year)} pay by education lane</h2>
+<div class="table-scroll" role="region" aria-label="${districtName} pay by education lane" tabindex="0">
+<table class="growth-table">
+<caption>${districtName} ${schoolYearLabel(year)} starting and top-of-scale pay by column.</caption>
+<thead><tr><th scope="col">Education lane</th><th scope="col">First step</th><th scope="col">Top step</th></tr></thead>
+<tbody>
+${rows}</tbody>
+</table>
+</div>
+</section>`;
 }
 
 function scheduleHeading(schedule: Schedule, many: boolean): string {
@@ -556,6 +609,7 @@ export function schoolYearInterval(year: string): string {
  */
 export function datasetNode(origin: string, data: DistrictPageData): object {
   const { district } = data;
+  const aliases = districtAliases(district);
   const path =
     data.year === data.latestYear
       ? districtPath(district.state.slug, district.slug)
@@ -563,7 +617,20 @@ export function datasetNode(origin: string, data: DistrictPageData): object {
   const sources = data.schedules
     .map((s) => sourceLanding(s.source.url)?.href ?? safeHttpUrl(s.source.url))
     .filter((u): u is string => u !== null);
-  return {
+  const fetchedDates = data.schedules
+    .map((s) => s.source.fetchedAt)
+    .filter((d): d is string => Boolean(d))
+    .sort();
+  const latestFetched = fetchedDates[fetchedDates.length - 1];
+  const keywords = [
+    "teacher salary schedule",
+    "teacher pay scale",
+    `${district.state.name} teacher pay`,
+    `${district.name} salary`,
+    `${district.name} pay scale`,
+    ...aliases.all.flatMap((alias) => [`${alias} pay scale`, `${alias} teacher salary schedule`]),
+  ];
+  const node: Record<string, unknown> = {
     "@type": "Dataset",
     name: districtTitle(district, data.year),
     description: districtDescription(data),
@@ -576,13 +643,7 @@ export function datasetNode(origin: string, data: DistrictPageData): object {
     creator: { "@type": "Organization", name: district.name },
     isBasedOn: [...new Set(sources)],
     variableMeasured: "Teacher salary by step and lane",
-    keywords: [
-      "teacher salary schedule",
-      "teacher pay scale",
-      `${district.state.name} teacher pay`,
-      `${district.name} salary`,
-      `${district.name} pay scale`,
-    ],
+    keywords,
     isAccessibleForFree: true,
     // Điều khoản dùng lại (D-112, D-122): Google khuyên Dataset có `license`.
     license: `${origin}/terms`,
@@ -599,21 +660,40 @@ export function datasetNode(origin: string, data: DistrictPageData): object {
       },
     ]),
   };
+  if (aliases.all.length > 0) {
+    node.alternateName = aliases.all;
+  }
+  if (latestFetched) {
+    node.dateModified = latestFetched.slice(0, 10);
+  }
+  return node;
 }
 
 function comparisonLine(data: DistrictPageData): Html {
   const text = stateComparison(data);
   const ranks = rankText(data);
-  if (!text && !ranks) {
-    return html``;
-  }
   const state = data.district.state;
+  const stateGuide = guideBySlug(`${state.slug}-teacher-salary-guide`);
+  const guideLink = stateGuide
+    ? html` · <a href="${guidePath(stateGuide.slug)}">${state.name} teacher salary guide</a>`
+    : html``;
+  const stateRankHref =
+    data.ranks?.start.state && data.ranks.start.state.total >= MIN_STATE_DISTRICTS
+      ? rankingPath("start", state.slug)
+      : "/rankings";
+  const rankLabel =
+    stateRankHref === "/rankings" ? "See the rankings" : `See ${state.name} rankings`;
   const rankLine = ranks
-    ? html`<p class="comparison">${ranks} <a href="/rankings">See the rankings</a>.</p>`
+    ? html`<p class="comparison">${ranks} <a href="${stateRankHref}">${rankLabel}</a>.</p>`
     : html``;
   const medianLine = text
-    ? html`<p class="comparison">${text} <a href="/${state.slug}">Compare ${state.name} districts</a>.</p>`
-    : html``;
+    ? html`<p class="comparison">${text} <a href="/${state.slug}">Compare ${state.name} districts</a>${guideLink}.</p>`
+    : stateGuide
+      ? html`<p class="comparison">See <a href="/${state.slug}">all ${state.name} school districts</a>${guideLink}.</p>`
+      : html``;
+  if (!medianLine && !rankLine) {
+    return html``;
+  }
   return html`${medianLine}${rankLine}`;
 }
 
@@ -677,6 +757,11 @@ export function districtPage(site: Site, data: DistrictPageData): Html {
     { label: district.name },
   ]);
   const place = placeLine(district.city, district.county, district.state.name);
+  const aliases = districtAliases(district);
+  const aliasNote =
+    aliases.all.length > 0
+      ? html` · <span>Also known as ${aliases.all.join(" / ")}</span>`
+      : html``;
   let notice = html``;
   if (data.demo) {
     notice = html`<p class="notice">Demo page with made-up data, shown only on preview deployments.</p>`;
@@ -686,11 +771,12 @@ export function districtPage(site: Site, data: DistrictPageData): Html {
   }
   return html`${crumbs}
 <h1>${districtTitle(district, data.year)}</h1>
-<p class="lede">${place}</p>
+<p class="lede">${place}${aliasNote}</p>
 ${notice}
 ${summaryFacts(data.schedules)}
 ${comparisonLine(data)}
 ${keyFactsSection(data)}
+${quickLaneSummary(data.schedules, district.name, data.year)}
 ${onThisPage(data)}
 ${schedulePicker(data.schedules, data.year)}
 ${adSlot(site, "below-summary")}
