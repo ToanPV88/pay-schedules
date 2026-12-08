@@ -60,6 +60,9 @@ describe("Insights (D-136)", () => {
     expect(data.medianStartPct).toBeCloseTo(1.25);
     expect(data.topRaises.map((r) => r.change.id)).toEqual([1]);
     expect(data.careerMultiple).toBeCloseTo((80 / 43 + 80 / 42) / 2);
+    expect(data.startDist?.p50).toBe(4_350_000);
+    expect(data.sixFigureDistricts).toBe(1);
+    expect(data.sixFigureBase).toBe(6);
   });
 
   describe("trang", () => {
@@ -76,7 +79,7 @@ describe("Insights (D-136)", () => {
         .run();
     });
 
-    it("tắt thì 404; bật thì có số và học khu tăng lương", async () => {
+    it("tắt thì 404; bật thì có số, biểu đồ SVG và học khu tăng lương", async () => {
       expect((await request("/insights")).status).toBe(404);
       const changes = await listSummaryChanges(db);
       expect(changes.map((c) => [c.latestYear, c.previousYear, c.startCents])).toEqual([
@@ -87,6 +90,9 @@ describe("Insights (D-136)", () => {
       expect(html).toContain("$50,000");
       expect(html).toContain("+4.2%");
       expect(html).toContain('id="top-raises"');
+      expect(html).toContain('id="distribution"');
+      expect(html).toContain('id="six-figures"');
+      expect(html).toContain('id="insights-dist-title"');
       expect(html).toContain('href="/insights"');
       expect(await page("/sitemap-pages.xml", ON)).toContain("/insights</loc>");
       expect(await page("/sitemap-pages.xml")).not.toContain("/insights</loc>");

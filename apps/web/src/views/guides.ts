@@ -8,6 +8,7 @@ import { formatDate } from "../format";
 import { type GuideData, type GuideState, statesBy } from "../guides";
 import { ordinal } from "../ranks";
 import { jsonForScript } from "./faq";
+import { distributionChart } from "./guide-chart";
 import {
   about,
   count,
@@ -254,9 +255,20 @@ of ${signed(r.medianStartPct)}; the top of the scale changed by a median of ${si
   const deepLink = stateGuide
     ? html` Read our <a href="${guidePath(stateGuide.slug)}">${name} teacher salary guide</a> or see `
     : html` See `;
+  const chart = distributionChart(
+    `state-dist-${state.code.toLowerCase()}`,
+    `${name} teacher salary distribution`,
+    `10th–90th percentile spread across published annual teacher schedules in ${name}.`,
+    [
+      { label: "BA, step 1", d: local.start },
+      { label: "MA, step 10", d: local.ma10 },
+      { label: "Top of scale", d: local.max },
+    ],
+  );
   return html`<section aria-labelledby="analysis-heading">
 <h2 id="analysis-heading">How ${name} teacher pay compares</h2>
 ${paras}
+${chart}
 <p class="muted">Computed from each district’s latest published schedule on this site. Coverage is
 not complete, so these are medians of the districts listed below, not official state figures.${deepLink}<a href="${guidePath("teacher-salary-by-state")}">teacher salary by state</a> for every state.</p>
 </section>`;

@@ -33,11 +33,15 @@ from pay_pipeline.schedules.model import ScheduleDraft, school_year_start
 # teacher is not an annual figure (an hourly or daily rate slipped in); above any known
 # district maximum needs a human look.
 RANGES: dict[str, tuple[int, int]] = {
-    "annual": (15_000_00, 300_000_00),
+    "annual": (15_000_00, 250_000_00),
     "monthly": (1_250_00, 30_000_00),
     "daily": (75_00, 1_500_00),
     "hourly": (10_00, 250_00),
 }
+MAX_ANNUAL_SPREAD_RATIO = 4.0
+"""Annual schedules whose top cell exceeds 4× their bottom cell are held for review (D-191): real
+teacher scales span roughly 1.2×–3.0×; larger ratios usually signal an OCR extra digit or an
+administrator/total-compensation column glued onto the grid."""
 START_CHANGE_LIMIT = 0.20
 TOLERANCE_CENTS = 10_00
 """A fall of at most $10 is rounding in the source (Kentucky pays to the cent: $91,493.01 then
@@ -306,16 +310,27 @@ def check_steps(s: ScheduleDraft) -> list[Issue]:
 def check_range(s: ScheduleDraft) -> list[Issue]:
     low, high = RANGES[s.pay_basis]
     amounts = [c.amount_cents for c in s.cells.values() if c.amount_cents is not None]
+    issues: list[Issue] = []
     out = [a for a in amounts if not low <= a <= high]
-    if not out:
-        return []
-    return [
-        Issue(
-            "range",
-            f"{len(out)} ô ngoài khoảng hợp lý cho lương {s.pay_basis}"
-            f" ({_fmt(low)}–{_fmt(high)}), vd. {_fmt(min(out))} / {_fmt(max(out))}",
+    if out:
+        issues.append(
+            Issue(
+                "range",
+                f"{len(out)} ô ngoài khoảng hợp lý cho lương {s.pay_basis}"
+                f" ({_fmt(low)}–{_fmt(high)}), vd. {_fmt(min(out))} / {_fmt(max(out))}",
+            )
         )
-    ]
+    elif s.pay_basis == "annual" and len(amounts) >= 2:
+        lo, hi = min(amounts), max(amounts)
+        if lo > 0 and hi / lo > MAX_ANNUAL_SPREAD_RATIO:
+            issues.append(
+                Issue(
+                    "range",
+                    f"Biên độ lương năm quá lớn ({hi / lo:.1f}×, {_fmt(lo)} → {_fmt(hi)}):"
+                    " cần kiểm tra tay trước khi publish",
+                )
+            )
+    return issues
 
 
 def current_school_year_start(today: dt.date) -> int:

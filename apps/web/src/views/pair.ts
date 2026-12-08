@@ -1,11 +1,14 @@
 /**
- * Phần "đối đầu" của trang so sánh hai học khu (D-118): bảng ba mốc lương, hạng trong bang, số học
- * sinh, và câu tóm tắt sinh từ số liệu.
+ * Phần "đối đầu" của trang so sánh hai học khu (D-118, D-191): bảng ba mốc lương, hạng trong bang,
+ * số học sinh, biểu đồ khoảng lương khởi điểm → đỉnh bảng, chênh lệch tích lũy 5/10 năm và câu tóm
+ * tắt sinh từ số liệu.
  */
-import type { SummaryEntry } from "@pay-schedules/db";
+import type { Schedule, SummaryEntry } from "@pay-schedules/db";
 import { html } from "hono/html";
 import { formatCents, schoolYearLabel } from "../format";
 import { type Milestone, ordinal, rankOf } from "../ranks";
+import { careerSpreadChart } from "./guide-chart";
+import { guidePath } from "./guide-helpers";
 import type { Html } from "./layout";
 import { districtPath } from "./parts";
 import { MILESTONE_INFO } from "./rankings";
@@ -53,7 +56,104 @@ export function pairSummary(a: SummaryEntry, b: SummaryEntry): string {
   return parts.length > 0 ? `${parts.join("; ")}.` : "";
 }
 
-export function headToHead(a: SummaryEntry, b: SummaryEntry, all: SummaryEntry[]): Html {
+/** Chọn cột đầu vào (ưu tiên cột chuẩn `BA`, nếu không có thì cột đầu tiên có số). */
+function entryLaneIndex(schedule: Schedule): { index: number; label: string } | null {
+  if (schedule.payBasis !== "annual" || schedule.steps.length === 0) {
+    return null;
+  }
+  const ba = schedule.lanes.findIndex((l) => l.laneNormalized === "BA");
+  if (ba >= 0) {
+    return { index: ba, label: schedule.lanes[ba]?.labelRaw || "BA" };
+  }
+  if (schedule.lanes.length > 0) {
+    return { index: 0, label: schedule.lanes[0]?.labelRaw || "Lane 1" };
+  }
+  return { index: 0, label: "Base lane" };
+}
+
+/**
+ * Cộng dồn lương `years` năm đầu theo bậc trong một cột cố định của bảng lương (giữ nguyên bậc
+ * đỉnh nếu bảng ít bậc hơn số năm). Chỉ tính khi đủ dữ liệu không có ô trống.
+ */
+function cumulativePay(schedule: Schedule, laneIndex: number, years: number): number | null {
+  const col: number[] = [];
+  for (let i = 0; i < schedule.steps.length; i++) {
+    const amt = schedule.cells[i]?.[laneIndex]?.amountCents ?? null;
+    if (amt !== null && amt > 0) {
+      col.push(amt);
+    }
+  }
+  if (col.length < 3) {
+    return null;
+  }
+  let total = 0;
+  for (let y = 0; y < years; y++) {
+    total += col[Math.min(y, col.length - 1)] as number;
+  }
+  return total;
+}
+
+function multiYearAnalysis(
+  a: SummaryEntry,
+  b: SummaryEntry,
+  schedA: Schedule | null,
+  schedB: Schedule | null,
+): Html {
+  if (!schedA || !schedB) {
+    return html``;
+  }
+  const laneA = entryLaneIndex(schedA);
+  const laneB = entryLaneIndex(schedB);
+  const notes: Html[] = [];
+  if (laneA && laneB) {
+    const fiveA = cumulativePay(schedA, laneA.index, 5);
+    const fiveB = cumulativePay(schedB, laneB.index, 5);
+    const tenA = cumulativePay(schedA, laneA.index, 10);
+    const tenB = cumulativePay(schedB, laneB.index, 10);
+    if (fiveA !== null && fiveB !== null && tenA !== null && tenB !== null) {
+      const d5 = fiveA - fiveB;
+      const d10 = tenA - tenB;
+      const leader5 = d5 > 0 ? a.name : b.name;
+      const leader10 = d10 > 0 ? a.name : b.name;
+      const sum5 =
+        Math.abs(d5) < 100
+          ? html`virtually tied over 5 years (${formatCents(fiveA)} vs. ${formatCents(fiveB)})`
+          : html`<strong>${formatCents(Math.abs(d5))} higher in ${leader5}</strong> over the first 5 steps (${formatCents(fiveA)} vs. ${formatCents(fiveB)})`;
+      const sum10 =
+        Math.abs(d10) < 100
+          ? html`nearly identical over 10 steps (${formatCents(tenA)} vs. ${formatCents(tenB)})`
+          : html`<strong>${formatCents(Math.abs(d10))} higher in ${leader10}</strong> over 10 steps (${formatCents(tenA)} vs. ${formatCents(tenB)})`;
+      notes.push(
+        html`<p><strong>Multi-year earnings on the entry lane:</strong> Stepping down the entry column
+(${laneA.label} in ${a.name} vs. ${laneB.label} in ${b.name}) on each district’s published schedule
+without assuming future cost-of-living raises, cumulative base pay is ${sum5}, and ${sum10}.</p>`,
+      );
+    }
+  }
+  if (schedA.contractDays && schedB.contractDays) {
+    const diff = schedA.contractDays - schedB.contractDays;
+    const daySentence =
+      diff === 0
+        ? `Both schedules list ${schedA.contractDays} contract days per school year.`
+        : `${a.name} lists ${schedA.contractDays} contract days per year versus ${schedB.contractDays} days in ${b.name}—a difference of ${Math.abs(diff)} work days each year.`;
+    notes.push(html`<p><strong>Contract length:</strong> ${daySentence}</p>`);
+  }
+  if (notes.length === 0) {
+    return html``;
+  }
+  return html`${notes}
+<p class="muted">Cumulative sums read directly from each schedule’s published steps in the entry
+lane and hold the table constant (no future COLA or lane changes assumed). For a full side-by-side
+checklist—including health premiums, pension rules and lane rules—read our
+<a href="${guidePath("comparing-teacher-job-offers")}">guide to comparing teacher job offers</a>.</p>`;
+}
+
+export function headToHead(
+  a: SummaryEntry,
+  b: SummaryEntry,
+  all: SummaryEntry[],
+  schedules?: [Schedule | null, Schedule | null],
+): Html {
   const rows: Html[] = [];
   for (const m of ["start", "ma10", "max"] as const) {
     const va = value(a, m);
@@ -88,6 +188,21 @@ export function headToHead(a: SummaryEntry, b: SummaryEntry, all: SummaryEntry[]
   );
   const link = (e: SummaryEntry) =>
     html`<a href="${districtPath(e.stateSlug, e.slug)}">${e.name}</a>`;
+
+  const chartRows: { label: string; startCents: number; maxCents: number }[] = [];
+  if (a.startBaCents && a.maxSalaryCents && a.maxSalaryCents > a.startBaCents) {
+    chartRows.push({ label: a.name, startCents: a.startBaCents, maxCents: a.maxSalaryCents });
+  }
+  if (b.startBaCents && b.maxSalaryCents && b.maxSalaryCents > b.startBaCents) {
+    chartRows.push({ label: b.name, startCents: b.startBaCents, maxCents: b.maxSalaryCents });
+  }
+  const chart = careerSpreadChart(
+    "pair-spread",
+    `${a.name} vs ${b.name}: starting pay to top of scale`,
+    "Left dot shows starting pay (BA, step 1); right dot shows top of scale on each district’s latest published schedule.",
+    chartRows,
+  );
+
   return html`<section aria-labelledby="head-heading">
 <h2 id="head-heading">Head to head</h2>
 <div class="table-scroll" role="region" aria-label="Head to head" tabindex="0">
@@ -97,6 +212,8 @@ export function headToHead(a: SummaryEntry, b: SummaryEntry, all: SummaryEntry[]
 ${rows}</tbody>
 </table>
 </div>
+${chart}
+${schedules ? multiYearAnalysis(a, b, schedules[0], schedules[1]) : html``}
 <p class="muted">From each district’s latest published schedule. Starting pay is the bachelor’s column at step 1; the master’s figure is step 10. See each district page for the full table and source document.</p>
 </section>`;
 }

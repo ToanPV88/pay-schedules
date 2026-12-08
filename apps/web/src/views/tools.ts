@@ -225,7 +225,16 @@ ${popularList(popular, (key) => comparePath([key], null, 1))}
 <p class="lede">Put up to ${MAX_COMPARE} districts side by side at the same step and education lane. Each row reads one cell from that district’s latest published schedule.</p>
 ${adder}
 ${start}
-${pairs}`;
+${pairs}
+<section aria-labelledby="compare-guide-heading">
+<h2 id="compare-guide-heading">What to check when comparing two districts</h2>
+<ul>
+<li><strong>Compare more than year one:</strong> Check BA step 1, MA step 10 and the top of the schedule. A district with a lower starting salary often pays tens of thousands more over ten years.</li>
+<li><strong>Verify step placement credit:</strong> Districts differ on how many years of outside experience they credit to newly hired teachers. Always ask HR for your exact step and lane in writing.</li>
+<li><strong>Look beyond base pay:</strong> Compare contract work days, employee health-insurance premiums, state pension rules and coaching or extra-duty stipends.</li>
+</ul>
+<p>Read our full <a href="/guides/comparing-teacher-job-offers">guide to comparing teacher job offers</a> or explore <a href="/rankings">national and state pay rankings</a>.</p>
+</section>`;
   }
   const benchmarks: Html[] = [];
   for (const entry of data.entries) {
@@ -311,7 +320,16 @@ ${popularList(popular, (key) => `/calculator?d=${key}`)}
 <p class="lede">Choose a district, then your education lane and years of experience, to read the salary from that district’s published schedule. You can also tap any cell in the table.</p>
 ${form}
 ${results}
-${start}`;
+${start}
+<section aria-labelledby="calc-guide-heading">
+<h2 id="calc-guide-heading">How to read your result</h2>
+<ul>
+<li><strong>Steps and years of experience:</strong> Step 1 usually corresponds to a first-year teacher with zero years of prior credited service, though some districts start at Step 0 or skip numbers—always verify the row label on the district’s published PDF.</li>
+<li><strong>Lanes and graduate credits:</strong> Columns move from BA to BA+15/30, MA, MA+15/30/45 and doctorate. Districts differ on whether semester or quarter credits count and whether credits must be earned after degree conferral.</li>
+<li><strong>Daily rate and paychecks:</strong> Where the source lists contract work days, the calculator divides annual pay by those work days; actual paycheck schedules (10-month vs. 12-month pay) vary by district.</li>
+</ul>
+<p>New to teacher pay grids? Read our guides on <a href="/guides/how-to-read-a-teacher-salary-schedule">reading a salary schedule</a>, <a href="/guides/how-to-move-across-salary-lanes">moving across salary lanes</a> and <a href="/guides/teacher-contract-days-and-hours">contract days and daily rates</a>.</p>
+</section>`;
   }
   const key = keyOfDistrict(district);
   const page = districtPath(district.state.slug, district.slug);

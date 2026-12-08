@@ -201,5 +201,8 @@ monthly or annual amount, and the agency sets pay within the range. Units are sh
 state’s page, so compare hourly with hourly and monthly with monthly.</p>
 <p>Base rates do not include shift, weekend, charge or certification differentials, overtime or
 on-call pay, which contracts list separately and which can add substantially to earnings. The
-source contract governs; each page links to it.</p>`;
+source contract governs; each page links to it. See also our
+<a href="/guides/teacher-vs-nurse-and-federal-pay">comparison of teacher, nurse and federal pay</a>,
+<a href="/va-nurse-pay">VA nurse pay by facility</a> and the
+<a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> for hourly nurses.</p>`;
 }

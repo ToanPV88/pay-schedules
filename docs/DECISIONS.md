@@ -2325,5 +2325,18 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/src/views/layout.ts`, `content.ts`, `public/style.css`: bỏ link `/search` rỗng khỏi thanh menu trên cùng (route `/search` và ô tìm kiếm trên trang chủ/trang bang/404 vẫn giữ nguyên); mở rộng nội dung trang `/contact` rõ ràng hơn; bổ sung CSS cho `.guide-cards` và `.guide-chart`.
 - **Giữ nguyên:** Mọi URL trang học khu chính và dữ liệu D1 không đổi.
 
+## D-191: Nâng cấp trang phân tích, biểu đồ trang bang, công cụ, hub phụ, E-E-A-T trực tiếp và chặn outlier tự publish (Bước 3a)
+
+- **Ngày:** 2026-12-08. Chủ dự án duyệt làm tiếp Nhóm 1 và Nhóm 3 nối tiếp D-189/D-190 để tăng chiều sâu biên tập trên các trang còn mỏng, củng cố tín hiệu E-E-A-T và ngăn số liệu bất thường tự publish.
+- **Nội dung:**
+  - **Trang `/insights` (`apps/web/src/insights.ts`, `apps/web/src/views/insights.ts`):** bổ sung tính toán phân vị toàn quốc (`startDist`, `ma10Dist`, `maxDist`) và tỷ lệ học khu đạt `$100.000+`; gắn 3 biểu đồ SVG tĩnh (`distributionChart`, `barChart` top 10 bang khởi điểm, `careerSpreadChart` top 10 bang theo đỉnh bảng) cùng phân tích chi tiết và liên kết sang Guides.
+  - **Trang bang `/{state}` (`apps/web/src/views/guides.ts`):** gắn `distributionChart` vào `stateAnalysis()` cho mọi bang có ≥ 5 học khu có bảng, giúp ~50 trang bang có trực quan phân vị mà không thêm JS.
+  - **Trang so sánh cặp `/compare/:pair` (`apps/web/src/views/pair.ts`, `apps/web/src/index.ts`):** nhận thêm 2 bảng `Schedule` đã tải sẵn (0 truy vấn DB mới), bổ sung biểu đồ `careerSpreadChart`, tính chênh lệch lương tích lũy 5 năm và 10 năm dọc cột đầu vào và so sánh số ngày hợp đồng khi hai bảng có ghi rõ.
+  - **Trang công cụ & hub phụ (`tools.ts`, `extra-rankings.ts`, `federal.ts`, `nurses.ts`, `contracts-hub.ts`):** bổ sung khối hướng dẫn đọc thực tế và liên kết chéo sang Guides trên `/compare`, `/calculator`, `/coaching-stipends`, `/substitute-teacher-pay`, `/federal-pay`, `/va-nurse-pay`, `/nurse-pay` và `/teacher-contracts`.
+  - **Tăng tín hiệu E-E-A-T (`apps/web/src/views/content.ts`, `apps/web/src/index.ts`):** hiển thị số liệu độ phủ thực tế và ngày cập nhật mới nhất từ D1 (`getCoverage`, `listRecentDistricts(db, 1)`) trên `/about` và `/methodology`, bổ sung mục chuẩn biên tập/quản trị dữ liệu và JSON-LD `AboutPage`/`Organization` kèm `publishingPrinciples`, `correctionsPolicy`, `contactPoint`.
+  - **Chặn outlier trong pipeline (`pipeline/src/pay_pipeline/schedules/validate.py`):** hạ trần tự động publish lương năm từ `$300.000` xuống `$250.000` và thêm ngưỡng `MAX_ANNUAL_SPREAD_RATIO = 4.0` (đẩy bảng có `max / min > 4×` vào `review_queue` kiểm tay trước khi publish).
+- **Giữ nguyên:** Mọi URL trang học khu chính và dữ liệu D1 hiện có không đổi.
+
+
 
 

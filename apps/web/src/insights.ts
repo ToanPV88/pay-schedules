@@ -3,6 +3,7 @@
  * thống kê của các học khu site đã có, không phải mẫu đại diện của cả nước; trang ghi rõ điều này.
  */
 import type { SummaryChange, SummaryEntry } from "@pay-schedules/db";
+import { type Distribution, distribution, SIX_FIGURES_CENTS } from "./guides";
 
 /** Bang cần ít nhất chừng này học khu có số mới hiện trong bảng theo bang. */
 export const MIN_STATE_DISTRICTS = 5;
@@ -45,6 +46,13 @@ export interface Insights {
   medianStartCents: number | null;
   medianMa10Cents: number | null;
   medianMaxCents: number | null;
+  /** Phân bố phân vị toàn site cho ba mốc lương (D-191). */
+  startDist: Distribution | null;
+  ma10Dist: Distribution | null;
+  maxDist: Distribution | null;
+  /** Số học khu đạt từ $100.000 trở lên ở đỉnh bảng và tổng số học khu có mốc đỉnh bảng. */
+  sixFigureDistricts: number;
+  sixFigureBase: number;
   /** Trung vị của (mức tối đa ÷ lương khởi điểm) từng học khu. */
   careerMultiple: number | null;
   states: StateInsight[];
@@ -76,6 +84,11 @@ export function computeInsights(entries: SummaryEntry[], changes: SummaryChange[
   }
   const commonYear =
     [...years.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0]?.[0] ?? null;
+
+  const startVals = present(withData.map((e) => e.startBaCents));
+  const ma10Vals = present(withData.map((e) => e.maStep10Cents));
+  const maxVals = present(withData.map((e) => e.maxSalaryCents));
+  const sixFigureDistricts = maxVals.filter((v) => v >= SIX_FIGURES_CENTS).length;
 
   const multiples = withData
     .filter((e) => (e.startBaCents ?? 0) > 0 && (e.maxSalaryCents ?? 0) > 0)
@@ -123,9 +136,14 @@ export function computeInsights(entries: SummaryEntry[], changes: SummaryChange[
   return {
     districts: withData.length,
     commonYear,
-    medianStartCents: median(present(withData.map((e) => e.startBaCents))),
-    medianMa10Cents: median(present(withData.map((e) => e.maStep10Cents))),
-    medianMaxCents: median(present(withData.map((e) => e.maxSalaryCents))),
+    medianStartCents: median(startVals),
+    medianMa10Cents: median(ma10Vals),
+    medianMaxCents: median(maxVals),
+    startDist: distribution(startVals),
+    ma10Dist: distribution(ma10Vals),
+    maxDist: distribution(maxVals),
+    sixFigureDistricts,
+    sixFigureBase: maxVals.length,
     careerMultiple: median(multiples),
     states,
     compared: startPairs.length,
