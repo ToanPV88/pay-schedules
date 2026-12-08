@@ -4,9 +4,11 @@
  * tắt sinh từ số liệu.
  */
 import type { Schedule, SummaryEntry } from "@pay-schedules/db";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
 import { formatCents, schoolYearLabel } from "../format";
+import { pairPath } from "../pairs";
 import { type Milestone, ordinal, rankOf } from "../ranks";
+import { jsonForScript } from "./faq";
 import { careerSpreadChart } from "./guide-chart";
 import { guidePath } from "./guide-helpers";
 import type { Html } from "./layout";
@@ -216,4 +218,81 @@ ${chart}
 ${schedules ? multiYearAnalysis(a, b, schedules[0], schedules[1]) : html``}
 <p class="muted">From each district’s latest published schedule. Starting pay is the bachelor’s column at step 1; the master’s figure is step 10. See each district page for the full table and source document.</p>
 </section>`;
+}
+
+/** Câu hỏi thường gặp (visible + JSON-LD FAQPage & BreadcrumbList) cho trang /compare/<a>-vs-<b> (D-198). */
+export function pairFaqSection(origin: string | undefined, a: SummaryEntry, b: SummaryEntry): Html {
+  const faqs: { question: string; answer: string }[] = [];
+  if (a.startBaCents !== null && b.startBaCents !== null) {
+    const diff = a.startBaCents - b.startBaCents;
+    const answer =
+      Math.abs(diff) < 100
+        ? `Both districts publish nearly identical starting teacher pay for a bachelor’s degree at step 1: ${formatCents(a.startBaCents)} in ${a.name} (${schoolYearLabel(a.schoolYear)}) and ${formatCents(b.startBaCents)} in ${b.name} (${schoolYearLabel(b.schoolYear)}).`
+        : `${diff > 0 ? a.name : b.name} pays ${formatCents(Math.abs(diff))} more in starting teacher pay (BA, step 1): ${formatCents(a.startBaCents)} in ${a.name} (${schoolYearLabel(a.schoolYear)}) compared with ${formatCents(b.startBaCents)} in ${b.name} (${schoolYearLabel(b.schoolYear)}).`;
+    faqs.push({
+      question: `Which pays higher starting teacher salary: ${a.name} or ${b.name}?`,
+      answer,
+    });
+  }
+  if (a.maxSalaryCents !== null && b.maxSalaryCents !== null) {
+    const diff = a.maxSalaryCents - b.maxSalaryCents;
+    const answer =
+      Math.abs(diff) < 100
+        ? `Both districts reach roughly the same top of scale: ${formatCents(a.maxSalaryCents)} in ${a.name} and ${formatCents(b.maxSalaryCents)} in ${b.name}.`
+        : `${diff > 0 ? a.name : b.name} reaches a higher top-of-scale salary by ${formatCents(Math.abs(diff))}: ${formatCents(a.maxSalaryCents)} in ${a.name} versus ${formatCents(b.maxSalaryCents)} in ${b.name}.`;
+    faqs.push({
+      question: `Which district has a higher top teacher salary: ${a.name} or ${b.name}?`,
+      answer,
+    });
+  }
+  if (a.maStep10Cents !== null && b.maStep10Cents !== null) {
+    const diff = a.maStep10Cents - b.maStep10Cents;
+    const answer =
+      Math.abs(diff) < 100
+        ? `At the master’s degree column, step 10, both districts are about the same: ${formatCents(a.maStep10Cents)} in ${a.name} and ${formatCents(b.maStep10Cents)} in ${b.name}.`
+        : `At a master’s degree, step 10, ${diff > 0 ? a.name : b.name} pays ${formatCents(Math.abs(diff))} more: ${formatCents(a.maStep10Cents)} in ${a.name} compared with ${formatCents(b.maStep10Cents)} in ${b.name}.`;
+    faqs.push({
+      question: `How does mid-career pay (master’s, step 10) compare between ${a.name} and ${b.name}?`,
+      answer,
+    });
+  }
+
+  let ld = html``;
+  if (origin) {
+    const graph: Record<string, unknown>[] = [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: "Compare", item: `${origin}/compare` },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: `${a.name} vs ${b.name}`,
+            item: `${origin}${pairPath(a, b)}`,
+          },
+        ],
+      },
+    ];
+    if (faqs.length > 0) {
+      graph.push({
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      });
+    }
+    ld = html`<script type="application/ld+json">${raw(jsonForScript({ "@context": "https://schema.org", "@graph": graph }))}</script>`;
+  }
+
+  if (faqs.length === 0) {
+    return ld;
+  }
+  const items = faqs.map((f) => html`<dt>${f.question}</dt><dd>${f.answer}</dd>`);
+  return html`<section aria-labelledby="pair-faq-heading">
+<h2 id="pair-faq-heading">Questions people ask</h2>
+<dl class="faq">${items}</dl>
+</section>${ld}`;
 }

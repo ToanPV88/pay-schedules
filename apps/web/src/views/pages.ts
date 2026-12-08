@@ -15,10 +15,11 @@ import { html, raw } from "hono/html";
 import { SITE_NAME } from "../env";
 import { formatCents, plural, schoolYearLabel } from "../format";
 import { jsonForScript } from "./faq";
-import { featuredGuides, GUIDES, GUIDES_PATH, guidePath } from "./guides";
+import { featuredGuides, GUIDES, GUIDES_PATH, guideBySlug, guidePath } from "./guides";
 import { breadcrumbs, type Html } from "./layout";
 import { coverageLine, payOverview, recentList } from "./overview";
 import { benchmarkRow, districtPath, hitList, moneyCell, searchForm } from "./parts";
+import { rankingPath } from "./rankings";
 import { stateMap } from "./statemap";
 
 // ---------------------------------------------------------------- trang chủ
@@ -229,10 +230,39 @@ export interface StatePageData {
   topMax?: DistrictListItem[];
   /** Đoạn phân tích của bang (D-175); rỗng khi bang ít học khu. */
   analysis?: Html;
+  /** Gốc URL cho JSON-LD BreadcrumbList và FAQPage của trang bang (D-198). */
+  origin?: string;
   sort: DistrictSort;
   dir: SortDirection;
   /** Trang hiện tại, đếm từ 1. */
   page: number;
+}
+
+/** Meta description giàu số liệu trực tiếp cho trang bang (D-198). */
+export function stateMetaDescription(
+  state: State,
+  pay: PayOverview,
+  totals: { districts: number; withSchedule: number },
+): string {
+  const parts: string[] = [];
+  if (totals.withSchedule > 0) {
+    parts.push(
+      `Compare ${totals.withSchedule.toLocaleString("en-US")} ${state.name} public school teacher salary schedules`,
+    );
+  } else {
+    parts.push(`Teacher salary schedules for public school districts in ${state.name}`);
+  }
+  const nums: string[] = [];
+  if (pay.start.cents !== null) {
+    nums.push(`median starting pay ${formatCents(pay.start.cents)}`);
+  }
+  if (pay.max.cents !== null) {
+    nums.push(`median top of scale ${formatCents(pay.max.cents)}`);
+  }
+  if (nums.length > 0) {
+    return `${parts[0]}: ${nums.join(", ")}. Sortable by starting, master’s and maximum pay.`;
+  }
+  return `${parts[0]}, sortable by starting, master’s and maximum salary with source PDF links.`;
 }
 
 /** Đường dẫn trang bang với cách sắp xếp và số trang; tham số mặc định thì bỏ khỏi URL. */
@@ -322,16 +352,111 @@ export function stateTopLists(
   }
   const blocks: Html[] = [];
   if (start) {
-    blocks.push(html`<div><h3>Highest starting salary (BA, step 1)</h3>${start}</div>`);
+    blocks.push(
+      html`<div><h3>Highest starting salary (BA, step 1)</h3>${start}<p><a href="${rankingPath("start", state.slug)}">Full ${state.name} starting-pay ranking</a></p></div>`,
+    );
   }
   if (max) {
-    blocks.push(html`<div><h3>Highest top of the scale</h3>${max}</div>`);
+    blocks.push(
+      html`<div><h3>Highest top of the scale</h3>${max}<p><a href="${rankingPath("max", state.slug)}">Full ${state.name} top-of-scale ranking</a></p></div>`,
+    );
   }
   return html`<section aria-labelledby="top-heading">
 <h2 id="top-heading">Highest-paying districts in ${state.name}</h2>
 <div class="top-lists">${blocks}</div>
 <p class="muted">From each district’s latest published teacher schedule. Districts without that figure are not ranked; amounts are not adjusted for cost of living.</p>
 </section>`;
+}
+
+/** Câu hỏi thường gặp (visible + JSON-LD BreadcrumbList & FAQPage) cho trang bang (D-198). */
+function stateFaqSection(
+  state: State,
+  pay: PayOverview,
+  totals: { districts: number; withSchedule: number },
+  topStart: DistrictListItem[],
+  topMax: DistrictListItem[],
+  origin: string | undefined,
+): Html {
+  const faqs: { question: string; answer: string }[] = [];
+  if (pay.start.cents !== null) {
+    faqs.push({
+      question: `What is the median starting teacher salary in ${state.name}?`,
+      answer: `Across published ${state.name} teacher salary schedules on this site, the median starting salary for a teacher with a bachelor’s degree at step 1 is ${formatCents(pay.start.cents)} per year.`,
+    });
+  }
+  if (pay.max.cents !== null) {
+    const ma10 =
+      pay.maStep10.cents !== null
+        ? ` The median salary for a teacher with a master’s degree at step 10 is ${formatCents(pay.maStep10.cents)}.`
+        : "";
+    faqs.push({
+      question: `What is the median top teacher salary in ${state.name}?`,
+      answer: `The median top-of-scale salary across published ${state.name} school district schedules is ${formatCents(pay.max.cents)} per year.${ma10}`,
+    });
+  }
+  const bestStart = topStart.find((d) => d.summary?.startBaCents != null);
+  const bestMax = topMax.find((d) => d.summary?.maxSalaryCents != null);
+  if (bestStart?.summary?.startBaCents || bestMax?.summary?.maxSalaryCents) {
+    const bits: string[] = [];
+    if (bestStart?.summary?.startBaCents) {
+      bits.push(
+        `${bestStart.name} leads in starting pay at ${formatCents(bestStart.summary.startBaCents)} (BA, step 1)`,
+      );
+    }
+    if (bestMax?.summary?.maxSalaryCents) {
+      bits.push(
+        `${bestMax.name} leads at the top of the schedule at ${formatCents(bestMax.summary.maxSalaryCents)}`,
+      );
+    }
+    faqs.push({
+      question: `Which school district pays teachers the most in ${state.name}?`,
+      answer: `Among ${state.name} districts with published annual salary schedules on this site, ${bits.join(", and ")}. Figures come directly from each district’s latest source document and are not adjusted for cost of living.`,
+    });
+  }
+  if (totals.withSchedule > 0) {
+    faqs.push({
+      question: `How many ${state.name} school district salary schedules are listed here?`,
+      answer: `${totals.withSchedule.toLocaleString("en-US")} of ${totals.districts.toLocaleString("en-US")} public school districts in ${state.name} currently have a published salary schedule on this site, each linking back to its official source document.`,
+    });
+  }
+
+  let ld = html``;
+  if (origin) {
+    const graph: Record<string, unknown>[] = [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: state.name, item: `${origin}/${state.slug}` },
+        ],
+      },
+    ];
+    if (faqs.length > 0) {
+      graph.push({
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      });
+    }
+    ld = html`<script type="application/ld+json">${raw(jsonForScript({ "@context": "https://schema.org", "@graph": graph }))}</script>`;
+  }
+
+  if (faqs.length === 0) {
+    return ld;
+  }
+  const stateGuide = guideBySlug(`${state.slug}-teacher-salary-guide`);
+  const guideNote = stateGuide
+    ? html`<p>Want deeper context on bargaining, pensions and step progression? Read our <a href="${guidePath(stateGuide.slug)}">${state.name} teacher salary guide</a>.</p>`
+    : html``;
+  const items = faqs.map((f) => html`<dt>${f.question}</dt><dd>${f.answer}</dd>`);
+  return html`<section aria-labelledby="state-faq-heading">
+<h2 id="state-faq-heading">${state.name} teacher pay FAQ</h2>
+<dl class="faq">${items}</dl>
+${guideNote}
+</section>${ld}`;
 }
 
 export function statePage(data: StatePageData): Html {
@@ -425,7 +550,8 @@ ${listHeading}
 ${table}
 ${pagination}
 ${missingNote}
-${recent}`;
+${recent}
+${stateFaqSection(state, data.pay, totals, data.topStart ?? [], data.topMax ?? [], data.origin)}`;
 }
 
 // ---------------------------------------------------------------- tìm kiếm
