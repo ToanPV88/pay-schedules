@@ -26,7 +26,7 @@ const federalGsGuide: Guide = {
   body: (d) => {
     const ex = d.extra;
     const gsSnapshot =
-      ex && ex.gsYear && ex.gsBaseLowCents && ex.gsBaseHighCents
+      ex?.gsYear && ex.gsBaseLowCents && ex.gsBaseHighCents
         ? html`<dl class="stats">
 <div><dt>Latest GS table year</dt><dd>${ex.gsYear}</dd></div>
 <div><dt>GS base table range</dt><dd>${dollars(ex.gsBaseLowCents)} – ${dollars(ex.gsBaseHighCents)}</dd></div>

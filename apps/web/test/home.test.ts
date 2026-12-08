@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { resetMenuCache } from "../src/index";
-import { db, page, reset, seed } from "./helpers";
+import { db, page, request, reset, seed } from "./helpers";
 
 beforeEach(async () => {
   await reset();
@@ -115,5 +115,45 @@ describe("trang chủ và trang bang", () => {
     expect(compare).toContain('id="compare-guide-heading"');
     const calc = await page("/calculator");
     expect(calc).toContain('id="calc-guide-heading"');
+  });
+
+  it("trang chủ có JSON-LD Organization + WebSite; /llms.txt, /.well-known/security.txt và mô tả pay scale hoạt động (D-193)", async () => {
+    await seed();
+    const home = await page("/", {
+      INSIGHTS_ENABLED: "true",
+      CONTACT_EMAIL: "contact@example.invalid",
+    });
+    expect(home).toContain('"@type":"Organization"');
+    expect(home).toContain('"@type":"WebSite"');
+    expect(home).toContain('"@type":"SearchAction"');
+    expect(home).toContain("contact@example.invalid");
+
+    const llmsRes = await request("/llms.txt", {}, { INSIGHTS_ENABLED: "true" });
+    expect(llmsRes.status).toBe(200);
+    expect(llmsRes.headers.get("content-type")).toContain("text/plain");
+    const llms = await llmsRes.text();
+    expect(llms).toContain("# Pay Schedules");
+    expect(llms).toContain("https://example.invalid/insights");
+    expect(llms).toContain("https://example.invalid/guides/florida-teacher-salary-guide");
+    expect(llms).toContain("https://example.invalid/guides/federal-gs-locality-pay-guide");
+
+    const secRes = await request(
+      "/.well-known/security.txt",
+      {},
+      { CONTACT_EMAIL: "contact@example.invalid" },
+    );
+    expect(secRes.status).toBe(200);
+    const sec = await secRes.text();
+    expect(sec).toContain("Contact: mailto:contact@example.invalid");
+    expect(sec).toContain("Canonical: https://example.invalid/.well-known/security.txt");
+    expect(sec).toContain("Expires: ");
+
+    const secRedir = await request("/security.txt", { redirect: "manual" });
+    expect(secRedir.status).toBe(301);
+    expect(secRedir.headers.get("Location")).toBe("/.well-known/security.txt");
+
+    const district = await page("/test-state/test-valley-unified");
+    expect(district).toContain("teacher salary schedule and pay scale for 2025–26");
+    expect(district).toContain('"Test Valley Unified School District pay scale"');
   });
 });

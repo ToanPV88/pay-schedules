@@ -11,8 +11,10 @@ import type {
   State,
   StateCount,
 } from "@pay-schedules/db";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
+import { SITE_NAME } from "../env";
 import { formatCents, plural, schoolYearLabel } from "../format";
+import { jsonForScript } from "./faq";
 import { featuredGuides, GUIDES, GUIDES_PATH, guidePath } from "./guides";
 import { breadcrumbs, type Html } from "./layout";
 import { coverageLine, payOverview, recentList } from "./overview";
@@ -41,10 +43,62 @@ export interface HomePageData {
   largest?: LargeDistrict[];
   /** Hiển thị liên kết tới trang /insights khi INSIGHTS_ENABLED bật (D-190). */
   insightsEnabled?: boolean;
+  /** Gốc URL và email liên hệ cho JSON-LD Organization + WebSite trên trang chủ (D-193). */
+  origin?: string;
+  contactEmail?: string | null;
 }
 
 export const HOME_RECENT = 8;
 export const HOME_LARGEST = 10;
+
+function homeJsonLd(origin: string | undefined, contactEmail: string | null | undefined): Html {
+  if (!origin) {
+    return html``;
+  }
+  const orgId = `${origin}/#organization`;
+  const org: Record<string, unknown> = {
+    "@type": "Organization",
+    "@id": orgId,
+    name: SITE_NAME,
+    url: `${origin}/`,
+    logo: {
+      "@type": "ImageObject",
+      url: `${origin}/icon-512.png`,
+      width: 512,
+      height: 512,
+    },
+    publishingPrinciples: `${origin}/editorial-policy`,
+    correctionsPolicy: `${origin}/editorial-policy#corrections`,
+  };
+  if (contactEmail) {
+    org.email = contactEmail;
+    org.contactPoint = {
+      "@type": "ContactPoint",
+      contactType: "editorial and data corrections",
+      email: contactEmail,
+      url: `${origin}/contact`,
+    };
+  }
+  const ld = jsonForScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      org,
+      {
+        "@type": "WebSite",
+        "@id": `${origin}/#website`,
+        name: SITE_NAME,
+        url: `${origin}/`,
+        publisher: { "@id": orgId },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${origin}/search?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  });
+  return html`<script type="application/ld+json">${raw(ld)}</script>`;
+}
 
 /** Bảng mẫu ở trang chủ: ba mốc lương của các học khu lớn nhất, cùng cột với bảng của trang bang. */
 export function largestTable(items: LargeDistrict[]): Html {
@@ -152,7 +206,8 @@ ${stateList}
 <p>Most districts pay teachers from a grid. Each row is a <strong>step</strong>, which usually tracks years of credited experience. Each column is a <strong>lane</strong>, which tracks education, such as a bachelor’s degree (BA), a master’s degree (MA) or a master’s degree plus 30 graduate credits (MA+30).</p>
 <p>Your salary is the cell where your step and your lane meet. Districts differ in how they credit experience from other employers and in which credits count toward a lane, so the district’s own document is the authority. For full walkthroughs, see our guides on <a href="${guidePath("how-to-read-a-teacher-salary-schedule")}">reading a salary schedule</a>, <a href="${guidePath("how-to-move-across-salary-lanes")}">moving across lanes</a> and <a href="${guidePath("comparing-teacher-job-offers")}">comparing job offers</a>.</p>
 <p>Every table on this site links to the document it came from. See <a href="/methodology">how the data is collected and checked</a> and read our <a href="/editorial-policy">editorial policy</a>.</p>
-</section>`;
+</section>
+${homeJsonLd(data.origin, data.contactEmail)}`;
 }
 
 // ---------------------------------------------------------------- trang bang
