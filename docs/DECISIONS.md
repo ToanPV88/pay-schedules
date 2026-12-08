@@ -2364,3 +2364,8 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 
 
 
+
+## D-194 (2026-12-08): Gỡ bảng Cicero SD 99 (IL, 1710200)
+
+- **Lỗi:** bộ đọc `pdfplumber-words@20`/`layout-text@20` đọc dấu `$` của trang scan thành số `3` (PDF ghi $63,880, site hiện $363,880; thêm các ô $355,590, $363,568, $363,640). Bảng còn thiếu bậc, nhãn cột sai và là năm 2022-23.
+- **Xử lý:** gỡ theo URL tài liệu (`pipeline/sources/unpublish-20261208.txt`, workflow `unpublish.yml`).
