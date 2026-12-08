@@ -2337,6 +2337,18 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - **Chặn outlier trong pipeline (`pipeline/src/pay_pipeline/schedules/validate.py`):** hạ trần tự động publish lương năm từ `$300.000` xuống `$250.000` và thêm ngưỡng `MAX_ANNUAL_SPREAD_RATIO = 4.0` (đẩy bảng có `max / min > 4×` vào `review_queue` kiểm tay trước khi publish).
 - **Giữ nguyên:** Mọi URL trang học khu chính và dữ liệu D1 hiện có không đổi.
 
+## D-192: Mở rộng mục Guides từ 20 lên 32 bài chuyên sâu (+10 bang trọng điểm và 2 bài Federal GS & Nurse Pay) (Bước 3b)
+
+- **Ngày:** 2026-12-08. Chủ dự án duyệt làm tiếp Nhóm 2 nối tiếp D-190/D-191 để tăng độ phủ nội dung biên tập nguyên bản ở các bang có lượng tìm kiếm lớn và hai ngách quanh năm (công chức liên bang GS, lương y tá).
+- **Nội dung:**
+  - `apps/web/src/views/guides-states.ts`, `guides-states-east.ts`, `guides-states-more.ts`: tái sử dụng `buildStateGuide` (số liệu phân vị, biểu đồ SVG, top học khu lớn nhất và cao nhất tính trực tiếp từ D1) để mở rộng từ 5 lên **15 bài hướng dẫn bang**: thêm Florida, Pennsylvania, New Jersey, Massachusetts, Virginia, Illinois, North Carolina, Georgia, Michigan và Colorado. `stateAnalysis()` tự động gắn liên kết chéo hai chiều từ trang bang `/{state}` sang bài hướng dẫn của bang đó.
+  - `apps/web/src/views/guides-public.ts`: viết mới 2 bài chuyên sâu cho mảng công lập ngoài giáo viên:
+    - `federal-gs-locality-pay-guide`: cấu trúc GS-1 → GS-15, lịch lên bậc 1–2–3 năm (18 năm), quy tắc thăng hạng 2 bậc, vùng locality OPM, trần EX-IV, FERS/TSP và số liệu trực tiếp từ OPM trong D1.
+    - `nurse-pay-scales-union-and-va-guide`: hướng dẫn đọc và so sánh 3 hệ thống lương y tá công lập/công đoàn (hợp đồng bệnh viện theo giờ × bậc, lịch Title 38 theo cơ sở VA và bảng lương công chức bang), chênh lệch 0,9 FTE vs 1,0 FTE, phụ cấp ca/chứng chỉ và số liệu D1 trực tiếp.
+  - `apps/web/src/views/guides.ts`, `guide-helpers.ts`, `federal.ts`, `nurses.ts`: lắp đủ 32 bài vào mục lục `/guides` và `/sitemap-pages.xml`, đăng ký 2 bài mới vào `EXTRA_DATA_SLUGS`, và gắn liên kết chéo từ `/federal-pay`, `/va-nurse-pay` và `/nurse-pay` sang 2 bài hướng dẫn tương ứng.
+- **Giữ nguyên:** Không bịa số liệu học khu hay lương; mọi URL trang học khu chính và dữ liệu D1 giữ nguyên.
+
+
 
 
 

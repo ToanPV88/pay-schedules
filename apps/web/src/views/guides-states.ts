@@ -22,7 +22,7 @@ import {
 } from "./guide-helpers";
 import type { Html } from "./layout";
 
-interface StateGuideConfig {
+export interface StateGuideConfig {
   code: string;
   slug: string;
   stateSlug: string;
@@ -163,7 +163,7 @@ ${
 }`;
 }
 
-function buildStateGuide(cfg: StateGuideConfig): Guide {
+export function buildStateGuide(cfg: StateGuideConfig): Guide {
   return {
     slug: cfg.slug,
     category: "states",

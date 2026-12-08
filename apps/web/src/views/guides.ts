@@ -25,7 +25,10 @@ import {
 import { BASICS_GUIDES } from "./guides-basics";
 import { BENCHMARK_GUIDES } from "./guides-benchmarks";
 import { CAREER_GUIDES } from "./guides-career";
+import { PUBLIC_SECTOR_GUIDES } from "./guides-public";
 import { STATE_GUIDES } from "./guides-states";
+import { EAST_STATE_GUIDES } from "./guides-states-east";
+import { MORE_STATE_GUIDES } from "./guides-states-more";
 import { breadcrumbs, type Html } from "./layout";
 
 export { GUIDE_CATEGORIES, GUIDES_PATH, type Guide, guidePath };
@@ -34,7 +37,10 @@ export const GUIDES: Guide[] = [
   ...BASICS_GUIDES,
   ...BENCHMARK_GUIDES,
   ...CAREER_GUIDES,
+  ...PUBLIC_SECTOR_GUIDES,
   ...STATE_GUIDES,
+  ...EAST_STATE_GUIDES,
+  ...MORE_STATE_GUIDES,
 ];
 
 /** Sáu bài tiêu biểu hiển thị trên trang chủ (D-190). */
@@ -61,6 +67,8 @@ const EXTRA_DATA_SLUGS = new Set([
   "teacher-stipends-longevity-extra-duty-pay",
   "substitute-teacher-pay-explained",
   "teacher-vs-nurse-and-federal-pay",
+  "federal-gs-locality-pay-guide",
+  "nurse-pay-scales-union-and-va-guide",
 ]);
 
 export function guideNeedsExtraData(slug: string): boolean {
