@@ -2444,3 +2444,15 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/src/views/extra-rankings.ts` & `index.ts`: bổ sung biểu đồ cột SVG `barChart` Top 10, JSON-LD `BreadcrumbList` + `ItemList`, liên kết ngược về trang bang/bài hướng dẫn, và hàm tạo `<meta description>` gắn trung vị trực tiếp cho `/coaching-stipends*` và `/substitute-teacher-pay*`.
   - `apps/web/src/views/federal.ts`, `nurses.ts`, `state-nurses.ts` & `index.ts`: bổ sung JSON-LD `BreadcrumbList` + `Dataset`/`ItemList` và liên kết chéo sang hai bài hướng dẫn chuyên sâu (`federal-gs-locality-pay-guide`, `nurse-pay-scales-union-and-va-guide`) trên `/federal-pay*`, `/va-nurse-pay*`, `/nurse-pay*` và `/nurse-pay/state-government*`.
 - **Giữ nguyên:** Không đổi URL, không thêm truy vấn SQL mới, mọi số liệu đọc trực tiếp từ D1.
+
+## D-201: Đợt 3 SEO — Mở rộng mục Guides từ 32 lên 48 bài (+16 bang có độ phủ D1 cao nhất, phủ 31 bang)
+
+- **Ngày:** 2026-12-08. Sau khi kiểm tra trực tiếp độ phủ 4.783 học khu đã publish trên `payschedules.org`, phát hiện 16 bang có số lượng học khu rất lớn (~1.580+ học khu, nhiều bang phủ 92%–100% như Oklahoma 506, Kentucky 171, Connecticut 163, West Virginia 55, Maryland 22/24) nhưng chưa có bài hướng dẫn chuyên sâu để hứng từ khóa `"<bang> teacher salary"` và làm đỉnh silo liên kết nội bộ.
+- **Nội dung triển khai:**
+  - `apps/web/src/views/guides-states-midwest.ts`: thêm 6 bài cho **Oklahoma, Missouri, Kansas, Indiana, Iowa, Minnesota**.
+  - `apps/web/src/views/guides-states-south.ts`: thêm 6 bài cho **Kentucky, Arkansas, Alabama, West Virginia, South Carolina, Tennessee**.
+  - `apps/web/src/views/guides-states-west-ne.ts`: thêm 4 bài cho **Connecticut, Maryland, Oregon, Arizona**.
+  - Mỗi bài dùng `buildStateGuide` (tự động tính thống kê trung vị, phân vị, biểu đồ SVG phân bố/so sánh bang và top 15 học khu từ D1; không bịa số liệu), đạt ≥ 550 từ tiếng Anh thuần về thể chế thật của từng bang (luật lương tối thiểu, cơ chế đàm phán, hệ thống hưu trí & bảo hiểm).
+  - `apps/web/src/views/guides.ts`, `guide-helpers.ts`, `apps/web/test/guides.test.ts`: ghép đủ 48 bài (tự động xuất hiện trong `/guides`, `/sitemap-pages.xml`, `/llms.txt`, trang bang `/:state`, trang xếp hạng `/rankings/*/:state` và các trang học khu thuộc 16 bang mới).
+- **Giữ nguyên:** Mọi số liệu đọc từ D1, không tạo dữ liệu giả, không đổi URL cũ.
+
