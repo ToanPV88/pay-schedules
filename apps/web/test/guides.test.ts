@@ -92,11 +92,43 @@ describe("Guides (D-173)", () => {
     expect(String(stateAnalysis({ code: "BB", slug: "bb", name: "B" }, small, all))).toBe("");
   });
 
-  it("dữ liệu rỗng: không lỗi, mọi bài vẫn render", () => {
+  it("dữ liệu rỗng: không lỗi, mọi bài vẫn render đủ sâu và có About these numbers (D-190)", () => {
     const d = computeGuideData([], []);
+    expect(GUIDES.length).toBeGreaterThanOrEqual(20);
+    const slugs = new Set(GUIDES.map((g) => g.slug));
+    expect(slugs.size).toBe(GUIDES.length);
     for (const g of GUIDES) {
-      expect(String(g.body(d))).toContain("About these numbers");
+      const rendered = String(g.body(d));
+      expect(rendered, g.slug).toContain("About these numbers");
+      const plainWords = rendered
+        .replace(/<[^>]+>/g, " ")
+        .trim()
+        .split(/\s+/).length;
+      expect(plainWords, `${g.slug} (${plainWords} words)`).toBeGreaterThanOrEqual(500);
+      for (const rel of g.related) {
+        expect(slugs.has(rel), `${g.slug} -> ${rel}`).toBe(true);
+      }
     }
+  });
+
+  it("biểu đồ SVG tĩnh và chi tiết từng bang render sạch khi đủ dữ liệu (D-190)", () => {
+    const ca = [1, 2, 3, 4, 5, 6].map((i) =>
+      entry(i, "CA", 5_800_000 + i * 150_000, 10_500_000 + i * 200_000, i * 2000),
+    );
+    const tx = [7, 8, 9, 10, 11].map((i) =>
+      entry(i, "TX", 5_200_000 + i * 50_000, 7_200_000 + i * 100_000, i * 1500),
+    );
+    const d = computeGuideData([...ca, ...tx], []);
+    expect(d.stateDetails.get("CA")?.districts).toBe(6);
+    expect(d.stateDetails.get("TX")?.districts).toBe(5);
+    const caGuide = GUIDES.find((g) => g.slug === "california-teacher-salary-guide");
+    expect(caGuide).toBeDefined();
+    const caHtml = String(caGuide?.body(d) ?? "");
+    expect(caHtml).toContain('class="guide-chart"');
+    expect(caHtml).toContain("<svg");
+    expect(caHtml).toContain("Test District 6");
+    const byState = GUIDES.find((g) => g.slug === "teacher-salary-by-state");
+    expect(String(byState?.body(d) ?? "")).toContain("state-career-spread-title");
   });
 
   describe("trang", () => {
@@ -105,25 +137,35 @@ describe("Guides (D-173)", () => {
       await seed();
     });
 
-    it("mục lục và từng bài có số, byline, JSON-LD; slug lạ 404; sitemap có bài", async () => {
+    it("mục lục phân nhóm và từng bài có số, byline, JSON-LD kèm publishingPrinciples; slug lạ 404; sitemap có đủ bài", async () => {
       const index = await page("/guides");
+      expect(index).toContain('id="cat-basics"');
+      expect(index).toContain('id="cat-benchmarks"');
+      expect(index).toContain('id="cat-career"');
+      expect(index).toContain('id="cat-states"');
       for (const g of GUIDES) {
-        expect(index).toContain(`href="${guidePath(g.slug)}"`);
+        expect(index, g.slug).toContain(`href="${guidePath(g.slug)}"`);
       }
       for (const g of GUIDES) {
         const html = await page(guidePath(g.slug), { INDEXABLE: "true" });
-        expect(html).toContain("editorial team");
-        expect(html).toContain('"@type":"Article"');
-        expect(html).not.toContain("noindex");
+        expect(html, g.slug).toContain("editorial team");
+        expect(html, g.slug).toContain('"@type":"Article"');
+        expect(html, g.slug).toContain(
+          '"publishingPrinciples":"https://example.invalid/editorial-policy"',
+        );
+        expect(html, g.slug).not.toContain("noindex");
       }
       const start = await page("/guides/teacher-starting-salary");
       expect(start).toContain("$50,000");
+      expect(start).toContain('class="guide-chart"');
       expect((await request("/guides/nope")).status).toBe(404);
       const policy = await page("/editorial-policy");
       expect(policy).toContain("<h1>Editorial policy</h1>");
       expect(await page("/about")).toContain('href="/editorial-policy"');
       const sitemap = await (await request("/sitemap-pages.xml")).text();
-      expect(sitemap).toContain("/guides/how-to-read-a-teacher-salary-schedule");
+      for (const g of GUIDES) {
+        expect(sitemap, g.slug).toContain(`${guidePath(g.slug)}</loc>`);
+      }
     });
   });
 });

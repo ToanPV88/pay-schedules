@@ -195,16 +195,22 @@ const terms: ContentPage = {
 
 const contact: ContentPage = {
   title: "Contact",
-  description: `How to contact ${SITE_NAME}.`,
+  description: `How to report a data error, request a schedule update or removal, or reach the ${SITE_NAME} editorial team.`,
   noAds: true,
   body: (contactEmail) => {
     const email = contactEmail
-      ? html`<p>Email: <a href="mailto:${contactEmail}">${contactEmail}</a></p>`
-      : html`<p>A contact address will be listed here soon.</p>`;
-    return html`<h1>Contact</h1>
-<p class="lede">To report a wrong figure, use the “Report an error” button on the district page, so the report is linked to the right table.</p>
-<h2>School districts</h2>
-<p>If you represent a district and want a schedule corrected, updated or removed, contact us with the district name and a link to the current document. We handle these requests before any other work.</p>
+      ? html`<p>Direct email: <a href="mailto:${contactEmail}">${contactEmail}</a></p>`
+      : html`<p>A direct contact address will be listed here soon.</p>`;
+    return html`<h1>Contact ${SITE_NAME}</h1>
+<p class="lede">Questions, schedule corrections, district update requests and editorial feedback are welcome. Here is the fastest way to reach the right place.</p>
+<h2>Reporting a mistake in a salary table</h2>
+<p>If a number, lane label or school year on a district page looks different from the linked source document, use the <strong>“Report an error”</strong> button under the Source section of that district’s page. That links your note directly to the exact table so we can compare it with the source PDF and publish a corrected version without editing history in place.</p>
+<h2>School districts, unions and public agencies</h2>
+<p>If you represent a school district, teachers’ association, hospital bargaining unit or government agency and want a schedule updated, corrected or removed, email us with the employer name, state and a link to the current public document. We handle requests from employers, agencies and rights holders ahead of all other work.</p>
+<h2>Missing districts and new schedules</h2>
+<p>If a school district does not have a published schedule on this site yet, search for it and select <strong>“Request this district”</strong> on its page. We use those counts to prioritize which districts to collect next. If you already have a direct link to the public board-approved PDF, feel free to send it by email.</p>
+<h2>Research, reporting and editorial questions</h2>
+<p>Reporters, researchers and readers with questions about our <a href="/guides">guides</a>, <a href="/methodology">methodology</a> or <a href="/terms">reuse terms</a> can reach us directly by email.</p>
 ${email}`;
   },
 };

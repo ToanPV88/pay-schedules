@@ -13,6 +13,7 @@ import type {
 } from "@pay-schedules/db";
 import { html } from "hono/html";
 import { formatCents, plural, schoolYearLabel } from "../format";
+import { featuredGuides, GUIDES, GUIDES_PATH, guidePath } from "./guides";
 import { breadcrumbs, type Html } from "./layout";
 import { coverageLine, payOverview, recentList } from "./overview";
 import { benchmarkRow, districtPath, hitList, moneyCell, searchForm } from "./parts";
@@ -38,6 +39,8 @@ export interface HomePageData {
   recent: RecentDistrict[];
   /** Học khu đông học sinh nhất có số liệu: bảng mẫu ở trang chủ. */
   largest?: LargeDistrict[];
+  /** Hiển thị liên kết tới trang /insights khi INSIGHTS_ENABLED bật (D-190). */
+  insightsEnabled?: boolean;
 }
 
 export const HOME_RECENT = 8;
@@ -66,6 +69,27 @@ export function largestTable(items: LargeDistrict[]): Html {
 ${rows}</tbody>
 </table>
 </div>
+</section>`;
+}
+
+/** Khối bài hướng dẫn và phân tích nổi bật ở trang chủ (D-190). */
+function featuredGuidesSection(showInsights: boolean): Html {
+  const cards = featuredGuides().map(
+    (g) => html`<li>
+<a class="guide-card" href="${guidePath(g.slug)}">
+<strong>${g.title}</strong>
+<span class="muted">${g.summary}</span>
+</a>
+</li>`,
+  );
+  const insightsLink = showInsights
+    ? html` · <a href="/insights">Teacher pay insights &amp; raise trends</a>`
+    : html``;
+  return html`<section aria-labelledby="guides-heading">
+<h2 id="guides-heading">Teacher pay guides &amp; analysis</h2>
+<p>Plain-language guides written for this site, with benchmarks and charts computed directly from published district salary schedules.</p>
+<ul class="guide-cards">${cards}</ul>
+<p><a href="${GUIDES_PATH}">Browse all ${GUIDES.length} guides</a>${insightsLink}</p>
 </section>`;
 }
 
@@ -115,6 +139,7 @@ ${form}
 ${stats}
 </div>
 ${payOverview(data.pay, "across the site", true)}
+${featuredGuidesSection(Boolean(data.insightsEnabled))}
 ${largestTable(data.largest ?? [])}
 ${recent}
 <section aria-labelledby="states-heading">
@@ -125,8 +150,8 @@ ${stateList}
 <section aria-labelledby="reading-heading">
 <h2 id="reading-heading">How to read a salary schedule</h2>
 <p>Most districts pay teachers from a grid. Each row is a <strong>step</strong>, which usually tracks years of credited experience. Each column is a <strong>lane</strong>, which tracks education, such as a bachelor’s degree (BA), a master’s degree (MA) or a master’s degree plus 30 graduate credits (MA+30).</p>
-<p>Your salary is the cell where your step and your lane meet. Districts differ in how they credit experience from other employers and in which credits count toward a lane, so the district’s own document is the authority.</p>
-<p>Every table on this site links to the document it came from. See <a href="/methodology">how the data is collected and checked</a>.</p>
+<p>Your salary is the cell where your step and your lane meet. Districts differ in how they credit experience from other employers and in which credits count toward a lane, so the district’s own document is the authority. For full walkthroughs, see our guides on <a href="${guidePath("how-to-read-a-teacher-salary-schedule")}">reading a salary schedule</a>, <a href="${guidePath("how-to-move-across-salary-lanes")}">moving across lanes</a> and <a href="${guidePath("comparing-teacher-job-offers")}">comparing job offers</a>.</p>
+<p>Every table on this site links to the document it came from. See <a href="/methodology">how the data is collected and checked</a> and read our <a href="/editorial-policy">editorial policy</a>.</p>
 </section>`;
 }
 

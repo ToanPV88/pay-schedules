@@ -2310,4 +2310,20 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
     - `/recently-updated?page=2+` đặt `noindex, follow`; thêm `/insights` vào `/sitemap-pages.xml` khi `INSIGHTS_ENABLED="true"`.
 - **Giữ nguyên:** Mọi URL trang học khu chính (`/{state}/{district}`), tiêu đề và canonical không đổi. Không sửa hay xóa dữ liệu D1.
 
+## D-190: Mở rộng mục Guides lên 20 bài chuyên sâu có biểu đồ SVG, nâng cấp trang chủ và điều hướng (Bước 2)
+
+- **Ngày:** 2026-12-08. Chủ dự án duyệt triển khai Bước 2 nối tiếp D-189 để tăng chiều sâu nội dung biên tập nguyên bản trước khi nộp lại Google AdSense.
+- **Bối cảnh:** Mục Guides (D-173) trước đó chỉ có 12 bài, trong đó 10/12 bài dài khoảng 190–450 từ (chưa kể đoạn `ABOUT_NUMBERS` lặp nguyên văn ở mọi bài), chưa có biểu đồ minh họa và trang chủ `/` chưa giới thiệu nổi bật hệ thống bài viết/phân tích. Menu chính vẫn có link `/search` trỏ thẳng vào trang tìm kiếm trống (`noindex`).
+- **Nội dung:**
+  - `apps/web/src/guides.ts`, `apps/web/src/index.ts`: bổ sung `stateDetails` (phân vị và bảng học khu theo từng bang) và `GuideExtraData` (số liệu tổng hợp liên ngành: liên bang GS, y tá VA, y tá bệnh viện, lương dạy thay, phụ cấp HLV, hợp đồng) tải qua `sharedData("guide-extra", ...)` bằng các hàm DB có sẵn (không thêm truy vấn quét bảng mới).
+  - `apps/web/src/views/guide-chart.ts`: thêm 3 loại biểu đồ SVG tĩnh render phía server (`distributionChart`, `barChart`, `careerSpreadChart`), không cần JavaScript, không thêm thư viện ngoài, hỗ trợ dark mode và nhãn truy cập (`role="img"`, `<title>`, `<desc>`).
+  - `apps/web/src/views/guide-helpers.ts`, `guides-basics.ts`, `guides-benchmarks.ts`, `guides-career.ts`, `guides-states.ts`, `guides.ts`:
+    - Nâng cấp toàn bộ 12 bài cũ và viết mới 8 bài (tổng 20 bài, chia 4 nhóm chủ đề: *Salary schedule basics*, *National benchmarks & career pay*, *Job offers, extra pay & public-sector comparisons*, *State-by-state teacher pay guides* cho California, Texas, New York, Ohio, Washington).
+    - Thay đoạn `ABOUT_NUMBERS` lặp nguyên văn bằng `methodologyNote(...)` viết riêng theo phạm vi từng bài; thêm `publishingPrinciples` vào JSON-LD `Article`; gắn link chéo từ phân tích trang bang sang bài hướng dẫn chuyên sâu của bang đó.
+    - Mọi số liệu thực đều tính trực tiếp từ D1 (không bịa số liệu, AGENTS.md §2.1); ví dụ số học minh họa (như chia theo 180/185/190/200 ngày công hay mô phỏng đóng băng bậc) đều tính từ trung vị thật của site hoặc ghi rõ là minh họa.
+  - `apps/web/src/views/pages.ts`: thêm khối **“Teacher pay guides & analysis”** (6 thẻ bài tiêu biểu + link tới `/guides` và `/insights`) trên trang chủ `/` và bổ sung link hướng dẫn trong mục “How to read a salary schedule”.
+  - `apps/web/src/views/layout.ts`, `content.ts`, `public/style.css`: bỏ link `/search` rỗng khỏi thanh menu trên cùng (route `/search` và ô tìm kiếm trên trang chủ/trang bang/404 vẫn giữ nguyên); mở rộng nội dung trang `/contact` rõ ràng hơn; bổ sung CSS cho `.guide-cards` và `.guide-chart`.
+- **Giữ nguyên:** Mọi URL trang học khu chính và dữ liệu D1 không đổi.
+
+
 

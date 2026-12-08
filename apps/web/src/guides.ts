@@ -1,6 +1,7 @@
 /**
- * Số liệu cho mục Guides (D-173). Mọi con số trong bài hướng dẫn tính lúc render từ mốc lương của
- * các học khu có bảng trên site (latestSummaries, listSummaryChanges), không gõ tay vào bài.
+ * Số liệu cho mục Guides (D-173, D-190). Mọi con số trong bài hướng dẫn tính lúc render từ các
+ * bảng lương đã publish (latestSummaries, listSummaryChanges và số liệu tổng hợp theo nghề qua
+ * sharedData), không gõ tay hay bịa số vào bài.
  */
 import type { SummaryChange, SummaryEntry } from "@pay-schedules/db";
 import { median } from "./insights";
@@ -65,6 +66,24 @@ export interface GuideState {
   sixFigureShare: number | null;
 }
 
+export interface StateGuideDetail {
+  code: string;
+  slug: string;
+  name: string;
+  districts: number;
+  start: Distribution | null;
+  ma10: Distribution | null;
+  max: Distribution | null;
+  careerMultiple: Distribution | null;
+  ma10Multiple: number | null;
+  sixFigureDistricts: number;
+  sixFigureBase: number;
+  largest: SummaryEntry[];
+  topStart: SummaryEntry[];
+  topMax: SummaryEntry[];
+  raises: GuideRaises;
+}
+
 export interface GuideRaises {
   compared: number;
   raisedShare: number | null;
@@ -73,6 +92,30 @@ export interface GuideRaises {
   medianMaxPct: number | null;
   /** Học khu tăng lương khởi điểm từ 5% trở lên. */
   bigRaises: number;
+}
+
+/** Số liệu tổng hợp từ các bảng lương khác trên site (liên bang, y tá, dạy thay, phụ cấp, hợp đồng). */
+export interface GuideExtraData {
+  gsYear: number | null;
+  gsBaseLowCents: number | null;
+  gsBaseHighCents: number | null;
+  gsLocalityCount: number;
+  vaYear: number | null;
+  vaStations: number;
+  vaMinCents: number | null;
+  vaMaxCents: number | null;
+  hospitalNurseCount: number;
+  hospitalNurseMedianMinCents: number | null;
+  hospitalNurseMedianMaxCents: number | null;
+  stateNurseCount: number;
+  substituteDistricts: number;
+  substituteMedianLowCents: number | null;
+  substituteMedianHighCents: number | null;
+  coachingDistricts: number;
+  coachingMedianFootballCents: number | null;
+  coachingMedianBasketballCents: number | null;
+  contractStates: number;
+  contractDistricts: number;
 }
 
 export interface GuideData {
@@ -87,10 +130,14 @@ export interface GuideData {
   sixFigureDistricts: number;
   sixFigureBase: number;
   states: GuideState[];
+  /** Chi tiết từng bang (mọi bang có ít nhất 1 học khu trên site), tra theo mã bang 2 chữ cái. */
+  stateDetails: Map<string, StateGuideDetail>;
   largest: SummaryEntry[];
   topStart: SummaryEntry[];
   topMax: SummaryEntry[];
   raises: GuideRaises;
+  /** Số liệu các nghề khác khi bài viết cần so sánh liên ngành (D-190). */
+  extra?: GuideExtraData;
 }
 
 function positive(values: (number | null)[]): number[] {
@@ -160,10 +207,46 @@ function byDesc(pick: (e: SummaryEntry) => number | null) {
     (pick(b) ?? 0) - (pick(a) ?? 0) || a.name.localeCompare(b.name);
 }
 
+function stateDetailOf(
+  list: SummaryEntry[],
+  stateChanges: SummaryChange[],
+  limit: number,
+): StateGuideDetail {
+  const first = list[0] as SummaryEntry;
+  const maxes = positive(list.map((e) => e.maxSalaryCents));
+  return {
+    code: first.stateCode,
+    slug: first.stateSlug,
+    name: first.stateName,
+    districts: list.length,
+    start: distribution(positive(list.map((e) => e.startBaCents))),
+    ma10: distribution(positive(list.map((e) => e.maStep10Cents))),
+    max: distribution(maxes),
+    careerMultiple: distribution(ratios(list, (e) => e.maxSalaryCents)),
+    ma10Multiple: median(ratios(list, (e) => e.maStep10Cents)),
+    sixFigureDistricts: maxes.filter((v) => v >= SIX_FIGURES_CENTS).length,
+    sixFigureBase: maxes.length,
+    largest: list
+      .filter((e) => (e.enrollment ?? 0) > 0)
+      .sort(byDesc((e) => e.enrollment))
+      .slice(0, limit),
+    topStart: list
+      .filter((e) => (e.startBaCents ?? 0) > 0)
+      .sort(byDesc((e) => e.startBaCents))
+      .slice(0, limit),
+    topMax: list
+      .filter((e) => (e.maxSalaryCents ?? 0) > 0)
+      .sort(byDesc((e) => e.maxSalaryCents))
+      .slice(0, limit),
+    raises: raisesOf(stateChanges),
+  };
+}
+
 export function computeGuideData(
   entries: SummaryEntry[],
   changes: SummaryChange[],
   limit = 15,
+  extra?: GuideExtraData,
 ): GuideData {
   const withData = entries.filter(
     (e) => e.startBaCents !== null || e.maStep10Cents !== null || e.maxSalaryCents !== null,
@@ -180,6 +263,19 @@ export function computeGuideData(
     const list = byState.get(e.stateCode) ?? [];
     list.push(e);
     byState.set(e.stateCode, list);
+  }
+  const changesByState = new Map<string, SummaryChange[]>();
+  for (const ch of changes) {
+    const list = changesByState.get(ch.stateCode) ?? [];
+    list.push(ch);
+    changesByState.set(ch.stateCode, list);
+  }
+  const stateDetails = new Map<string, StateGuideDetail>();
+  for (const [code, list] of byState.entries()) {
+    stateDetails.set(
+      code,
+      stateDetailOf(list, changesByState.get(code) ?? [], Math.min(limit, 10)),
+    );
   }
   const states = [...byState.values()]
     .filter((list) => list.length >= GUIDE_MIN_STATE)
@@ -198,6 +294,7 @@ export function computeGuideData(
     sixFigureDistricts: maxes.filter((v) => v >= SIX_FIGURES_CENTS).length,
     sixFigureBase: maxes.length,
     states,
+    stateDetails,
     largest: withData
       .filter((e) => (e.enrollment ?? 0) > 0)
       .sort(byDesc((e) => e.enrollment))
@@ -211,6 +308,7 @@ export function computeGuideData(
       .sort(byDesc((e) => e.maxSalaryCents))
       .slice(0, limit),
     raises: raisesOf(changes),
+    extra,
   };
 }
 

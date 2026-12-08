@@ -172,7 +172,6 @@ ${gtmSnippet(site.env.GTM_ID)}${adsense}</head>
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${MENU_ICON}<span>Menu</span></button>
 <nav class="site-nav" id="site-nav" aria-label="Main">
 ${statesMenu(site.menuStates)}
-<a href="/search">Search</a>
 <a href="/compare">Compare</a>
 <a href="/calculator">Calculator</a>
 <a href="/rankings">Rankings</a>
