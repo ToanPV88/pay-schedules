@@ -4,8 +4,10 @@
  * không quy đổi ra lương năm.
  */
 import type { NurseEmployer, NurseEmployerSummary, NurseTable } from "@pay-schedules/db";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
+import { SITE_NAME } from "../env";
 import { formatCents } from "../format";
+import { jsonForScript } from "./faq";
 import { adSlot, breadcrumbs, type Html, type Site } from "./layout";
 
 export const NURSE_PATH = "/nurse-pay";
@@ -145,6 +147,37 @@ ${nurseTableHtml(t, `${e.name}: ${t.title}, hourly rates by step`, columnInForce
 </section>`;
   });
   const unit = safeHttpUrl(e.unitUrl);
+  const pageUrl = `${site.origin}${nurseEmployerPath(e.stateSlug, e.slug)}`;
+  const ld = html`<script type="application/ld+json">${raw(
+    jsonForScript({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${site.origin}/` },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Nurse pay",
+              item: `${site.origin}${NURSE_PATH}`,
+            },
+            { "@type": "ListItem", position: 3, name: e.name, item: pageUrl },
+          ],
+        },
+        {
+          "@type": "Dataset",
+          name: nurseTitle(e, tables),
+          description: nurseDescription(e, tables),
+          url: pageUrl,
+          creator: { "@type": "Organization", name: e.unionName },
+          publisher: { "@type": "Organization", name: SITE_NAME, url: `${site.origin}/` },
+          spatialCoverage: e.stateName,
+          isAccessibleForFree: true,
+        },
+      ],
+    }),
+  )}</script>`;
   return html`${crumbs}
 <h1>${nurseTitle(e, tables)}</h1>
 <p class="lede">${e.stateName}</p>
@@ -154,7 +187,8 @@ ${e.unionName}. Each column is a pay rate that takes effect on the date shown; t
 column is the one in effect today.${unit ? html` <a href="${unit}" rel="nofollow noopener">Union page for this unit</a>.` : ""}</p>
 ${adSlot(site, "below-summary")}
 ${sections}
-${adSlot(site, "page-end")}`;
+<p>Compare with <a href="${NURSE_PATH}">all union hospital nurse pay scales</a>, <a href="/va-nurse-pay">VA nurse pay</a>, or read our <a href="/guides/nurse-pay-scales-union-and-va-guide">nurse pay scales guide</a>.</p>
+${adSlot(site, "page-end")}${ld}`;
 }
 
 export function nurseIndexPage(
@@ -171,6 +205,34 @@ export function nurseIndexPage(
 <td>${e.minCents === null ? "—" : formatCents(e.minCents)}</td>
 <td>${e.maxCents === null ? "—" : formatCents(e.maxCents)}</td></tr>\n`,
   );
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${site.origin}/` },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Nurse pay",
+          item: `${site.origin}${NURSE_PATH}`,
+        },
+      ],
+    },
+  ];
+  if (employers.length > 0) {
+    graph.push({
+      "@type": "ItemList",
+      name: "Hospital union nurse pay scales",
+      numberOfItems: employers.length,
+      itemListElement: employers.slice(0, 15).map((e, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: e.name,
+        url: `${site.origin}${nurseEmployerPath(e.stateSlug, e.slug)}`,
+      })),
+    });
+  }
+  const ld = html`<script type="application/ld+json">${raw(jsonForScript({ "@context": "https://schema.org", "@graph": graph }))}</script>`;
   return html`${crumbs}
 <h1>Nurse pay scales by hospital</h1>
 <p class="lead">Hourly wage scales for nurses from union contracts, by hospital and employer.
@@ -205,5 +267,5 @@ source contract governs; each page links to it. Read our
 <a href="/guides/nurse-pay-scales-union-and-va-guide">complete guide to union hospital, VA Title 38 and state nurse pay scales</a>,
 compare with <a href="/guides/teacher-vs-nurse-and-federal-pay">teacher and federal pay</a>,
 browse <a href="/va-nurse-pay">VA nurse pay by facility</a>, or use the
-<a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> for hourly nurses.</p>`;
+<a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> for hourly nurses.</p>${ld}`;
 }

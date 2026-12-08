@@ -93,6 +93,9 @@ describe("Insights (D-136)", () => {
       expect(html).toContain('id="distribution"');
       expect(html).toContain('id="six-figures"');
       expect(html).toContain('id="insights-dist-title"');
+      expect(html).toContain('"@type":"Article"');
+      expect(html).toContain('"@type":"Dataset"');
+      expect(html).toContain('"@type":"BreadcrumbList"');
       expect(html).toContain('href="/insights"');
       expect(await page("/sitemap-pages.xml", ON)).toContain("/insights</loc>");
       expect(await page("/sitemap-pages.xml")).not.toContain("/insights</loc>");

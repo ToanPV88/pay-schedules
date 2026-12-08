@@ -5,9 +5,11 @@
  * đã đăng; mỗi ô dẫn về trang của học khu, nơi có bảng đầy đủ và tài liệu gốc.
  */
 import { median, type State, type StipendLine, type SubstituteRate } from "@pay-schedules/db";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
 import { formatCents } from "../format";
 import { coachingPath, substitutePath } from "./extra";
+import { jsonForScript } from "./faq";
+import { barChart } from "./guide-chart";
 import { adSlot, breadcrumbs, type Html, type Site } from "./layout";
 
 export const COACHING_RANKING_PATH = "/coaching-stipends";
@@ -162,6 +164,63 @@ function stateLink(base: string, g: StateGroup<unknown>): Html {
     : html`${g.state.name}`;
 }
 
+function extraRankingLd(
+  origin: string,
+  crumbs: { name: string; path: string }[],
+  listName: string,
+  items: { name: string; path: string }[],
+): Html {
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: crumbs.map((c, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: c.name,
+        item: `${origin}${c.path}`,
+      })),
+    },
+  ];
+  if (items.length > 0) {
+    graph.push({
+      "@type": "ItemList",
+      name: listName,
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 10).map((it, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: it.name,
+        url: `${origin}${it.path}`,
+      })),
+    });
+  }
+  return html`<script type="application/ld+json">${raw(jsonForScript({ "@context": "https://schema.org", "@graph": graph }))}</script>`;
+}
+
+export function coachingHubDescription(rows: DistrictStipends[]): string {
+  const medFb = sportMedian(rows, "football");
+  const medBb = sportMedian(rows, "basketball");
+  const stats = [
+    medFb !== null ? `median head football ${formatCents(medFb)}` : null,
+    medBb !== null ? `median head basketball ${formatCents(medBb)}` : null,
+  ].filter(Boolean);
+  return stats.length > 0
+    ? `High school coaching stipends across ${rows.length.toLocaleString("en-US")} school districts: ${stats.join(", ")}. Football, basketball, baseball, volleyball and band by state.`
+    : `Head coach and band director stipends from ${rows.length} school districts' published schedules: football, basketball, baseball, volleyball, by state.`;
+}
+
+export function coachingStateDescription(state: State, rows: DistrictStipends[]): string {
+  const medFb = sportMedian(rows, "football");
+  const medBb = sportMedian(rows, "basketball");
+  const stats = [
+    medFb !== null ? `median head football ${formatCents(medFb)}` : null,
+    medBb !== null ? `median head basketball ${formatCents(medBb)}` : null,
+  ].filter(Boolean);
+  return stats.length > 0
+    ? `${state.name} coaching stipends across ${rows.length} school districts: ${stats.join(", ")}. Football, basketball, baseball, volleyball and band director pay.`
+    : `Head football, basketball, baseball, volleyball coach and band director stipends in ${rows.length} ${state.name} school districts, from their published schedules.`;
+}
+
 export function coachingHubPage(site: Site, rows: DistrictStipends[]): Html {
   const groups = groupByState(rows);
   const stateRows = groups.map(
@@ -172,6 +231,28 @@ export function coachingHubPage(site: Site, rows: DistrictStipends[]): Html {
 <td>${money(sportMedian(g.rows, "basketball"))}</td></tr>\n`,
   );
   const top = sortByFootball(rows.filter((r) => r.amounts.football !== undefined)).slice(0, 25);
+  const chart = barChart(
+    "coaching-hub-fb",
+    "Top 10 districts by head football coach stipend",
+    "Highest published head varsity football coaching stipends across districts on this site.",
+    top.slice(0, 10).map((d, i) => ({
+      label: `${d.districtName} (${d.stateCode})`,
+      cents: d.amounts.football ?? 0,
+      highlight: i === 0,
+    })),
+  );
+  const ld = extraRankingLd(
+    site.origin,
+    [
+      { name: "Home", path: "/" },
+      { name: "Coaching stipends", path: COACHING_RANKING_PATH },
+    ],
+    "Top districts by high school head football coach stipend",
+    top.map((d) => ({
+      name: `${d.districtName} (${money(d.amounts.football)})`,
+      path: coachingPath(d.stateSlug, d.districtSlug),
+    })),
+  );
   return html`${breadcrumbs([{ label: "Home", href: "/" }, { label: "Coaching stipends" }])}
 <h1>High school coaching stipends by state and sport</h1>
 <p class="lead">What school districts pay head coaches and band directors on top of salary, from
@@ -187,6 +268,7 @@ ${stateRows}</tbody>
 </table>
 </div>
 <h2>Highest head football coach stipends</h2>
+${chart}
 ${stipendTable(top, "Top 25 districts by head football coach stipend", true)}
 <section aria-labelledby="coaching-context-heading">
 <h2 id="coaching-context-heading">How high school coaching stipends are structured</h2>
@@ -200,13 +282,39 @@ chair stipends and longevity bonuses, read our
 <a href="/guides/teacher-stipends-longevity-extra-duty-pay">guide to teacher stipends and extra-duty pay</a>.</p>
 </section>
 ${STIPEND_NOTE}
-${adSlot(site, "page-end")}`;
+${adSlot(site, "page-end")}${ld}`;
 }
 
 export function coachingStatePage(site: Site, state: State, rows: DistrictStipends[]): Html {
   const sorted = sortByFootball(rows);
   const medians = SPORTS.map(
     (s) => html`<li>${s.label}: <strong>${money(sportMedian(rows, s.key))}</strong></li>`,
+  );
+  const fbTop = sorted.filter((d) => d.amounts.football !== undefined).slice(0, 10);
+  const chart = barChart(
+    `coaching-state-fb-${state.slug}`,
+    `Top ${fbTop.length} ${state.name} districts by head football coach stipend`,
+    `Highest published head football stipends across ${state.name} districts on this site.`,
+    fbTop.map((d, i) => ({
+      label: d.districtName,
+      cents: d.amounts.football ?? 0,
+      highlight: i === 0,
+    })),
+  );
+  const ld = extraRankingLd(
+    site.origin,
+    [
+      { name: "Home", path: "/" },
+      { name: "Coaching stipends", path: COACHING_RANKING_PATH },
+      { name: state.name, path: `${COACHING_RANKING_PATH}/${state.slug}` },
+    ],
+    `${state.name} high school coaching stipends by district`,
+    sorted.map((d) => ({
+      name: d.amounts.football
+        ? `${d.districtName} (${formatCents(d.amounts.football)})`
+        : d.districtName,
+      path: coachingPath(d.stateSlug, d.districtSlug),
+    })),
   );
   return html`${breadcrumbs([
     { label: "Home", href: "/" },
@@ -218,9 +326,11 @@ export function coachingStatePage(site: Site, state: State, rows: DistrictStipen
 directors, from each district's published stipend schedule. Median across these districts:</p>
 <ul>${medians}</ul>
 ${adSlot(site, "below-summary")}
+${chart}
 ${stipendTable(sorted, `${state.name} coaching stipends by district`, false)}
+<p><a href="/${state.slug}">All ${state.name} teacher salary schedules</a> · <a href="/guides/teacher-stipends-longevity-extra-duty-pay">Coaching &amp; extra-duty stipend guide</a></p>
 ${STIPEND_NOTE}
-${adSlot(site, "page-end")}`;
+${adSlot(site, "page-end")}${ld}`;
 }
 
 function substituteTable(rows: SubstituteRate[], caption: string, showState: boolean): Html {
@@ -246,6 +356,22 @@ district. Where a district lists several rates (by degree, certification or long
 assignments), the lowest and highest are shown. Each district links to its full rate list and
 source document.</p>`;
 
+export function substituteHubDescription(rows: SubstituteRate[]): string {
+  const medLow = median(rows.map((r) => r.minCents));
+  const medHigh = median(rows.map((r) => r.maxCents));
+  return medLow !== null && medHigh !== null
+    ? `Daily substitute teacher pay across ${rows.length.toLocaleString("en-US")} school districts: median ${formatCents(medLow)}/day (entry) to ${formatCents(medHigh)}/day (long-term/certified), by state.`
+    : `Daily substitute teacher pay from ${rows.length} school districts' published rates, by state.`;
+}
+
+export function substituteStateDescription(state: State, rows: SubstituteRate[]): string {
+  const medLow = median(rows.map((r) => r.minCents));
+  const medHigh = median(rows.map((r) => r.maxCents));
+  return medLow !== null && medHigh !== null
+    ? `${state.name} substitute teacher daily pay across ${rows.length} school districts: median ${formatCents(medLow)} to ${formatCents(medHigh)} per day, from official district schedules.`
+    : `Daily substitute teacher pay in ${rows.length} ${state.name} school districts, from their published rates.`;
+}
+
 export function substituteHubPage(site: Site, rows: SubstituteRate[]): Html {
   const groups = groupByState(rows);
   const stateRows = groups.map(
@@ -255,6 +381,28 @@ export function substituteHubPage(site: Site, rows: SubstituteRate[]): Html {
 <td>${money(median(g.rows.map((r) => r.minCents)))}</td><td>${money(median(g.rows.map((r) => r.maxCents)))}</td></tr>\n`,
   );
   const top = [...rows].sort((a, b) => b.maxCents - a.maxCents).slice(0, 25);
+  const chart = barChart(
+    "sub-hub-top",
+    "Top 10 districts by highest substitute teacher daily rate",
+    "Highest published daily substitute teacher rates (including certified and long-term tiers).",
+    top.slice(0, 10).map((r, i) => ({
+      label: `${r.districtName} (${r.stateCode})`,
+      cents: r.maxCents,
+      highlight: i === 0,
+    })),
+  );
+  const ld = extraRankingLd(
+    site.origin,
+    [
+      { name: "Home", path: "/" },
+      { name: "Substitute teacher pay", path: SUBSTITUTE_RANKING_PATH },
+    ],
+    "Top districts by substitute teacher daily pay",
+    top.map((r) => ({
+      name: `${r.districtName} (${formatCents(r.maxCents)}/day)`,
+      path: substitutePath(r.stateSlug, r.districtSlug),
+    })),
+  );
   return html`${breadcrumbs([{ label: "Home", href: "/" }, { label: "Substitute teacher pay" }])}
 <h1>Substitute teacher pay by state and district</h1>
 <p class="lead">Daily pay for substitute teachers from ${rows.length} school districts' published
@@ -270,6 +418,7 @@ ${stateRows}</tbody>
 </table>
 </div>
 <h2>Highest substitute daily rates</h2>
+${chart}
 ${substituteTable(top, "Top 25 districts by highest substitute daily rate", true)}
 <section aria-labelledby="sub-context-heading">
 <h2 id="sub-context-heading">Why substitute daily rates vary inside the same district</h2>
@@ -283,10 +432,34 @@ pay compares with salaried teachers’ daily rates, read our
 <a href="/guides/substitute-teacher-pay-explained">substitute teacher pay guide</a>.</p>
 </section>
 ${SUBSTITUTE_NOTE}
-${adSlot(site, "page-end")}`;
+${adSlot(site, "page-end")}${ld}`;
 }
 
 export function substituteStatePage(site: Site, state: State, rows: SubstituteRate[]): Html {
+  const sortedTop = [...rows].sort((a, b) => b.maxCents - a.maxCents);
+  const chart = barChart(
+    `sub-state-top-${state.slug}`,
+    `Top ${Math.min(10, sortedTop.length)} ${state.name} districts by highest substitute daily rate`,
+    `Highest published daily substitute teacher rates across ${state.name} districts on this site.`,
+    sortedTop.slice(0, 10).map((r, i) => ({
+      label: r.districtName,
+      cents: r.maxCents,
+      highlight: i === 0,
+    })),
+  );
+  const ld = extraRankingLd(
+    site.origin,
+    [
+      { name: "Home", path: "/" },
+      { name: "Substitute teacher pay", path: SUBSTITUTE_RANKING_PATH },
+      { name: state.name, path: `${SUBSTITUTE_RANKING_PATH}/${state.slug}` },
+    ],
+    `${state.name} substitute teacher daily pay by district`,
+    sortedTop.map((r) => ({
+      name: `${r.districtName} (${formatCents(r.maxCents)}/day)`,
+      path: substitutePath(r.stateSlug, r.districtSlug),
+    })),
+  );
   return html`${breadcrumbs([
     { label: "Home", href: "/" },
     { label: "Substitute teacher pay", href: SUBSTITUTE_RANKING_PATH },
@@ -297,7 +470,9 @@ export function substituteStatePage(site: Site, state: State, rows: SubstituteRa
 Median lowest daily rate: <strong>${money(median(rows.map((r) => r.minCents)))}</strong>; median
 highest: <strong>${money(median(rows.map((r) => r.maxCents)))}</strong>.</p>
 ${adSlot(site, "below-summary")}
+${chart}
 ${substituteTable(rows, `${state.name} substitute teacher daily pay by district`, false)}
+<p><a href="/${state.slug}">All ${state.name} teacher salary schedules</a> · <a href="/guides/substitute-teacher-pay-explained">Substitute teacher pay guide</a></p>
 ${SUBSTITUTE_NOTE}
-${adSlot(site, "page-end")}`;
+${adSlot(site, "page-end")}${ld}`;
 }

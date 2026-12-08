@@ -2425,3 +2425,15 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/src/views/district.ts`: khi thiếu hạng khởi điểm nhưng có hạng đỉnh bảng trong bang, liên kết thẳng tới `/rankings/top-of-scale/:state`.
 - **Giữ nguyên:** Mọi URL học khu và dữ liệu D1 không thay đổi.
 
+## D-199: Đợt 2 SEO — Dữ liệu có cấu trúc, biểu đồ SVG và liên kết chéo cho toàn bộ công cụ, Insights, phụ cấp, dạy thay, liên bang và y tá
+
+- **Ngày:** 2026-12-08. Hoàn thiện phủ kín schema có cấu trúc và tín hiệu ngữ nghĩa cho mọi nhánh phi-học-khu có giá trị tìm kiếm cao trên `payschedules.org`.
+- **Nội dung triển khai:**
+  - `apps/web/src/views/overtime.ts`: bổ sung mục FAQ hiển thị (`ot-faq-heading`) trả lời 4 câu hỏi phổ biến về luật khấu trừ tăng ca 2025–2028 và JSON-LD `@graph` (`WebApplication` + `BreadcrumbList` + `FAQPage`) cho `/no-tax-on-overtime-calculator`.
+  - `apps/web/src/views/tools.ts`: bổ sung JSON-LD `WebApplication` + `BreadcrumbList` cho trang chuẩn `/compare` và `/calculator`.
+  - `apps/web/src/views/insights.ts`: bổ sung JSON-LD `Article` + `Dataset` + `BreadcrumbList` gắn `publishingPrinciples` và số học khu thực từ D1 cho `/insights`.
+  - `apps/web/src/views/extra-rankings.ts` & `index.ts`: bổ sung biểu đồ cột SVG `barChart` Top 10, JSON-LD `BreadcrumbList` + `ItemList`, liên kết ngược về trang bang/bài hướng dẫn, và hàm tạo `<meta description>` gắn trung vị trực tiếp cho `/coaching-stipends*` và `/substitute-teacher-pay*`.
+  - `apps/web/src/views/federal.ts`, `nurses.ts`, `state-nurses.ts` & `index.ts`: bổ sung JSON-LD `BreadcrumbList` + `Dataset`/`ItemList` và liên kết chéo sang hai bài hướng dẫn chuyên sâu (`federal-gs-locality-pay-guide`, `nurse-pay-scales-union-and-va-guide`) trên `/federal-pay*`, `/va-nurse-pay*`, `/nurse-pay*` và `/nurse-pay/state-government*`.
+- **Giữ nguyên:** Không đổi URL, không thêm truy vấn SQL mới, mọi số liệu đọc trực tiếp từ D1.
+
+

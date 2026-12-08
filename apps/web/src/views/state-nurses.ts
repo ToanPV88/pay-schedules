@@ -5,8 +5,10 @@
  * không phải bệnh viện tư.
  */
 import type { StateNursePlan, StatePayBasis } from "@pay-schedules/db";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
+import { SITE_NAME } from "../env";
 import { formatCents, formatDate, safeHttpUrl } from "../format";
+import { jsonForScript } from "./faq";
 import { adSlot, breadcrumbs, type Html, type Site } from "./layout";
 import { NURSE_PATH } from "./nurses";
 
@@ -60,6 +62,43 @@ export function stateNursePage(site: Site, p: StateNursePlan): Html {
   const link = url
     ? html`<a href="${url}" rel="nofollow noopener">state pay plan</a>`
     : html`${p.sourceUrl}`;
+  const pageUrl = `${site.origin}${stateNursePath(p.stateSlug)}`;
+  const ld = html`<script type="application/ld+json">${raw(
+    jsonForScript({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${site.origin}/` },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Nurse pay",
+              item: `${site.origin}${NURSE_PATH}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: "State government nurses",
+              item: `${site.origin}${STATE_NURSE_PATH}`,
+            },
+            { "@type": "ListItem", position: 4, name: p.stateName, item: pageUrl },
+          ],
+        },
+        {
+          "@type": "Dataset",
+          name: stateNurseTitle(p),
+          description: stateNurseDescription(p),
+          url: pageUrl,
+          creator: { "@type": "Organization", name: p.employer },
+          publisher: { "@type": "Organization", name: SITE_NAME, url: `${site.origin}/` },
+          spatialCoverage: p.stateName,
+          isAccessibleForFree: true,
+        },
+      ],
+    }),
+  )}</script>`;
   return html`${crumbs}
 <h1>${p.employer} nurse pay</h1>
 <p class="lede">Registered nurses employed by the state government</p>
@@ -84,8 +123,9 @@ ${p.effective ? html`<div><dt>Effective</dt><dd>${formatDate(p.effective)}</dd><
 <div><dt>Retrieved</dt><dd>${formatDate(p.fetchedAt.slice(0, 10))}</dd></div>
 </dl>
 <p>Pay within the range depends on the employee's step or time in the class; shift, location
-and recruitment differentials are paid on top and are not included.</p>
-${adSlot(site, "page-end")}`;
+and recruitment differentials are paid on top and are not included. Read our
+<a href="/guides/nurse-pay-scales-union-and-va-guide">guide to union hospital, VA and state government nurse pay</a>.</p>
+${adSlot(site, "page-end")}${ld}`;
 }
 
 export function stateNurseIndexPage(site: Site, plans: StateNursePlan[]): Html {
@@ -94,12 +134,49 @@ export function stateNurseIndexPage(site: Site, plans: StateNursePlan[]): Html {
     { label: "Nurse pay", href: NURSE_PATH },
     { label: "State government nurses" },
   ]);
+  const ld = html`<script type="application/ld+json">${raw(
+    jsonForScript({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${site.origin}/` },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Nurse pay",
+              item: `${site.origin}${NURSE_PATH}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: "State government nurses",
+              item: `${site.origin}${STATE_NURSE_PATH}`,
+            },
+          ],
+        },
+        {
+          "@type": "ItemList",
+          name: "State government registered nurse pay plans",
+          numberOfItems: plans.length,
+          itemListElement: plans.map((p, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: p.employer,
+            url: `${site.origin}${stateNursePath(p.stateSlug)}`,
+          })),
+        },
+      ],
+    }),
+  )}</script>`;
   return html`${crumbs}
 <h1>State government nurse pay by state</h1>
 <p class="lead">Salary ranges for registered nurses employed by state governments, from each
 state's civil-service pay plan. Amounts are shown as each plan prints them.</p>
 ${adSlot(site, "below-summary")}
-${stateNurseListing(plans)}`;
+${stateNurseListing(plans)}
+<p>See also: <a href="${NURSE_PATH}">union hospital nurse pay scales</a>, <a href="/va-nurse-pay">VA nurse pay</a>, and our <a href="/guides/nurse-pay-scales-union-and-va-guide">nurse pay scales guide</a>.</p>${ld}`;
 }
 
 export function stateNurseListing(plans: StateNursePlan[]): Html {

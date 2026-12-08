@@ -1,10 +1,12 @@
 /**
- * Trang bảng lương liên bang (DECISIONS.md D-065): OPM General Schedule (bảng cơ bản và vùng
+ * Trang bảng lương liên bang (DECISIONS.md D-065, D-199): OPM General Schedule (bảng cơ bản và vùng
  * locality) và bảng lương y tá VA theo cơ sở. Bảng là thẻ table thật, đọc được khi tắt JavaScript.
  */
 import type { PayTable, PayTableInfo, VaStation } from "@pay-schedules/db";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
+import { SITE_NAME } from "../env";
 import { formatCents } from "../format";
+import { jsonForScript } from "./faq";
 import { breadcrumbs, type Html } from "./layout";
 
 export const FEDERAL_PATH = "/federal-pay";
@@ -40,6 +42,10 @@ function dateText(iso: string | null): string {
         day: "numeric",
         timeZone: "UTC",
       });
+}
+
+function jsonLdGraph(graph: Record<string, unknown>[]): Html {
+  return html`<script type="application/ld+json">${raw(jsonForScript({ "@context": "https://schema.org", "@graph": graph }))}</script>`;
 }
 
 /** Bảng ngạch × bậc. Ô có chú thích (vd. "*": trần lương) hiện dấu sao và title. */
@@ -102,6 +108,7 @@ export interface FederalIndexData {
   base: PayTable | null;
   localities: PayTableInfo[];
   vaYear: number | null;
+  origin?: string;
 }
 
 export function federalIndexPage(data: FederalIndexData): Html {
@@ -119,6 +126,33 @@ ${sourceFacts(data.base, "U.S. Office of Personnel Management")}`
 <p>Registered nurses at the Department of Veterans Affairs are paid on local nurse pay schedules
 set by each VA facility. <a href="${VA_NURSE_PATH}">See ${data.vaYear} VA nurse pay by facility</a>.</p>`
     : "";
+  const ld = data.origin
+    ? jsonLdGraph([
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${data.origin}/` },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Federal pay",
+              item: `${data.origin}${FEDERAL_PATH}`,
+            },
+          ],
+        },
+        {
+          "@type": "Dataset",
+          name: `${data.year} Federal General Schedule (GS) Pay Tables`,
+          description: `Official ${data.year} OPM General Schedule base table and ${data.localities.length} locality pay areas by grade and step.`,
+          url: `${data.origin}${FEDERAL_PATH}`,
+          creator: { "@type": "Organization", name: "U.S. Office of Personnel Management" },
+          publisher: { "@type": "Organization", name: SITE_NAME, url: `${data.origin}/` },
+          temporalCoverage: String(data.year),
+          spatialCoverage: "United States",
+          isAccessibleForFree: true,
+        },
+      ])
+    : html``;
   return html`${crumbs}
 <h1>Federal pay tables ${data.year}</h1>
 <p class="lead">Official ${data.year} General Schedule (GS) pay tables from the U.S. Office of
@@ -141,12 +175,13 @@ Executive Schedule (marked with an asterisk in the table). Read our
 compare with <a href="/guides/teacher-vs-nurse-and-federal-pay">teacher and nurse pay</a>,
 or estimate overtime deductions with the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>.</p>
 </section>
-${va}`;
+${va}${ld}`;
 }
 
 export interface GsLocalityData {
   table: PayTable;
   localities: PayTableInfo[];
+  origin?: string;
 }
 
 export function gsLocalityPage(data: GsLocalityData): Html {
@@ -166,18 +201,50 @@ export function gsLocalityPage(data: GsLocalityData): Html {
       ? html`<p class="lead">In ${table.year}, General Schedule annual pay in the ${name} locality pay
 area runs from ${formatCents(low)} (GS-1, step 1) to ${formatCents(high)}.</p>`
       : "";
+  const ld = data.origin
+    ? jsonLdGraph([
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${data.origin}/` },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Federal pay",
+              item: `${data.origin}${FEDERAL_PATH}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name,
+              item: `${data.origin}${gsPath(table.slug)}`,
+            },
+          ],
+        },
+        {
+          "@type": "Dataset",
+          name: `${table.year} GS Pay Scale: ${name}`,
+          description: `${table.year} General Schedule annual rates by grade and step for ${name}, from the U.S. Office of Personnel Management.`,
+          url: `${data.origin}${gsPath(table.slug)}`,
+          creator: { "@type": "Organization", name: "U.S. Office of Personnel Management" },
+          temporalCoverage: String(table.year),
+          isAccessibleForFree: true,
+        },
+      ])
+    : html``;
   return html`${crumbs}
 <h1>${table.year} GS pay: ${name}</h1>
 ${summary}
 ${payTableHtml(table, `${table.year} General Schedule annual rates by grade and step, ${name}`)}
 ${sourceFacts(table, "U.S. Office of Personnel Management")}
+<p>New to federal pay tables? Read our <a href="/guides/federal-gs-locality-pay-guide">guide to federal GS grades, steps and locality pay</a>.</p>
 <h2>Other locality pay areas</h2>
-<ul class="columns">${others}</ul>`;
+<ul class="columns">${others}</ul>${ld}`;
 }
 
 // ---------------------------------------------------------------- VA nurses
 
-export function vaIndexPage(year: number, stations: VaStation[]): Html {
+export function vaIndexPage(year: number, stations: VaStation[], origin?: string): Html {
   const crumbs = breadcrumbs([
     { label: "Home", href: "/" },
     { label: "Federal pay", href: FEDERAL_PATH },
@@ -189,6 +256,39 @@ export function vaIndexPage(year: number, stations: VaStation[]): Html {
 <td>${s.minCents === null ? "—" : formatCents(s.minCents)}</td>
 <td>${s.maxCents === null ? "—" : formatCents(s.maxCents)}</td></tr>\n`,
   );
+  const ld = origin
+    ? jsonLdGraph([
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Federal pay",
+              item: `${origin}${FEDERAL_PATH}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: "VA nurse pay",
+              item: `${origin}${VA_NURSE_PATH}`,
+            },
+          ],
+        },
+        {
+          "@type": "Dataset",
+          name: `${year} VA Registered Nurse Locality Pay Schedules`,
+          description: `Official ${year} Title 38 VA registered nurse locality pay schedules across ${stations.length} VA medical facilities.`,
+          url: `${origin}${VA_NURSE_PATH}`,
+          creator: { "@type": "Organization", name: "U.S. Department of Veterans Affairs" },
+          publisher: { "@type": "Organization", name: SITE_NAME, url: `${origin}/` },
+          temporalCoverage: String(year),
+          spatialCoverage: "United States",
+          isAccessibleForFree: true,
+        },
+      ])
+    : html``;
   return html`${crumbs}
 <h1>VA nurse pay ${year} by facility</h1>
 <p class="lead">Each VA facility sets locality pay schedules for its registered nurses (Title 38).
@@ -213,10 +313,15 @@ matching, FEHB health insurance) and separate evening, night, weekend and holida
 <p>Read our <a href="/guides/nurse-pay-scales-union-and-va-guide">guide to union hospital, VA Title 38 and state nurse pay scales</a>,
 compare union hospital hourly tables on our <a href="/nurse-pay">hospital nurse pay page</a>,
 or see our <a href="/guides/teacher-vs-nurse-and-federal-pay">public-sector pay comparison guide</a>.</p>
-</section>`;
+</section>${ld}`;
 }
 
-export function vaStationPage(name: string, tables: PayTable[]): Html {
+export function vaStationPage(
+  name: string,
+  tables: PayTable[],
+  stationSlug?: string,
+  origin?: string,
+): Html {
   const crumbs = breadcrumbs([
     { label: "Home", href: "/" },
     { label: "Federal pay", href: FEDERAL_PATH },
@@ -233,10 +338,50 @@ ${payTableHtml(t, `${t.title}, annual rates by grade and step`)}
 ${sourceFacts(t, "VA Office of the Chief Human Capital Officer")}
 </section>`,
   );
+  const ld =
+    origin && stationSlug
+      ? jsonLdGraph([
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Federal pay",
+                item: `${origin}${FEDERAL_PATH}`,
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: "VA nurse pay",
+                item: `${origin}${VA_NURSE_PATH}`,
+              },
+              {
+                "@type": "ListItem",
+                position: 4,
+                name,
+                item: `${origin}${vaStationPath(stationSlug)}`,
+              },
+            ],
+          },
+          {
+            "@type": "Dataset",
+            name: `${name} VA Nurse Pay Schedule ${year}`,
+            description: `${year} Title 38 registered nurse locality pay tables for ${name}, published by the VA Office of the Chief Human Capital Officer.`,
+            url: `${origin}${vaStationPath(stationSlug)}`,
+            creator: { "@type": "Organization", name: "U.S. Department of Veterans Affairs" },
+            temporalCoverage: String(year),
+            isAccessibleForFree: true,
+          },
+        ])
+      : html``;
   return html`${crumbs}
 <h1>${name}: nurse pay ${year}</h1>
 <p class="lead">${tables.length} nurse locality pay schedules (annual rates by grade and step) for
 this VA facility.</p>
 <ul>${toc}</ul>
-${sections}`;
+${sections}
+<p>Compare with <a href="/nurse-pay">union hospital nurse pay scales</a> or read our
+<a href="/guides/nurse-pay-scales-union-and-va-guide">guide to VA Title 38 and union nurse pay</a>.</p>${ld}`;
 }

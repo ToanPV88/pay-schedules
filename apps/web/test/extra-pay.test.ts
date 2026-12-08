@@ -164,7 +164,10 @@ describe("lương dạy thay", () => {
     );
     expect((await request(`${B}/substitute-teacher-pay`)).status).toBe(404);
     expect((await request(`${A}/coaching-stipends`)).status).toBe(404);
-    expect(await page("/substitute-teacher-pay")).toContain("$125");
+    const subHub = await page("/substitute-teacher-pay");
+    expect(subHub).toContain("$125");
+    expect(subHub).toContain('"@type":"ItemList"');
+    expect(subHub).toContain('"@type":"BreadcrumbList"');
   });
 });
 
@@ -213,6 +216,8 @@ describe("lương y tá", () => {
     const html = await res.text();
     expect(html).toContain("Test General Hospital Nurse Pay Scale");
     expect(html).toContain("$50 an hour");
+    expect(html).toContain('"@type":"Dataset"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
     expect(html).toContain(
       `<link rel="canonical" href="${BASE}/nurse-pay/washington/test-general">`,
     );
@@ -221,7 +226,9 @@ describe("lương y tá", () => {
       "$51",
       "$61",
     ]);
-    expect(await page("/nurse-pay")).toContain("/nurse-pay/washington/test-general");
+    const hub = await page("/nurse-pay");
+    expect(hub).toContain("/nurse-pay/washington/test-general");
+    expect(hub).toContain('"@type":"ItemList"');
     expect(await page("/sitemap-extra-pay.xml")).toContain("/nurse-pay/washington/test-general");
     expect((await request("/nurse-pay/washington/nope")).status).toBe(404);
   });
@@ -258,6 +265,8 @@ describe("y tá của chính quyền bang", () => {
     const html = await res.text();
     expect(html).toContain("State of Texas nurse pay");
     expect(html).toContain("not included");
+    expect(html).toContain('"@type":"Dataset"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
     expect(html).toContain(
       `<link rel="canonical" href="${BASE}/nurse-pay/texas/state-government">`,
     );
