@@ -2456,3 +2456,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/src/views/guides.ts`, `guide-helpers.ts`, `apps/web/test/guides.test.ts`: ghép đủ 48 bài (tự động xuất hiện trong `/guides`, `/sitemap-pages.xml`, `/llms.txt`, trang bang `/:state`, trang xếp hạng `/rankings/*/:state` và các trang học khu thuộc 16 bang mới).
 - **Giữ nguyên:** Mọi số liệu đọc từ D1, không tạo dữ liệu giả, không đổi URL cũ.
 
+
+## D-202 (2026-12-09): Gỡ 14 bảng không phải bảng giáo viên sau khi đối chiếu tài liệu gốc
+
+- **Gỡ (đưa về hàng chờ, nhãn `[staff]`):** Burbank, Gilroy, Tulare City, East Stroudsburg, Orting, Taylor, Humboldt, Boardman, Brinkley, Earle, Petersburg, Indian River, Freer; Harrisonburg (bảng trộn chức danh, thiếu bậc 15 trở lên).
+- **Giữ:** Jefferson Parish, Milan, San Mateo COE (Early Learning Teacher), Oakland NJ, Laguna Joint (tệp J-90 của bang).
+- **Cách gỡ:** theo mã bảng (`pipeline/sources/requeue-20261209.txt`), không theo URL.
