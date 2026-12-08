@@ -85,4 +85,16 @@ describe("trang chủ và trang bang", () => {
     expect(html).toContain('href="/test-state?sort=start&amp;dir=desc#districts-heading"');
     expect(html).toContain('<h2 id="districts-heading">');
   });
+
+  it("trang chủ giới thiệu mục Guides và Insights; menu chính không còn link /search rỗng (D-190)", async () => {
+    await seed();
+    const html = await page("/", { INSIGHTS_ENABLED: "true" });
+    expect(html).toContain('<h2 id="guides-heading">Teacher pay guides &amp; analysis</h2>');
+    expect(html).toContain('href="/guides/how-to-read-a-teacher-salary-schedule"');
+    expect(html).toContain('href="/guides"');
+    expect(html).toContain('href="/insights"');
+    const nav = html.slice(html.indexOf('<nav class="site-nav"'), html.indexOf("</nav>"));
+    expect(nav).not.toContain('href="/search"');
+    expect(nav).toContain('href="/guides"');
+  });
 });

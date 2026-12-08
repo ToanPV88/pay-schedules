@@ -111,8 +111,8 @@ import {
 import { thinDistrictPage } from "./facts";
 import { escapeXml, isSchoolYear } from "./format";
 import { guard } from "./guard";
-import { computeGuideData } from "./guides";
-import { computeInsights } from "./insights";
+import { computeGuideData, type GuideExtraData } from "./guides";
+import { computeInsights, median } from "./insights";
 import { refreshUsajobs } from "./jobs";
 import {
   type ApproxLocation,
@@ -204,6 +204,7 @@ import {
   GUIDES,
   GUIDES_PATH,
   guideBySlug,
+  guideNeedsExtraData,
   guidePage,
   guidePath,
   guidesIndexPage,
@@ -639,7 +640,14 @@ app.get("/", async (c) => {
     canonicalPath: "/",
     script: true,
   };
-  const body = homePage({ states, coverage, pay, recent, largest });
+  const body = homePage({
+    states,
+    coverage,
+    pay,
+    recent,
+    largest,
+    insightsEnabled: insightsEnabled(c.env),
+  });
   return page(c, meta, body, { control: PAGE_CACHE, tags: [TAG_HOME] });
 });
 
@@ -1389,7 +1397,87 @@ app.get("/compare/:pair", async (c) => {
   return page(c, meta, body, { control: PAGE_CACHE, tags });
 });
 
-// ---------------------------------------------------------------- bài hướng dẫn (D-173)
+// ---------------------------------------------------------------- bài hướng dẫn (D-173, D-190)
+
+async function loadGuideExtra(db: D1Database): Promise<GuideExtraData> {
+  const [gsYear, vaYear, nurses, statePlans, subRows, stipendLines, contractStates] =
+    await Promise.all([
+      latestPayYear(db, "gs_locality").catch(() => null),
+      latestPayYear(db, "va_nurse").catch(() => null),
+      listNurseEmployers(db).catch(() => []),
+      listStateNursePlans(db).catch(() => []),
+      listSubstituteRates(db).catch(() => []),
+      listStipendLines(db).catch(() => []),
+      listContractStates(db).catch(() => []),
+    ]);
+  let gsBaseLowCents: number | null = null;
+  let gsBaseHighCents: number | null = null;
+  let gsLocalityCount = 0;
+  if (gsYear !== null) {
+    const [base, localities] = await Promise.all([
+      findPayTable(db, "gs", "base", gsYear).catch(() => null),
+      listPayTables(db, "gs_locality", gsYear).catch(() => []),
+    ]);
+    gsLocalityCount = localities.length;
+    if (base) {
+      const vals = base.cells.flat().flatMap((cell) => (cell ? [cell.cents] : []));
+      if (vals.length > 0) {
+        gsBaseLowCents = Math.min(...vals);
+        gsBaseHighCents = Math.max(...vals);
+      }
+    }
+  }
+  let vaStations = 0;
+  let vaMinCents: number | null = null;
+  let vaMaxCents: number | null = null;
+  if (vaYear !== null) {
+    const stations = await listVaStations(db, vaYear).catch(() => []);
+    vaStations = stations.length;
+    const mins = stations.map((s) => s.minCents).filter((v): v is number => v !== null && v > 0);
+    const maxes = stations.map((s) => s.maxCents).filter((v): v is number => v !== null && v > 0);
+    if (mins.length > 0) {
+      vaMinCents = Math.min(...mins);
+    }
+    if (maxes.length > 0) {
+      vaMaxCents = Math.max(...maxes);
+    }
+  }
+  const stipends = byDistrict(stipendLines);
+  const football = stipends
+    .map((r) => r.amounts.football)
+    .filter((v): v is number => v !== undefined && v > 0);
+  const basketball = stipends
+    .map((r) => r.amounts.basketball)
+    .filter((v): v is number => v !== undefined && v > 0);
+  const nurseMins = nurses.map((n) => n.minCents).filter((v): v is number => v !== null && v > 0);
+  const nurseMaxes = nurses.map((n) => n.maxCents).filter((v): v is number => v !== null && v > 0);
+  return {
+    gsYear,
+    gsBaseLowCents,
+    gsBaseHighCents,
+    gsLocalityCount,
+    vaYear,
+    vaStations,
+    vaMinCents,
+    vaMaxCents,
+    hospitalNurseCount: nurses.length,
+    hospitalNurseMedianMinCents: median(nurseMins),
+    hospitalNurseMedianMaxCents: median(nurseMaxes),
+    stateNurseCount: statePlans.length,
+    substituteDistricts: subRows.length,
+    substituteMedianLowCents: median(subRows.map((r) => r.minCents)),
+    substituteMedianHighCents: median(subRows.map((r) => r.maxCents)),
+    coachingDistricts: stipends.length,
+    coachingMedianFootballCents: median(football),
+    coachingMedianBasketballCents: median(basketball),
+    contractStates: contractStates.length,
+    contractDistricts: contractStates.reduce((acc, s) => acc + s.districts, 0),
+  };
+}
+
+function guideExtra(db: D1Database): Promise<GuideExtraData> {
+  return sharedData("guide-extra", () => loadGuideExtra(db));
+}
 
 app.get(GUIDES_PATH, async (c) => {
   const [entries, changes] = await Promise.all([
@@ -1412,11 +1500,12 @@ app.get(`${GUIDES_PATH}/:slug`, async (c) => {
   if (!guide) {
     return notFound(c);
   }
-  const [entries, changes] = await Promise.all([
+  const [entries, changes, extra] = await Promise.all([
     latestSummaries(c.env.DB),
     summaryChanges(c.env.DB),
+    guideNeedsExtraData(guide.slug) ? guideExtra(c.env.DB) : Promise.resolve(undefined),
   ]);
-  const data = computeGuideData(entries, changes);
+  const data = computeGuideData(entries, changes, 15, extra);
   const meta = {
     title: pageTitle(guide.title),
     description: guide.description,
