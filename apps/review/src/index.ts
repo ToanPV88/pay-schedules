@@ -655,6 +655,10 @@ app.post("/s/:id{[0-9]+}/approve", async (c) => {
 /** Bảng publish trong một lần gọi db.batch của "Duyệt hết": giữ mỗi batch nhỏ. */
 const APPROVE_ALL_CHUNK = 40;
 
+/** Cảnh báo mà "Duyệt hết" không được bỏ qua (D-195): phải mở bảng và duyệt riêng. */
+const NO_BULK = `(r.reason LIKE '%[range]%' OR r.reason LIKE '%[staff]%'
+  OR r.reason LIKE '%quá xa trong tương lai%')`;
+
 /** Duyệt mọi bảng draft còn trong hàng chờ (lọc theo bang nếu có), như bấm "Duyệt" từng bảng. */
 app.post("/approve-all", async (c) => {
   const form = await c.req.parseBody();
@@ -666,6 +670,8 @@ app.post("/approve-all", async (c) => {
        FROM schedules s JOIN districts d ON d.id = s.district_id
       WHERE s.status = 'draft' ${state ? "AND d.state = ?1" : "AND ?1 = ?1"}
         AND EXISTS (SELECT 1 FROM review_queue r WHERE r.schedule_id = s.id AND r.resolved_at IS NULL)
+        AND NOT EXISTS (SELECT 1 FROM review_queue r WHERE r.schedule_id = s.id
+          AND r.resolved_at IS NULL AND ${NO_BULK})
       ORDER BY s.id`,
   )
     .bind(state)
@@ -691,6 +697,7 @@ app.post("/approve-all", async (c) => {
       c.env,
       "Duyệt hết",
       html`<h1>Đã duyệt và publish ${results.length} bảng${state ? ` (${state})` : ""}</h1>
+<p>Bảng có cảnh báo số tiền bất thường, bảng quản lý hoặc năm học quá xa không được duyệt hàng loạt (D-195): mở từng bảng để duyệt.</p>
 <p>Cache website được xóa dần qua hàng chờ (D-023).</p><p><a href="/">Về hàng chờ</a></p>`,
     ),
   );

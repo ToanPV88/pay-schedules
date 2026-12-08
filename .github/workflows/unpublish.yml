@@ -17,7 +17,7 @@ concurrency:
 env:
   CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
   # Each list is applied only when set; leave the ones already applied empty.
-  URLS: "pipeline/sources/unpublish-20261208.txt"
+  URLS: "pipeline/sources/unpublish-20261208b.txt"
   REJECT_IDS: ""
   REQUEUE_IDS: ""
   # Districts to read again with the current reader even if they have a published table (D-069).
@@ -27,7 +27,7 @@ env:
   RETIRE_FUTURE: "false"
   REQUEUE_REASON: "[lane_label] Cột không có tên trong tài liệu (Column N): xem tài liệu gốc trước khi duyệt (D-067)"
   REJECT_REASON: "Loại khi rà hàng chờ 2026-11-16: bảng đọc sai hoặc không phải bảng hiện hành"
-  REASON: "Gỡ: Cicero SD 99 đọc sai dấu $ thành số 3 ($63,880 thành $363,880) (D-194)"
+  REASON: "Gỡ: bảng ban quản lý hoặc quỹ ngoại khóa, không phải bảng giáo viên (D-195)"
   TARGET: ${{ github.ref_name == 'run/unpublish-production' && 'production' || 'preview' }}
 
 jobs:

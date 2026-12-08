@@ -17,6 +17,7 @@ reasons. The checks:
 5. ``double_extraction``: two independent extractions agree cell by cell
    (:func:`compare_extractions`; not applicable to deterministic state files).
 6. ``start_change``: starting pay moved more than 20 % against the previous school year.
+7. ``staff``: the title or a column heading names administrators (D-195).
 """
 
 from __future__ import annotations
@@ -307,6 +308,24 @@ def check_steps(s: ScheduleDraft) -> list[Issue]:
     return []
 
 
+_ADMIN_WORDS = re.compile(
+    r"superintendent|principal|\bdirectors?\b|\bchief\b|\bmanagement\b|\bcabinet\b|administrator",
+    re.I,
+)
+
+
+def check_staff(s: ScheduleDraft) -> list[Issue]:
+    """A title or column heading naming administrators is not a teacher schedule (D-195)."""
+    if s.schedule_type != "teacher":
+        return []
+    for text in [s.title, *(ln.label_raw for ln in s.lanes)]:
+        if _ADMIN_WORDS.search(text):
+            return [
+                Issue("staff", f"Có vẻ là bảng lương quản lý, không phải giáo viên: {text[:80]!r}")
+            ]
+    return []
+
+
 def check_range(s: ScheduleDraft) -> list[Issue]:
     low, high = RANGES[s.pay_basis]
     amounts = [c.amount_cents for c in s.cells.values() if c.amount_cents is not None]
@@ -432,6 +451,7 @@ def validate(
     issues += check_cell_count(s)
     issues += check_monotonic(s)
     issues += check_labels(s)
+    issues += check_staff(s)
     issues += check_steps(s)
     issues += check_range(s)
     issues += check_school_year(s, today, published_year, allow_history)
