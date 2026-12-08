@@ -2369,3 +2369,11 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 
 - **Lỗi:** bộ đọc `pdfplumber-words@20`/`layout-text@20` đọc dấu `$` của trang scan thành số `3` (PDF ghi $63,880, site hiện $363,880; thêm các ô $355,590, $363,568, $363,640). Bảng còn thiếu bậc, nhãn cột sai và là năm 2022-23.
 - **Xử lý:** gỡ theo URL tài liệu (`pipeline/sources/unpublish-20261208.txt`, workflow `unpublish.yml`).
+
+## D-195 (2026-12-08): Chặn bảng quản lý; "Duyệt hết" bỏ qua cảnh báo nặng
+
+- **Gỡ:** Davis Joint Unified (bảng Cabinet), Alameda COE (bảng Certificated Management), CCSD 146 (tổng quỹ hoạt động ngoại khóa ở phụ lục B). Đã đối chiếu tài liệu gốc.
+- **Luật mới `staff`** (`validate.py`): tiêu đề hoặc nhãn cột nêu chức danh quản lý thì vào hàng chờ.
+- **"Duyệt hết"** không publish bảng có cảnh báo `range`, `staff` hoặc năm học quá xa; phải duyệt từng bảng.
+- **Giữ nguyên:** trần $250.000 và biên độ 4× của D-191.
+- **Còn lại:** bảng đã publish trước luật này không tự bị gỡ.

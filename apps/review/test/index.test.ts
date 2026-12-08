@@ -267,6 +267,18 @@ describe("xem và duyệt", () => {
     expect(list).not.toContain('action="/approve-all"');
   });
 
+  it("duyệt hết không publish bảng có cảnh báo số tiền bất thường (D-195)", async () => {
+    await db
+      .prepare("UPDATE review_queue SET reason = '[range] test' WHERE schedule_id = 10")
+      .run();
+    const res = await req("/approve-all", form({ state: "" }));
+    expect(await res.text()).toContain("Đã duyệt và publish 0 bảng");
+    const s = await db
+      .prepare("SELECT status FROM schedules WHERE id = 10")
+      .first<{ status: string }>();
+    expect(s?.status).toBe("draft");
+  });
+
   it("duyệt hết bỏ qua bảng đã bị loại", async () => {
     await req("/s/10/reject", form({ reason: "Sai học khu" }));
     const res = await req("/approve-all", form({ state: "" }));
