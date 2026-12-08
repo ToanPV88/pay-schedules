@@ -195,6 +195,17 @@ export function contractsHubPage(
 <p class="lede">How many days teachers work, how much sick leave they can bank and how many personal days they get, read from each school district’s collective bargaining agreement.</p>
 <ul class="result-list">
 ${items}</ul>
+<section aria-labelledby="contracts-guide-heading">
+<h2 id="contracts-guide-heading">What collective bargaining agreements cover beyond base pay</h2>
+<p>Two school districts with identical salary schedules can offer very different working conditions.
+Published teacher contracts set the rules behind the paycheck:</p>
+<ul>
+<li><strong>Contract work days:</strong> Most public school contracts run roughly 180 to 195 work days per year; working ten extra days for the same annual salary lowers the effective daily rate by more than 5%.</li>
+<li><strong>Sick leave accumulation caps:</strong> Some districts cap unused sick days at 90 to 180 days, while others allow unlimited banking that can later offset retirement service credit or earn a severance payout.</li>
+<li><strong>Personal days and contract duration:</strong> Personal leave days and multi-year contract expiration dates tell you when the next round of salary negotiations will reopen.</li>
+</ul>
+<p>Read our <a href="/guides/teacher-contract-days-and-hours">guide to teacher contract days, hours and daily rates</a>, or compare districts side by side with <a href="/compare">Compare</a>.</p>
+</section>
 ${adSlot(site, "page-end")}
 ${breadcrumbData(site, [
   { name: "Home", path: "/" },

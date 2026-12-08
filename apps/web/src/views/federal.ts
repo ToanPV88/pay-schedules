@@ -126,6 +126,21 @@ Personnel Management: the base table and every locality pay area, by grade and s
 ${base}
 <h2 id="localities">${data.year} GS locality pay tables</h2>
 <ul class="columns">${list}</ul>
+<section aria-labelledby="gs-guide-heading">
+<h2 id="gs-guide-heading">How General Schedule grades, steps and locality pay work</h2>
+<p>The General Schedule covers most white-collar federal civilian employees across 15 grades
+(GS-1 through GS-15) and 10 steps within each grade. Waiting periods between steps follow a fixed
+federal calendar: 1 year for steps 1–4, 2 years for steps 4–7 and 3 years for steps 7–10—so moving
+from step 1 to step 10 within one grade takes 18 years unless an employee earns a quality step
+increase or a grade promotion.</p>
+<p>Locality pay adjusts the base table to reflect regional private-sector wages. Every metropolitan
+area has its own OPM locality table, while areas outside named metros use the “Rest of U.S.”
+table. Note that senior GS-15 steps in high-locality areas are capped by law at Level IV of the
+Executive Schedule (marked with an asterisk in the table). See also our
+<a href="/guides/teacher-vs-nurse-and-federal-pay">comparison of teacher, nurse and federal GS pay</a>
+and the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> for non-exempt
+hourly federal employees.</p>
+</section>
 ${va}`;
 }
 
@@ -186,7 +201,19 @@ Officer, by facility (station).</p>
 <tbody>
 ${rows}</tbody>
 </table>
-</div>`;
+</div>
+<section aria-labelledby="va-guide-heading">
+<h2 id="va-guide-heading">How Title 38 VA nurse locality pay works</h2>
+<p>Unlike General Schedule civil servants, Department of Veterans Affairs registered nurses are
+paid under 38 U.S.C. Chapter 74 (Title 38) locality pay systems. Each VA medical center surveys
+competing hospitals in its local labor market and publishes separate annual schedules by nurse
+grade (Nurse I through Nurse V) and step—which is why two VA facilities in the same state can have
+different pay tables. VA nurses also earn federal benefits (FERS pension, Thrift Savings Plan
+matching, FEHB health insurance) and separate evening, night, weekend and holiday differentials.</p>
+<p>Compare federal VA nurse tables with union hospital hourly scales on our
+<a href="/nurse-pay">hospital nurse pay page</a>, or read our
+<a href="/guides/teacher-vs-nurse-and-federal-pay">public-sector pay comparison guide</a>.</p>
+</section>`;
 }
 
 export function vaStationPage(name: string, tables: PayTable[]): Html {

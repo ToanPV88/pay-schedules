@@ -88,6 +88,7 @@ describe("Guides (D-173)", () => {
     expect(text).toContain("ranks 1st of the 2 states");
     expect(text).toContain("6 of 6 districts (100%)");
     expect(text).toContain("Test District 6");
+    expect(text).toContain('id="state-dist-aa-title"');
     const small = computeGuideData(bb.slice(0, 4), []);
     expect(String(stateAnalysis({ code: "BB", slug: "bb", name: "B" }, small, all))).toBe("");
   });

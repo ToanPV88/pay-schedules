@@ -97,4 +97,23 @@ describe("trang chủ và trang bang", () => {
     expect(nav).not.toContain('href="/search"');
     expect(nav).toContain('href="/guides"');
   });
+
+  it("trang /about và /methodology có số liệu D1 trực tiếp, JSON-LD E-E-A-T; /compare và /calculator có hướng dẫn đọc (D-191)", async () => {
+    await seed();
+    const about = await page("/about", { CONTACT_EMAIL: "contact@example.invalid" });
+    expect(about).toContain('id="coverage-snapshot-heading"');
+    expect(about).toContain("Published school districts");
+    expect(about).toContain("Latest schedule update");
+    expect(about).toContain('"@type":"AboutPage"');
+    expect(about).toContain("contact@example.invalid");
+
+    const methodology = await page("/methodology");
+    expect(methodology).toContain("Live database snapshot");
+    expect(methodology).toContain("$15,000 to $250,000");
+
+    const compare = await page("/compare");
+    expect(compare).toContain('id="compare-guide-heading"');
+    const calc = await page("/calculator");
+    expect(calc).toContain('id="calc-guide-heading"');
+  });
 });

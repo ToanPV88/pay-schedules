@@ -719,14 +719,29 @@ app.get("/api/suggest", async (c) => {
 // ---------------------------------------------------------------- trang nội dung
 
 for (const [slug, content] of Object.entries(CONTENT_PAGES)) {
-  app.get(`/${slug}`, (c) => {
+  app.get(`/${slug}`, async (c) => {
     const meta = {
       title: pageTitle(content.title),
       description: content.description,
       canonicalPath: `/${slug}`,
       noAds: content.noAds,
     };
-    const body = content.body(c.env.CONTACT_EMAIL || null);
+    const contactEmail = c.env.CONTACT_EMAIL || null;
+    const origin = site(c).origin;
+    if (content.liveStats) {
+      const [coverage, recent] = await Promise.all([
+        getCoverage(c.env.DB).catch(() => null),
+        listRecentlyUpdated(c.env.DB, { limit: 1 }).catch(() => []),
+      ]);
+      const body = content.body({
+        contactEmail,
+        origin,
+        coverage,
+        lastUpdatedAt: recent[0]?.updatedAt ?? null,
+      });
+      return page(c, meta, body, { control: PAGE_CACHE, tags: [TAG_HOME] });
+    }
+    const body = content.body({ contactEmail, origin });
     return page(c, meta, body, { control: STATIC_PAGE_CACHE });
   });
 }
@@ -1391,7 +1406,7 @@ app.get("/compare/:pair", async (c) => {
     hits: [],
     heading,
     lede: html`${summaryText} <a href="${districtPath(a.stateSlug, a.slug)}">${a.name}</a> (${a.stateName}) and <a href="${districtPath(b.stateSlug, b.slug)}">${b.name}</a> (${b.stateName}), from each district’s latest published schedule.`,
-    before: headToHead(a, b, all),
+    before: headToHead(a, b, all, [entries[0]?.schedule ?? null, entries[1]?.schedule ?? null]),
   });
   const tags = [TAG_COMPARE, districtTag(a.id), districtTag(b.id)];
   return page(c, meta, body, { control: PAGE_CACHE, tags });

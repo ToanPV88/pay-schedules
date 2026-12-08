@@ -2,25 +2,92 @@
  * Trang tin cậy và pháp lý. Đây là bản đầu của Công đoạn 6; Công đoạn 8 rà lại privacy và terms
  * trước khi gắn quảng cáo (cookie, nền tảng quản lý đồng ý).
  */
-import { REPORT_RETENTION_DAYS } from "@pay-schedules/db";
-import { html } from "hono/html";
+import { type Coverage, REPORT_RETENTION_DAYS } from "@pay-schedules/db";
+import { html, raw } from "hono/html";
 import { SITE_NAME } from "../env";
+import { formatDate, plural } from "../format";
+import { jsonForScript } from "./faq";
 import type { Html } from "./layout";
+import { studentsLabel } from "./overview";
+
+export interface ContentContext {
+  contactEmail: string | null;
+  origin?: string;
+  coverage?: Coverage | null;
+  lastUpdatedAt?: string | null;
+}
 
 export interface ContentPage {
   title: string;
   description: string;
   /** Không gắn mã AdSense ở trang pháp lý và liên hệ (D-189). */
   noAds?: boolean;
-  body: (contactEmail: string | null) => Html;
+  /** Trang có hiển thị số liệu độ phủ thực tế từ D1 (D-191). */
+  liveStats?: boolean;
+  body: (ctx: ContentContext) => Html;
+}
+
+function coverageSnapshot(
+  heading: string,
+  coverage: Coverage | null | undefined,
+  lastUpdatedAt: string | null | undefined,
+): Html {
+  if (!coverage || coverage.districts === 0) {
+    return html``;
+  }
+  const updated = lastUpdatedAt
+    ? html`<div><dt>Latest schedule update</dt><dd><time datetime="${lastUpdatedAt.slice(0, 10)}">${formatDate(lastUpdatedAt)}</time></dd></div>`
+    : html``;
+  return html`<section aria-labelledby="coverage-snapshot-heading">
+<h2 id="coverage-snapshot-heading">${heading}</h2>
+<dl class="facts">
+<div><dt>Published school districts</dt><dd>${coverage.districts.toLocaleString("en-US")}</dd></div>
+<div><dt>States represented</dt><dd>${coverage.states.toLocaleString("en-US")}</dd></div>
+<div><dt>Published teacher schedules</dt><dd>${coverage.schedules.toLocaleString("en-US")}</dd></div>
+<div><dt>Students covered</dt><dd>${studentsLabel(coverage.students)}</dd></div>
+${updated}</dl>
+<p class="muted">Counts update directly from our published database. See the <a href="/recently-updated">recently updated schedule log</a> for the latest additions and revisions.</p>
+</section>`;
+}
+
+function aboutJsonLd(origin: string | undefined, contactEmail: string | null): Html {
+  if (!origin) {
+    return html``;
+  }
+  const org: Record<string, unknown> = {
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: `${origin}/`,
+    publishingPrinciples: `${origin}/editorial-policy`,
+    correctionsPolicy: `${origin}/editorial-policy#corrections`,
+  };
+  if (contactEmail) {
+    org.email = contactEmail;
+    org.contactPoint = {
+      "@type": "ContactPoint",
+      contactType: "editorial and data corrections",
+      email: contactEmail,
+      url: `${origin}/contact`,
+    };
+  }
+  const ld = jsonForScript({
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: `About ${SITE_NAME}`,
+    url: `${origin}/about`,
+    mainEntity: org,
+  });
+  return html`<script type="application/ld+json">${raw(ld)}</script>`;
 }
 
 const about: ContentPage = {
   title: "About",
   description: `What ${SITE_NAME} is, who it is for, what it covers and how it is run.`,
-  body: () => html`<h1>About ${SITE_NAME}</h1>
+  liveStats: true,
+  body: ({ contactEmail, origin, coverage, lastUpdatedAt }) => html`<h1>About ${SITE_NAME}</h1>
 <p class="lede">${SITE_NAME} collects the salary schedules that public employers in the United States publish, starting with school districts, and shows each one as a searchable table with a link to its source document.</p>
 <p>Public pay is public information, but it is scattered across thousands of district websites, board meeting packets and union contracts, often as scanned PDFs. Finding and comparing two districts can take an afternoon. This site puts the schedules in one place, in the same format, so that anyone can look up, compare and check them in a minute.</p>
+${coverageSnapshot("Current coverage", coverage, lastUpdatedAt)}
 
 <h2>Who it is for</h2>
 <ul>
@@ -39,18 +106,15 @@ const about: ContentPage = {
 </ul>
 <p>Each district page adds what a PDF alone does not: a salary calculator, key facts, a comparison with nearby districts and the state, and earlier school years.</p>
 
-<h2>How it works</h2>
-<p>Documents are collected from public pages and read by software; every table must pass automated checks before it is published, and every table links to the document it came from. The <a href="/methodology">methodology</a> explains the process and its measured accuracy, and the <a href="/editorial-policy">editorial policy</a> explains how we write, correct and update content.</p>
-
-<h2>What this site does not do</h2>
+<h2>Editorial standards and data governance</h2>
 <ul>
-<li>It does not publish the names or pay of individual employees. Only the employer’s schedule is shown.</li>
-<li>It does not estimate or fill in missing figures. A blank cell means the source has no amount there.</li>
-<li>It is not affiliated with any school district, union or government agency.</li>
+<li><strong>Primary public sources only:</strong> Every table links back to the board-approved PDF, union contract or state education agency file it came from, along with the exact retrieval date.</li>
+<li><strong>No invented or LLM-generated numbers:</strong> Tables are parsed deterministically and checked against strict validation rules before publication. Missing cells stay blank—nothing is guessed or interpolated.</li>
+<li><strong>Immutable history and transparent corrections:</strong> Published tables are never silently overwritten; corrections create a new record while preserving earlier years for verification.</li>
+<li><strong>Editorial independence:</strong> ${SITE_NAME} is an independent reference project with no affiliation to any school district, union, employer or government agency. Advertising supports hosting and maintenance, and advertisers have zero say over coverage or editorial content.</li>
 </ul>
-
-<h2>Who runs it</h2>
-<p>${SITE_NAME} is an independent project. It is free to use and is supported by advertising; advertisers have no say over which districts are covered or what is written about them. Questions, corrections and data requests are welcome on the <a href="/contact">contact page</a>.</p>`,
+<p>Read the full <a href="/methodology">methodology</a> and <a href="/editorial-policy">editorial policy</a>, or reach us on the <a href="/contact">contact page</a> for corrections, updates or data requests.</p>
+${aboutJsonLd(origin, contactEmail)}`,
 };
 
 const editorial: ContentPage = {
@@ -93,8 +157,10 @@ const editorial: ContentPage = {
 const methodology: ContentPage = {
   title: "Methodology",
   description: "How salary schedules are collected, extracted and checked.",
-  body: () => html`<h1>Methodology</h1>
+  liveStats: true,
+  body: ({ coverage, lastUpdatedAt }) => html`<h1>Methodology</h1>
 <p class="lede">Every table on this site comes from a document that a school district or a state education agency publishes. Each table links to that document.</p>
+${coverageSnapshot("Live database snapshot", coverage, lastUpdatedAt)}
 <h2 id="sources">Sources</h2>
 <p>The list of districts comes from the National Center for Education Statistics (Common Core of Data). Schedules come from district websites and, where available, from data that state education agencies publish. Documents are downloaded only from public pages, respecting each site’s robots.txt and a minimum delay between requests.</p>
 <h2 id="document-types">Document types and school years</h2>
@@ -103,7 +169,7 @@ const methodology: ContentPage = {
 <h2 id="extraction">Extraction</h2>
 <p>Tables are read from the documents automatically. The original labels for steps and lanes are kept as written; lanes are also mapped to common levels (BA, MA and so on) when the mapping is unambiguous, so that districts can be compared. Amounts are stored exactly as printed. Nothing is rounded, interpolated or estimated.</p>
 <h2 id="checks">Checks</h2>
-<p>Before a table is published it must pass automated checks, for example: salaries do not fall as steps or lanes rise, unless the document says why; every cell is accounted for; amounts fall in a plausible range for annual pay; the school year can be read from the document. A table that fails any check is held for review and is not shown.</p>
+<p>Before a table is published automatically it must pass a battery of validation rules: salaries do not fall as steps or lanes rise (unless the document carries an explicit note); every step-by-lane cell is accounted for; every annual salary falls within a plausible range ($15,000 to $250,000) and the top-to-bottom spread stays within 4× so OCR digit errors or non-teacher columns cannot slip through; two independent readers agree cell by cell on district PDFs; and the school year can be read from the document. A table that fails any check is held in a review queue for human inspection and is not published automatically.</p>
 <p>Tables taken from a state's own data file (for example California's Form J-90) are an exception: they are what each district reported to the state. If the only problem is a value that looks unusual — pay that goes down from one step to the next, a lane with more education that pays less, or a large change from the previous year — the table is shown as reported, and the district page says which check flagged it. We do not change reported values.</p>
 <p>The same applies to tables read from a district's website when the only flag is that the table starts above step 1 (both of our readers agree on it) or that it is from an earlier school year (up to three years old; we show the year and say a newer schedule may exist). Older tables are not shown.</p>
 <p><strong>“Passed automated checks” does not mean a person has verified the table.</strong> Extraction can still be wrong. The source document always governs, and you can report an error from the district page.</p>
@@ -120,7 +186,7 @@ const methodology: ContentPage = {
 <h2 id="comparisons">Comparisons</h2>
 <p>Nearby-district comparisons use three cells from each district’s latest published schedule: bachelor’s degree at step 1, master’s degree at step 10, and the highest amount on the schedule. When a schedule has no such cell, the comparison shows a dash. Districts define steps and lanes differently, so a comparison is a starting point, not an equivalence.</p>
 <h2 id="history">Earlier years</h2>
-<p>When a district publishes a new schedule, the earlier one stays available on its own page. A published table is never edited in place: a corrected table replaces it as a new record.</p>`,
+<p>When a district publishes a new schedule, the earlier one stays available on its own page. A published table is never edited in place: a corrected table replaces it as a new record.${coverage && coverage.districts > 0 ? html` Across the site today, ${plural(coverage.schedules, "published schedule", "published schedules")} cover ${plural(coverage.districts, "district", "districts")}.` : ""}</p>`,
 };
 
 const privacy: ContentPage = {
@@ -197,7 +263,7 @@ const contact: ContentPage = {
   title: "Contact",
   description: `How to report a data error, request a schedule update or removal, or reach the ${SITE_NAME} editorial team.`,
   noAds: true,
-  body: (contactEmail) => {
+  body: ({ contactEmail }) => {
     const email = contactEmail
       ? html`<p>Direct email: <a href="mailto:${contactEmail}">${contactEmail}</a></p>`
       : html`<p>A direct contact address will be listed here soon.</p>`;

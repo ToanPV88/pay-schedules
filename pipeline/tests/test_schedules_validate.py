@@ -114,7 +114,11 @@ class TestChecks:
     def test_range_catches_hourly_and_daily_figures(self) -> None:
         assert check_range(grid([[52.5, 55]]))[0].code == "range"
         assert check_range(grid([[350, 400]]))[0].code == "range"
+        assert check_range(grid([[260000, 270000]]))[0].code == "range"
         assert check_range(grid([[400000, 410000]]))[0].code == "range"
+        # D-191: spread > 4x within an annual teacher grid triggers manual review.
+        assert check_range(grid([[45000, 50000], [55000, 210000]]))[0].code == "range"
+        assert check_range(grid([[50000, 60000], [90000, 180000]])) == []
         assert check_range(grid([[48000, 52000]])) == []
 
     def test_school_year(self) -> None:

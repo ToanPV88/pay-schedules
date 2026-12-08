@@ -51,6 +51,7 @@ describe("trang so sánh hai học khu (D-118)", () => {
       "Starting pay is $2,000 higher in Test Valley Unified School District ($50,000 vs $48,000); the top of the scale is $5,000 higher in Test Valley Unified School District ($62,000 vs $57,000).",
     );
     expect(html).toContain('id="head-heading"');
+    expect(html).toContain('id="pair-spread-title"');
     expect(html).toContain("$5,000 more in Test Valley Unified School District");
     expect(html).toContain('id="same-cell-heading"');
     expect(html).toContain('content="index, follow"');

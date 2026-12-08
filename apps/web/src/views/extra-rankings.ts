@@ -188,6 +188,17 @@ ${stateRows}</tbody>
 </div>
 <h2>Highest head football coach stipends</h2>
 ${stipendTable(top, "Top 25 districts by head football coach stipend", true)}
+<section aria-labelledby="coaching-context-heading">
+<h2 id="coaching-context-heading">How high school coaching stipends are structured</h2>
+<p>School districts set extra-duty stipends in one of three ways: a flat annual dollar amount per
+sport, a percentage of the base teacher salary schedule (often tied to BA step 1), or a separate
+experience ladder where veteran coaches move up steps each season. Large suburban districts often
+pay a separate athletic coordinator supplement or extended-year contract days on top of the
+coaching stipend.</p>
+<p>Base salary schedules exclude coaching pay. For a closer look at extra-duty pay, department
+chair stipends and longevity bonuses, read our
+<a href="/guides/teacher-stipends-longevity-extra-duty-pay">guide to teacher stipends and extra-duty pay</a>.</p>
+</section>
 ${STIPEND_NOTE}
 ${adSlot(site, "page-end")}`;
 }
@@ -260,6 +271,17 @@ ${stateRows}</tbody>
 </div>
 <h2>Highest substitute daily rates</h2>
 ${substituteTable(top, "Top 25 districts by highest substitute daily rate", true)}
+<section aria-labelledby="sub-context-heading">
+<h2 id="sub-context-heading">Why substitute daily rates vary inside the same district</h2>
+<p>Most school districts publish several tiers of daily substitute pay rather than a single flat
+rate. The lowest rate typically covers day-to-day coverage by a non-certified or emergency-permit
+substitute, while higher tiers reward licensed teachers, retired district educators, building-based
+permanent subs and <strong>long-term assignments</strong> (often kicking in after 10 to 20
+consecutive days in the same classroom, when lesson planning and grading are expected).</p>
+<p>For a detailed breakdown of day-to-day vs. long-term tiers, half-day rules and how substitute
+pay compares with salaried teachers’ daily rates, read our
+<a href="/guides/substitute-teacher-pay-explained">substitute teacher pay guide</a>.</p>
+</section>
 ${SUBSTITUTE_NOTE}
 ${adSlot(site, "page-end")}`;
 }
