@@ -613,7 +613,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reason", required=True, help="Lý do ghi vào district_pipeline/review_queue")
     p.add_argument("--sql", required=True, help="Tệp SQL đầu ra")
     p.set_defaults(func=_cmd_unpublish_docs)
-    p = sub.add_parser("manual-build", help="SQL cho một bảng nhập tay đã đối chiếu (D-198)")
+    p = sub.add_parser("manual-build", help="SQL cho một bảng nhập tay đã đối chiếu (D-199)")
     p.add_argument("--file", required=True, help="JSON trong sources/manual/")
     p.add_argument("--sql", required=True, help="Tệp SQL đầu ra")
     p.set_defaults(func=_cmd_manual_build)

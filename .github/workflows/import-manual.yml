@@ -1,4 +1,4 @@
-# Nạp một bảng nhập tay đã đối chiếu (pipeline/sources/manual/, DECISIONS.md D-198).
+# Nạp một bảng nhập tay đã đối chiếu (pipeline/sources/manual/, DECISIONS.md D-199).
 # Đẩy lên run/import-manual-preview hoặc run/import-manual-production (production chỉ chạy từ
 # commit đã merge vào main).
 name: Import manual schedule

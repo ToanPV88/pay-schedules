@@ -33,6 +33,7 @@ export interface ComparePageData {
   heading?: string;
   lede?: Html;
   before?: Html;
+  after?: Html;
 }
 
 /** Danh sách học khu gợi ý sẵn (thẻ bấm được), mỗi thẻ dẫn tới `hrefOf(key)`. */
@@ -275,7 +276,8 @@ ${compareRows(data, keys)}</tbody>
 </table>
 </div>
 ${benchmarkTable}
-${adder}`;
+${adder}
+${data.after ?? html``}`;
 }
 
 // ---------------------------------------------------------------- /calculator

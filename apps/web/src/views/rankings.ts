@@ -3,9 +3,13 @@
  * /rankings/<mốc>/<bang>. Số liệu là mốc của năm mới nhất mỗi học khu (ranks.ts).
  */
 import type { SummaryEntry } from "@pay-schedules/db";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
 import { formatCents, schoolYearLabel } from "../format";
+import { median } from "../insights";
 import { MILESTONES, type Milestone, ranking } from "../ranks";
+import { jsonForScript } from "./faq";
+import { barChart } from "./guide-chart";
+import { guideBySlug, guidePath } from "./guides";
 import { breadcrumbs, type Html } from "./layout";
 import { districtPath } from "./parts";
 
@@ -158,7 +162,34 @@ function stateList(states: StateLink[], milestone: Milestone): Html {
 
 const NOTE = html`<p class="muted">Only districts whose latest published teacher schedule is an annual salary schedule are ranked. Districts with the same amount share a rank. Figures come from each district’s own document; check the district page for the source.</p>`;
 
-export function rankingsOverviewPage(entries: SummaryEntry[]): Html {
+/** Tiêu đề và mô tả SERP có số liệu trực tiếp từ bảng xếp hạng (D-198). */
+export function rankingMeta(
+  entries: SummaryEntry[],
+  milestone: Milestone,
+  state: { slug: string; name: string } | null,
+): { title: string; description: string } {
+  const info = MILESTONE_INFO[milestone];
+  const scoped = state ? entries.filter((e) => e.stateSlug === state.slug) : entries;
+  const rows = ranking(scoped, milestone);
+  const top = rows[0];
+  const med = median(rows.map((r) => r.cents));
+  if (state) {
+    const title = `Highest ${state.name} teacher ${info.label.toLowerCase()} by district`;
+    const description =
+      top && med !== null
+        ? `${rows.length.toLocaleString("en-US")} ${state.name} school districts ranked by teacher ${info.label.toLowerCase()}: #1 ${top.entry.name} (${formatCents(top.cents)}), state median ${formatCents(med)}.`
+        : `${state.name} school districts ranked by teacher ${info.label.toLowerCase()}: ${info.definition}.`;
+    return { title, description };
+  }
+  const title = `Highest teacher ${info.label.toLowerCase()} by school district`;
+  const description =
+    top && med !== null
+      ? `Top ${NATIONAL_LIMIT} US school districts ranked by teacher ${info.label.toLowerCase()}: #1 ${top.entry.name}, ${top.entry.stateCode} (${formatCents(top.cents)}); median ${formatCents(med)} across ${rows.length.toLocaleString("en-US")} districts.`
+      : `The top ${NATIONAL_LIMIT} school districts ranked by teacher ${info.label.toLowerCase()}: ${info.definition}. Rankings by state too.`;
+  return { title, description };
+}
+
+export function rankingsOverviewPage(entries: SummaryEntry[], origin?: string): Html {
   const crumbs = breadcrumbs([{ label: "Home", href: "/" }, { label: "Rankings" }]);
   const sections = MILESTONES.map((m) => {
     const info = MILESTONE_INFO[m];
@@ -173,6 +204,18 @@ ${rankTable(rows.slice(0, OVERVIEW_LIMIT), `Top ${OVERVIEW_LIMIT} districts by $
 <p><a href="${rankingPath(m)}">See the top ${NATIONAL_LIMIT} and rankings by state</a></p>
 </section>`;
   });
+  const ld = origin
+    ? html`<script type="application/ld+json">${raw(
+        jsonForScript({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+            { "@type": "ListItem", position: 2, name: "Rankings", item: `${origin}/rankings` },
+          ],
+        }),
+      )}</script>`
+    : html``;
   return html`${crumbs}
 <h1>Teacher salary rankings</h1>
 <p class="lede">School districts ranked at three points of the salary schedule: starting pay, mid-career pay with a master’s degree, and the top of the scale.</p>
@@ -185,13 +228,14 @@ ${sections}
 <li><a href="/nurse-pay">Nurse pay scales by hospital</a></li>
 </ul>
 </section>
-${NOTE}`;
+${NOTE}${ld}`;
 }
 
 export function rankingPage(
   entries: SummaryEntry[],
   milestone: Milestone,
   state: { slug: string; name: string } | null,
+  origin?: string,
 ): Html {
   const info = MILESTONE_INFO[milestone];
   const scoped = state ? entries.filter((e) => e.stateSlug === state.slug) : entries;
@@ -213,14 +257,116 @@ export function rankingPage(
   const lede = state
     ? html`All ${count} ${state.name} districts on this site, ranked by ${info.definition}.`
     : html`The ${shown.length} highest-paying of ${count} districts on this site, ranked by ${info.definition}.`;
+  const stateGuide = state ? guideBySlug(`${state.slug}-teacher-salary-guide`) : null;
+  const guideLink =
+    state && stateGuide
+      ? html` · <a href="${guidePath(stateGuide.slug)}">${state.name} teacher salary guide</a>`
+      : html``;
   const back = state
-    ? html`<p><a href="/${state.slug}">All ${state.name} districts and schedules</a> · <a href="${rankingPath(milestone)}">National ranking</a></p>`
+    ? html`<p><a href="/${state.slug}">All ${state.name} districts and schedules</a> · <a href="${rankingPath(milestone)}">National ranking</a>${guideLink}</p>`
     : stateList(statesWithData(entries, milestone), milestone);
+
+  const chart = barChart(
+    `rank-chart-${info.slug}-${state?.slug ?? "us"}`,
+    `Top ${Math.min(10, shown.length)} districts by ${info.label.toLowerCase()} in ${where}`,
+    `Highest published annual ${info.label.toLowerCase()} (${info.definition}) across ${count} ranked districts in ${where}.`,
+    shown.slice(0, 10).map((r, i) => ({
+      label: state ? r.entry.name : `${r.entry.name} (${r.entry.stateCode})`,
+      cents: r.cents,
+      highlight: i === 0,
+    })),
+  );
+
+  const top = rows[0];
+  const med = median(rows.map((r) => r.cents));
+  const faqs: { question: string; answer: string }[] = [];
+  if (top) {
+    const place = state ? state.name : "the United States";
+    const topLabel = state ? top.entry.name : `${top.entry.name} (${top.entry.stateName})`;
+    faqs.push({
+      question: `Which school district has the highest teacher ${info.label.toLowerCase()} in ${place}?`,
+      answer: `${topLabel} ranks #1 in ${place} for teacher ${info.label.toLowerCase()} at ${formatCents(top.cents)} per year (${schoolYearLabel(top.entry.schoolYear)} schedule), out of ${count} published annual salary schedules on this site.`,
+    });
+  }
+  if (med !== null && rows.length >= 2) {
+    const place = state ? state.name : "the United States";
+    const bottom = rows[rows.length - 1];
+    const rangeBit =
+      top && bottom
+        ? ` Published schedules range from ${formatCents(bottom.cents)} to ${formatCents(top.cents)}.`
+        : "";
+    faqs.push({
+      question: `What is the median teacher ${info.label.toLowerCase()} in ${place}?`,
+      answer: `Across ${count} published school district salary schedules in ${place}, the median ${info.label.toLowerCase()} is ${formatCents(med)} per year.${rangeBit}`,
+    });
+  }
+
+  let ld = html``;
+  if (origin) {
+    const crumbLd = [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+      { "@type": "ListItem", position: 2, name: "Rankings", item: `${origin}/rankings` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: info.label,
+        item: `${origin}${rankingPath(milestone)}`,
+      },
+      ...(state
+        ? [
+            {
+              "@type": "ListItem",
+              position: 4,
+              name: state.name,
+              item: `${origin}${rankingPath(milestone, state.slug)}`,
+            },
+          ]
+        : []),
+    ];
+    const graph: Record<string, unknown>[] = [
+      { "@type": "BreadcrumbList", itemListElement: crumbLd },
+    ];
+    if (shown.length > 0) {
+      graph.push({
+        "@type": "ItemList",
+        name: `${info.label}: teacher salary ranking, ${where}`,
+        numberOfItems: shown.length,
+        itemListElement: shown.slice(0, 10).map((r, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: `${r.entry.name} (${formatCents(r.cents)})`,
+          url: `${origin}${districtPath(r.entry.stateSlug, r.entry.slug)}`,
+        })),
+      });
+    }
+    if (faqs.length > 0) {
+      graph.push({
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      });
+    }
+    ld = html`<script type="application/ld+json">${raw(jsonForScript({ "@context": "https://schema.org", "@graph": graph }))}</script>`;
+  }
+
+  const faqBlock =
+    faqs.length > 0
+      ? html`<section aria-labelledby="ranking-faq-heading">
+<h2 id="ranking-faq-heading">Questions people ask</h2>
+<dl class="faq">${faqs.map((f) => html`<dt>${f.question}</dt><dd>${f.answer}</dd>`)}</dl>
+</section>`
+      : html``;
+
   return html`${breadcrumbs(crumbItems)}
 <h1>${info.label}: teacher salary ranking, ${where}</h1>
 <p class="lede">${lede}</p>
 ${milestoneTabs(milestone, state?.slug)}
+${chart}
 ${rows.length > 0 ? rankTable(shown, caption, !state) : html`<p>No districts have this figure yet.</p>`}
+${faqBlock}
 ${back}
-${NOTE}`;
+${NOTE}${ld}`;
 }

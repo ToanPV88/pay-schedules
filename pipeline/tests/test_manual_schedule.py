@@ -1,4 +1,4 @@
-"""Manual entry (D-198) against the real D1 schema in SQLite; all data is made up."""
+"""Manual entry (D-199) against the real D1 schema in SQLite; all data is made up."""
 
 import datetime as dt
 import json

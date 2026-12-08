@@ -68,6 +68,7 @@ import {
 } from "@pay-schedules/db";
 import { type Context, Hono } from "hono";
 import { html } from "hono/html";
+import { districtAliases } from "./aliases";
 import {
   cachePurger,
   cacheTags,
@@ -245,18 +246,18 @@ import {
   STATE_PAGE_SIZE,
   STATE_RECENT,
   searchPage,
+  stateMetaDescription,
   statePage,
   TOP_LIMIT,
 } from "./views/pages";
-import { headToHead, pairSummary } from "./views/pair";
+import { headToHead, pairFaqSection, pairSummary } from "./views/pair";
 import { districtPath, placeLine } from "./views/parts";
 import {
   indexablePagePaths,
-  MILESTONE_INFO,
   MIN_INDEXED_STATE,
   milestoneBySlug,
-  NATIONAL_LIMIT,
   rankingHasRows,
+  rankingMeta,
   rankingPage,
   rankingPath,
   rankingsOverviewPage,
@@ -495,19 +496,28 @@ ${urls.join("\n")}
 });
 
 /**
- * Sitemap riêng cho trang bang, xếp hạng, bài hướng dẫn và insights có dữ liệu; /sitemap.xml giữ nguyên.
+ * Sitemap riêng cho trang chủ, công cụ, trang bang, xếp hạng, cặp so sánh nổi bật, bài hướng dẫn
+ * và insights có dữ liệu (D-198); /sitemap.xml giữ nguyên cho trang học khu.
  */
 app.get("/sitemap-pages.xml", async (c) => {
   const origin = new URL(c.req.url).origin;
   const entries = await latestSummaries(c.env.DB);
-  const paths = indexablePagePaths(entries);
+  const urlEntry = (path: string, lastmod?: string) =>
+    `<url><loc>${escapeXml(`${origin}${path}`)}</loc>${lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ""}</url>`;
+  const urls: string[] = [];
   if (entries.length > 0) {
-    paths.push(GUIDES_PATH, ...GUIDES.map((g) => guidePath(g.slug)));
-    if (insightsEnabled(c.env)) {
-      paths.push(INSIGHTS_PATH);
-    }
+    urls.push(
+      urlEntry("/"),
+      urlEntry("/compare"),
+      urlEntry("/calculator"),
+      urlEntry(OVERTIME_PATH),
+      ...indexablePagePaths(entries).map((p) => urlEntry(p)),
+      urlEntry(GUIDES_PATH),
+      ...GUIDES.map((g) => urlEntry(guidePath(g.slug), g.updated)),
+      ...(insightsEnabled(c.env) ? [urlEntry(INSIGHTS_PATH)] : []),
+      ...featuredPairs(entries).map(([a, b]) => urlEntry(pairPath(a, b))),
+    );
   }
-  const urls = paths.map((path) => `<url><loc>${escapeXml(`${origin}${path}`)}</loc></url>`);
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.join("\n")}
@@ -1417,11 +1427,22 @@ app.get("/compare/:pair", async (c) => {
   const heading = `${a.name} vs ${b.name} teacher salary`;
   const summaryText = pairSummary(a, b);
   const path = pairPath(a, b);
+  const labelWithAcronym = (e: SummaryEntry) => {
+    const alias = districtAliases({
+      name: e.name,
+      slug: e.slug,
+      state: { code: e.stateCode },
+    }).acronym;
+    return alias ? `${e.name} (${alias})` : e.name;
+  };
+  const pairTitle = `${labelWithAcronym(a)} vs ${labelWithAcronym(b)} Teacher Salary`;
   const meta = {
-    title: pageTitle(`${a.name} vs ${b.name}: teacher salary schedules compared`),
+    title: pageTitle(
+      pairTitle.length <= 68 ? pairTitle : `${a.name} vs ${b.name}: teacher salary compared`,
+    ),
     description:
       summaryText ||
-      `Teacher salary schedules of ${a.name} and ${b.name} side by side: starting pay, master’s step 10 and the top of the scale.`,
+      `Teacher salary schedules of ${labelWithAcronym(a)} and ${labelWithAcronym(b)} side by side: starting pay, master’s step 10 and the top of the scale.`,
     canonicalPath: path,
     noindex: !featured || hasQuery(c),
     script: true,
@@ -1437,6 +1458,7 @@ app.get("/compare/:pair", async (c) => {
     heading,
     lede: html`${summaryText} <a href="${districtPath(a.stateSlug, a.slug)}">${a.name}</a> (${a.stateName}) and <a href="${districtPath(b.stateSlug, b.slug)}">${b.name}</a> (${b.stateName}), from each district’s latest published schedule.`,
     before: headToHead(a, b, all, [entries[0]?.schedule ?? null, entries[1]?.schedule ?? null]),
+    after: pairFaqSection(site(c).origin, a, b),
   });
   const tags = [TAG_COMPARE, districtTag(a.id), districtTag(b.id)];
   return page(c, meta, body, { control: PAGE_CACHE, tags });
@@ -1637,7 +1659,10 @@ app.get("/rankings", async (c) => {
       "School districts ranked by teacher starting pay, master’s step 10 and the top of the salary scale, nationally and by state.",
     canonicalPath: "/rankings",
   };
-  return page(c, meta, rankingsOverviewPage(entries), { control: PAGE_CACHE, tags: [TAG_HOME] });
+  return page(c, meta, rankingsOverviewPage(entries, site(c).origin), {
+    control: PAGE_CACHE,
+    tags: [TAG_HOME],
+  });
 });
 
 app.get("/rankings/:milestone", async (c) => {
@@ -1646,14 +1671,14 @@ app.get("/rankings/:milestone", async (c) => {
     return notFound(c);
   }
   const entries = await latestSummaries(c.env.DB);
-  const info = MILESTONE_INFO[milestone];
+  const rm = rankingMeta(entries, milestone, null);
   const meta = {
-    title: pageTitle(`Highest teacher ${info.label.toLowerCase()} by school district`),
-    description: `The top ${NATIONAL_LIMIT} school districts ranked by teacher ${info.label.toLowerCase()}: ${info.definition}. Rankings by state too.`,
+    title: pageTitle(rm.title),
+    description: rm.description,
     canonicalPath: rankingPath(milestone),
     noindex: !rankingHasRows(entries, milestone),
   };
-  const body = rankingPage(entries, milestone, null);
+  const body = rankingPage(entries, milestone, null, site(c).origin);
   return page(c, meta, body, { control: PAGE_CACHE, tags: [TAG_HOME] });
 });
 
@@ -1670,14 +1695,14 @@ app.get("/rankings/:milestone/:state", async (c) => {
     return notFound(c);
   }
   const state = { slug: stateSlug, name: first.stateName };
-  const info = MILESTONE_INFO[milestone];
+  const rm = rankingMeta(entries, milestone, state);
   const meta = {
-    title: pageTitle(`${state.name} teacher ${info.label.toLowerCase()} by district`),
-    description: `${state.name} school districts ranked by teacher ${info.label.toLowerCase()}: ${info.definition}.`,
+    title: pageTitle(rm.title),
+    description: rm.description,
     canonicalPath: rankingPath(milestone, stateSlug),
     noindex: inState.length < MIN_INDEXED_STATE || !rankingHasRows(entries, milestone, stateSlug),
   };
-  const body = rankingPage(entries, milestone, state);
+  const body = rankingPage(entries, milestone, state, site(c).origin);
   return page(c, meta, body, {
     control: PAGE_CACHE,
     tags: [TAG_HOME, stateTag(first.stateCode)],
@@ -1701,13 +1726,6 @@ app.get("/:state", async (c) => {
     offset: (pageNumber - 1) * STATE_PAGE_SIZE,
     onlyWithSchedule: true,
   });
-  const meta = {
-    title: pageTitle(`${state.name} teacher salary schedules by district`),
-    description: `Teacher salary schedules for public school districts in ${state.name}, sortable by starting and maximum salary.`,
-    canonicalPath: `/${state.slug}`,
-    noindex: hasQuery(c) || totals.withSchedule === 0,
-    script: true,
-  };
   const top = (sortBy: "start" | "max") =>
     listDistrictsOfState(c.env.DB, state.code, {
       sort: sortBy,
@@ -1724,6 +1742,13 @@ app.get("/:state", async (c) => {
     latestSummaries(c.env.DB),
     summaryChanges(c.env.DB).catch(() => []),
   ]);
+  const meta = {
+    title: pageTitle(`${state.name} teacher salary schedules by district`),
+    description: stateMetaDescription(state, pay, totals),
+    canonicalPath: `/${state.slug}`,
+    noindex: hasQuery(c) || totals.withSchedule === 0,
+    script: true,
+  };
   const analysis = stateAnalysis(
     state,
     computeGuideData(
@@ -1744,6 +1769,7 @@ app.get("/:state", async (c) => {
     topStart,
     topMax,
     analysis,
+    origin: site(c).origin,
   });
   return page(c, meta, body, { control: PAGE_CACHE, tags: [stateTag(state.code)] });
 });
