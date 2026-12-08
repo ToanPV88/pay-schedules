@@ -17,7 +17,7 @@ concurrency:
 env:
   CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
   # Each list is applied only when set; leave the ones already applied empty.
-  URLS: "pipeline/sources/unpublish-20261208b.txt"
+  URLS: "pipeline/sources/unpublish-20261208c.txt"
   REJECT_IDS: ""
   REQUEUE_IDS: ""
   # Districts to read again with the current reader even if they have a published table (D-069).
