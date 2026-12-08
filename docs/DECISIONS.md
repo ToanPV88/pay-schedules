@@ -2377,3 +2377,8 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **"Duyệt hết"** không publish bảng có cảnh báo `range`, `staff` hoặc năm học quá xa; phải duyệt từng bảng.
 - **Giữ nguyên:** trần $250.000 và biên độ 4× của D-191.
 - **Còn lại:** bảng đã publish trước luật này không tự bị gỡ.
+
+## D-196 (2026-12-08): Gỡ thêm 3 bảng quản lý và quét bảng đã publish
+
+- **Gỡ:** Oak Grove Elementary (OGMA), Minnetonka (hiệu trưởng, hiệu phó), Solano COE (Certificated Directors).
+- **Quét:** workflow `list-staff.yml` (chỉ đọc D1 production) liệt kê bảng nghi sai theo tiêu đề, nhãn cột, tên tệp hoặc lương năm từ $200.000. Gỡ thêm bảng nào do chủ dự án duyệt.

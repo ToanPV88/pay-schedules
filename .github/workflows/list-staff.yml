@@ -1,0 +1,41 @@
+# Liệt kê (chỉ đọc) bảng giáo viên đã publish có vẻ là bảng của chức danh khác (D-196).
+# Đẩy commit đã có trên main lên nhánh run/list-staff.
+name: List staff tables
+
+on:
+  push:
+    branches: ["run/list-staff"]
+
+permissions:
+  contents: read
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Only from main
+        run: |
+          git fetch --quiet origin main
+          git merge-base --is-ancestor HEAD origin/main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Query D1
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npx wrangler d1 execute pay-schedules --remote --json \
+            --command "$(cat "$GITHUB_WORKSPACE/scripts/list_staff.sql")" > "$RUNNER_TEMP/rows.json"
+      - name: Print
+        run: python3 scripts/list_staff.py "$RUNNER_TEMP/rows.json"
