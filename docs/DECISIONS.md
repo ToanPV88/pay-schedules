@@ -2292,3 +2292,22 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Đóng gói (quy trình D-051):** `files.tar` (39 MB) trên nhánh `manual-files/manual-20261207-parentsquare`, danh sách `pipeline/sources/manual-20261207-parentsquare.csv` (`nces_id,file,url`): 23 học khu, 26 tệp. Link gốc là nguồn hiển thị.
 - **Chạy:** `manual_release` = `manual-20261207-parentsquare`, `ids_file` để trống.
 
+## D-189: Khắc phục kỹ thuật AdSense, khớp sitemap với noindex và dọn trang mỏng/trống (Bước 1)
+
+- **Ngày:** 2026-12-08. Chủ dự án duyệt triển khai Bước 1 sau khi Google AdSense từ chối với lý do "Low value content".
+- **Bối cảnh:** Rà soát mã nguồn và site thật (`payschedules.org`) cho thấy:
+  1. `adsbygoogle.js` đang chèn vào `<head>` của mọi trang, kể cả trang 404/500, `/search`, trang "Schedule not found", `/jobs`, `/report`, trang pháp lý/liên hệ và trang công cụ rỗng (`/calculator`, `/compare`).
+  2. `Content-Security-Policy` đang đặt `style-src 'self'` và `font-src 'self'`, chặn thẻ `<style>` động và phông chữ mà `adsbygoogle.js` (Auto ads) và Funding Choices CMP chèn vào, đồng thời thiếu `https://*.googletagservices.com` và ghi rõ `https://fundingchoicesmessages.google.com`.
+  3. Trang bang (`/:state`) đang liệt kê và gắn liên kết tới ~8.658 học khu chưa có bảng lương ("No schedule yet"), tạo ra các trang phân trang `?p=2..6` trống hoàn toàn và hàng nghìn liên kết nội bộ trỏ vào trang "Schedule not found".
+  4. `/sitemap.xml` vẫn phát URL các trang học khu bị `thinDistrictPage` gắn `noindex` (không có bảng năm hoặc `< 8` ô dương), các năm học cũ (`/{state}/{district}/{year}`), cùng ~200 trang lá bảng liên bang/VA mỏng; `/sitemap-extra-pay.xml` vẫn phát các trang lá phụ cấp HLV/dạy thay mỏng và trang hợp đồng ở bang `< 5` học khu (không có bảng so sánh bang); `/recently-updated?page=2+` chưa `noindex`; `/insights` chưa có trong `/sitemap-pages.xml`.
+- **Nội dung:**
+  - `apps/web/src/views/layout.ts`, `content.ts`, `index.ts`: thêm `PageMeta.noAds`; chỉ gắn `adsbygoogle.js` khi `!meta.noindex && !meta.noAds` (tắt ở mọi trang `noindex`, lỗi 404/500, `/search`, `/report`, `/jobs`, `/privacy`, `/terms`, `/contact`, và `/calculator`/`/compare` khi chưa chọn học khu).
+  - `apps/web/src/security.ts`: mở `style-src` cho `'unsafe-inline'` và các domain CSS của Google Ads/Funding Choices, mở `font-src` cho `https://*.gstatic.com` và `data:`, bổ sung `https://fundingchoicesmessages.google.com` và `https://*.googletagservices.com` vào `GOOGLE_ADS`; vẫn giữ `script-src` không có `'unsafe-inline'` hay `'unsafe-eval'` và `frame-ancestors 'none'`.
+  - `packages/db/src/site.ts`, `apps/web/src/views/pages.ts`, `index.ts`: trang bang (`/:state`) chỉ liệt kê các học khu đã có bảng lương giáo viên `published`, phân trang theo `totals.withSchedule`, và ghi chú số học khu còn lại kèm link tới `/search` để tra cứu hoặc gửi yêu cầu.
+  - `packages/db/src/site.ts`, `apps/web/src/facts.ts`, `apps/web/src/index.ts`, `apps/web/wrangler.jsonc`: dùng chung hằng số `THIN_MIN_CELLS = 8`; khi `THIN_NOINDEX="true"` (production và preview):
+    - `listSitemapRows` lọc `d.active = 1`, bỏ trang không có bảng năm hoặc `< 8` ô dương (dùng `EXISTS (... LIMIT 1 OFFSET 7)` qua chỉ mục `schedules_district_year` và `cells_schedule` để không quét bảng `cells` và giảm rows read D1), và chỉ phát năm học mới nhất (`latestOnly: true`); trang năm cũ (`/{state}/{district}/{year}`) giữ HTTP 200 và canonical nhưng `noindex, follow`.
+    - Các trang lá mỏng (`/federal-pay/gs/:slug`, `/va-nurse-pay/:station`, `/{state}/{district}/coaching-stipends`, `/{state}/{district}/substitute-teacher-pay`, và `/{state}/{district}/contract` ở bang `< 5` học khu) giữ HTTP 200 và canonical cho người dùng, nhưng đặt `noindex, follow` và bỏ khỏi sitemap (giữ nguyên các trang tổng/xếp hạng và các trang hợp đồng ở bang `>= 5` học khu).
+    - `/recently-updated?page=2+` đặt `noindex, follow`; thêm `/insights` vào `/sitemap-pages.xml` khi `INSIGHTS_ENABLED="true"`.
+- **Giữ nguyên:** Mọi URL trang học khu chính (`/{state}/{district}`), tiêu đề và canonical không đổi. Không sửa hay xóa dữ liệu D1.
+
+

@@ -83,7 +83,7 @@ describe("sitemap chỉ gồm trang có bảng published (nghiệm thu)", () => 
     ]);
   });
 
-  it("năm cũ có URL riêng; bảng superseded không có", async () => {
+  it("năm cũ: 200 với canonical, bỏ khỏi sitemap và noindex khi bật THIN_NOINDEX (D-189)", async () => {
     const { a } = await seed();
     await db
       .prepare(
@@ -94,12 +94,19 @@ describe("sitemap chỉ gồm trang có bảng published (nghiệm thu)", () => 
       )
       .bind(a.scheduleId)
       .run();
-    const xml = await (await request("/sitemap.xml")).text();
-    expect(xml).toContain("<loc>https://example.invalid/test-state/test-valley-unified</loc>");
-    expect(xml).toContain(
+    const xmlThin = await page("/sitemap.xml", { THIN_NOINDEX: "true" });
+    expect(xmlThin).toContain("<loc>https://example.invalid/test-state/test-valley-unified</loc>");
+    expect(xmlThin).not.toContain("/test-state/test-valley-unified/2024-25</loc>");
+    const oldPage = await page("/test-state/test-valley-unified/2024-25", {
+      INDEXABLE: "true",
+      THIN_NOINDEX: "true",
+    });
+    expect(oldPage).toContain('content="noindex, follow"');
+    const xmlAll = await page("/sitemap.xml", { THIN_NOINDEX: "false" });
+    expect(xmlAll).toContain(
       "<loc>https://example.invalid/test-state/test-valley-unified/2024-25</loc>",
     );
-    expect(xml).not.toContain("test-ridge");
+    expect(xmlAll).not.toContain("test-ridge");
   });
 
   it("CSDL trống vẫn trả sitemap hợp lệ", async () => {
@@ -225,11 +232,12 @@ describe("bảng của tệp nguồn của bang (D-028)", () => {
 });
 
 describe("trang bang, tìm kiếm, so sánh, máy tính", () => {
-  it("trang bang liệt kê học khu và sắp xếp phía server", async () => {
+  it("trang bang liệt kê học khu có bảng và sắp xếp phía server", async () => {
     await seed();
     const html = await page("/test-state");
     expect(html).toContain("2 of 3 districts in Test State");
-    expect(html).toContain("No schedule yet");
+    expect(html).not.toContain("No schedule yet");
+    expect(html).not.toContain('href="/test-state/test-ridge"');
     const sorted = await page("/test-state?sort=max&dir=desc");
     const valley = sorted.indexOf("Test Valley Unified School District</a>");
     const canon = sorted.indexOf("Cañon Test School District</a>");
@@ -336,18 +344,44 @@ describe("trang chủ và trang mới cập nhật", () => {
     expect(html).toContain("Browse by state");
   });
 
-  it("/recently-updated liệt kê học khu có bảng published, trang thừa thì 404", async () => {
-    await seed();
-    const res = await request("/recently-updated");
+  it("/recently-updated liệt kê học khu có bảng published, trang 2+ noindex, trang thừa 404", async () => {
+    const { a } = await seed();
+    const res = await request("/recently-updated", {}, { INDEXABLE: "true" });
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Tag")).toContain("home");
     const html = await res.text();
+    expect(html).toContain('<meta name="robots" content="index, follow">');
     expect(html).toContain("Test Valley Unified School District</a>");
     expect(html).toContain("Cañon Test School District</a>");
     expect(html).not.toContain("Test Ridge");
     expect(html).toContain("updated November 12, 2026");
     expect((await request("/recently-updated?page=2")).status).toBe(404);
     expect((await request("/recently-updated?page=abc")).status).toBe(404);
+    // Tạo đủ > RECENT_PAGE_SIZE (100) học khu có bảng published để trang 2 trả 200 và có noindex.
+    for (let i = 0; i < 100; i++) {
+      const d = await db
+        .prepare("INSERT INTO districts (name, slug, state) VALUES (?, ?, 'ZZ')")
+        .bind(`Test Extra ${i}`, `test-extra-${i}`)
+        .run();
+      await db
+        .prepare(
+          `INSERT INTO schedules (district_id, school_year, title, contract_days, source_document_id,
+                                  source_page, status, published_at)
+           SELECT ?, '2025-26', title, contract_days, source_document_id, 1, 'published',
+                  '2026-11-12T00:00:00Z' FROM schedules WHERE id = ?`,
+        )
+        .bind(Number(d.meta.last_row_id), a.scheduleId)
+        .run();
+    }
+    const res2 = await request(
+      "/recently-updated?page=2",
+      {},
+      { INDEXABLE: "true", ADSENSE_CLIENT: "ca-pub-8299183709777846" },
+    );
+    expect(res2.status).toBe(200);
+    const page2 = await res2.text();
+    expect(page2).toContain('<meta name="robots" content="noindex, follow">');
+    expect(page2).not.toContain("adsbygoogle.js");
   });
 });
 

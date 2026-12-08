@@ -408,30 +408,39 @@ app.get("/robots.txt", (c) => {
   );
 });
 
-/** Trang bảng lương liên bang cho sitemap (D-065): trang tổng, từng vùng GS, từng cơ sở VA. */
-async function federalSitemapPaths(db: D1Database): Promise<string[]> {
+/** Trang bảng lương liên bang cho sitemap (D-065, D-189): trang tổng, và từng lá khi không thu gọn. */
+async function federalSitemapPaths(db: D1Database, includeLeaves: boolean): Promise<string[]> {
   const paths: string[] = [];
   const gsYear = await latestPayYear(db, "gs_locality").catch(() => null);
   if (gsYear !== null) {
-    paths.push(FEDERAL_PATH, gsPath("base"));
-    for (const t of await listPayTables(db, "gs_locality", gsYear)) {
-      paths.push(gsPath(t.slug));
+    paths.push(FEDERAL_PATH);
+    if (includeLeaves) {
+      paths.push(gsPath("base"));
+      for (const t of await listPayTables(db, "gs_locality", gsYear)) {
+        paths.push(gsPath(t.slug));
+      }
     }
   }
   const vaYear = await latestPayYear(db, "va_nurse").catch(() => null);
   if (vaYear !== null) {
     paths.push(VA_NURSE_PATH);
-    for (const s of await listVaStations(db, vaYear)) {
-      paths.push(vaStationPath(s.groupSlug));
+    if (includeLeaves) {
+      for (const s of await listVaStations(db, vaYear)) {
+        paths.push(vaStationPath(s.groupSlug));
+      }
     }
   }
   return paths;
 }
 
-/** Sitemap chỉ liệt kê trang học khu có bảng published (PLAN Công đoạn 6, nghiệm thu). */
+/** Sitemap chỉ liệt kê trang học khu có bảng published (PLAN Công đoạn 6, nghiệm thu; D-189). */
 app.get("/sitemap.xml", async (c) => {
   const origin = new URL(c.req.url).origin;
-  const rows = await listSitemapRows(c.env.DB);
+  const thinNoindex = thinNoindexEnabled(c.env);
+  const rows = await listSitemapRows(c.env.DB, {
+    excludeThin: thinNoindex,
+    latestOnly: thinNoindex,
+  });
   const urls: string[] = [];
   let previous = "";
   for (const row of rows) {
@@ -442,7 +451,7 @@ app.get("/sitemap.xml", async (c) => {
     const lastmod = row.lastPublished ? `<lastmod>${escapeXml(row.lastPublished)}</lastmod>` : "";
     urls.push(`<url><loc>${escapeXml(`${origin}${path}`)}</loc>${lastmod}</url>`);
   }
-  for (const path of await federalSitemapPaths(c.env.DB)) {
+  for (const path of await federalSitemapPaths(c.env.DB, !thinNoindex)) {
     urls.push(`<url><loc>${escapeXml(`${origin}${path}`)}</loc></url>`);
   }
   const body = `<?xml version="1.0" encoding="UTF-8"?>
@@ -457,16 +466,17 @@ ${urls.join("\n")}
 });
 
 /**
- * Sitemap riêng cho trang phụ cấp HLV (PLAN Công đoạn 11): /sitemap.xml giữ nguyên, chỉ liệt kê
- * học khu có bảng phụ cấp published.
+ * Sitemap riêng cho trang bang, xếp hạng, bài hướng dẫn và insights có dữ liệu; /sitemap.xml giữ nguyên.
  */
-/** Sitemap riêng cho trang bang và trang xếp hạng có dữ liệu; /sitemap.xml giữ nguyên. */
 app.get("/sitemap-pages.xml", async (c) => {
   const origin = new URL(c.req.url).origin;
   const entries = await latestSummaries(c.env.DB);
   const paths = indexablePagePaths(entries);
   if (entries.length > 0) {
     paths.push(GUIDES_PATH, ...GUIDES.map((g) => guidePath(g.slug)));
+    if (insightsEnabled(c.env)) {
+      paths.push(INSIGHTS_PATH);
+    }
   }
   const urls = paths.map((path) => `<url><loc>${escapeXml(`${origin}${path}`)}</loc></url>`);
   const body = `<?xml version="1.0" encoding="UTF-8"?>
@@ -482,6 +492,7 @@ ${urls.join("\n")}
 
 app.get("/sitemap-extra-pay.xml", async (c) => {
   const origin = new URL(c.req.url).origin;
+  const thinNoindex = thinNoindexEnabled(c.env);
   const entry =
     (path: (stateSlug: string, districtSlug: string) => string) =>
     (r: { stateSlug: string; districtSlug: string; publishedAt: string | null }) => {
@@ -493,6 +504,13 @@ app.get("/sitemap-extra-pay.xml", async (c) => {
   const statePlans = await listStateNursePlans(c.env.DB);
   const stipendRows = byDistrict(await listStipendLines(c.env.DB));
   const substituteRows = await listSubstituteRates(c.env.DB);
+  const contractStates = (await listContractStates(c.env.DB)).filter(
+    (s) => s.districts >= MIN_CONTRACT_DISTRICTS,
+  );
+  const indexedContractStates = new Set(contractStates.map((s) => s.slug));
+  const contractDistricts = (await listContractDistricts(c.env.DB)).filter(
+    (r) => !thinNoindex || indexedContractStates.has(r.stateSlug),
+  );
   const rankingPaths = [
     ...(stipendRows.length ? [COACHING_RANKING_PATH] : []),
     ...groupByState(stipendRows)
@@ -504,15 +522,16 @@ app.get("/sitemap-extra-pay.xml", async (c) => {
       .map((g) => `${SUBSTITUTE_RANKING_PATH}/${g.state.slug}`),
   ];
   const urls = [
-    ...(await listExtraDutyDistricts(c.env.DB, "extra_duty")).map(entry(coachingPath)),
-    ...(await listExtraDutyDistricts(c.env.DB, "substitute")).map(entry(substitutePath)),
-    ...(await listContractStates(c.env.DB))
-      .filter((s) => s.districts >= MIN_CONTRACT_DISTRICTS)
+    ...(thinNoindex
+      ? []
+      : (await listExtraDutyDistricts(c.env.DB, "extra_duty")).map(entry(coachingPath))),
+    ...(thinNoindex
+      ? []
+      : (await listExtraDutyDistricts(c.env.DB, "substitute")).map(entry(substitutePath))),
+    ...contractStates
       .flatMap((s, i) => [...(i === 0 ? [CONTRACTS_PATH] : []), contractsStatePath(s.slug)])
       .map((p) => `<url><loc>${escapeXml(`${origin}${p}`)}</loc></url>`),
-    ...(await listContractDistricts(c.env.DB)).map((r) =>
-      entry(contractPath)({ ...r, publishedAt: r.readAt }),
-    ),
+    ...contractDistricts.map((r) => entry(contractPath)({ ...r, publishedAt: r.readAt })),
     ...(nurses.length || statePlans.length
       ? [`<url><loc>${escapeXml(`${origin}${NURSE_PATH}`)}</loc></url>`]
       : []),
@@ -642,6 +661,7 @@ app.get("/recently-updated", async (c) => {
     description:
       "School districts whose teacher salary schedule was most recently added or updated, with the school year of each schedule.",
     canonicalPath: recentPath(pageNo),
+    noindex: pageNo > 1,
   };
   const body = recentPage({ items, total: coverage.districts, page: pageNo });
   // Danh sách đổi mỗi lần publish: dùng thẻ trang chủ để bị xóa cùng lúc (D-102).
@@ -696,6 +716,7 @@ for (const [slug, content] of Object.entries(CONTENT_PAGES)) {
       title: pageTitle(content.title),
       description: content.description,
       canonicalPath: `/${slug}`,
+      noAds: content.noAds,
     };
     const body = content.body(c.env.CONTACT_EMAIL || null);
     return page(c, meta, body, { control: STATIC_PAGE_CACHE });
@@ -791,6 +812,7 @@ app.get("/compare", async (c) => {
     description: "Compare teacher salary schedules of up to four school districts side by side.",
     canonicalPath: "/compare",
     noindex: hasQuery(c),
+    noAds: entries.length === 0,
     // site.js: gợi ý khi gõ và "Districts near you".
     script: true,
   };
@@ -823,6 +845,7 @@ app.get("/calculator", async (c) => {
     description: "Read a teacher’s salary from a district’s published schedule by lane and step.",
     canonicalPath: "/calculator",
     noindex: hasQuery(c),
+    noAds: !district,
     script: true,
   };
   const tags = district ? [districtTag(district.id)] : [];
@@ -1043,7 +1066,7 @@ app.get(`${FEDERAL_PATH}/gs/:slug`, async (c) => {
     title: pageTitle(`${year} GS pay scale: ${name}`),
     description: `${year} General Schedule annual pay by grade and step for the ${name} locality pay area, from the official OPM salary table.`,
     canonicalPath: gsPath(table.slug),
-    noindex: hasQuery(c),
+    noindex: hasQuery(c) || thinNoindexEnabled(c.env),
   };
   return page(c, meta, gsLocalityPage({ table, localities }), {
     control: PAGE_CACHE,
@@ -1083,7 +1106,7 @@ app.get(`${VA_NURSE_PATH}/:station`, async (c) => {
     title: pageTitle(`${name} nurse pay ${year}`),
     description: `${year} registered nurse locality pay schedules at ${name}, annual rates by grade and step from the VA.`,
     canonicalPath: vaStationPath(c.req.param("station")),
-    noindex: hasQuery(c),
+    noindex: hasQuery(c) || thinNoindexEnabled(c.env),
   };
   return page(c, meta, vaStationPage(name, tables), { control: PAGE_CACHE, tags: [TAG_FEDERAL] });
 });
@@ -1535,13 +1558,14 @@ app.get("/:state", async (c) => {
   const sort = sortOf(c.req.query("sort"));
   const dir = directionOf(c.req.query("dir"));
   const totals = await countDistrictsOfState(c.env.DB, state.code);
-  const pages = Math.max(1, Math.ceil(totals.districts / STATE_PAGE_SIZE));
+  const pages = Math.max(1, Math.ceil(totals.withSchedule / STATE_PAGE_SIZE));
   const pageNumber = positionToIndex(c.req.query("p"), pages) + 1;
   const items = await listDistrictsOfState(c.env.DB, state.code, {
     sort,
     dir,
     limit: STATE_PAGE_SIZE,
     offset: (pageNumber - 1) * STATE_PAGE_SIZE,
+    onlyWithSchedule: true,
   });
   const meta = {
     title: pageTitle(`${state.name} teacher salary schedules by district`),
@@ -1556,6 +1580,7 @@ app.get("/:state", async (c) => {
       dir: "desc",
       limit: TOP_LIMIT,
       offset: 0,
+      onlyWithSchedule: true,
     });
   const [pay, recent, topStart, topMax, entries, changes] = await Promise.all([
     getPayOverview(c.env.DB, state.code),
@@ -1736,11 +1761,12 @@ async function districtRoute(c: Context<AppEnv>, yearParam: string | null) {
     title: pageTitle(districtDocumentTitle(district, year, sameName > 1)),
     description: districtDescription(data),
     canonicalPath: path,
-    // PLAN Công đoạn 7: chỉ index trang có phần so sánh lân cận. Áp dụng sẵn ở đây.
+    // PLAN Công đoạn 7, D-178, D-189: chỉ index trang có lân cận; khi bật THIN_NOINDEX thì bỏ trang
+    // mỏng và trang năm cũ (giữ URL 200 để người xem tra cứu).
     noindex:
       hasQuery(c) ||
       neighbors.length === 0 ||
-      (thinNoindexEnabled(c.env) && thinDistrictPage(schedules)),
+      (thinNoindexEnabled(c.env) && (yearParam !== null || thinDistrictPage(schedules))),
     script: true,
   };
   return page(c, meta, districtPage(site(c), data), { control: PAGE_CACHE, tags });
@@ -1791,7 +1817,10 @@ app.get(`/:state/:district/${CONTRACT_SLUG}`, async (c) => {
     title: pageTitle(contractTitle(district)),
     description: contractDescription(district, terms),
     canonicalPath: contractPath(district.state.slug, district.slug),
-    noindex: hasQuery(c) || comparableCount(terms) < MIN_COMPARABLE,
+    noindex:
+      hasQuery(c) ||
+      comparableCount(terms) < MIN_COMPARABLE ||
+      (thinNoindexEnabled(c.env) && stats.districts < MIN_CONTRACT_DISTRICTS),
   };
   const tags = [districtTag(district.id), stateTag(district.state.code)];
   return page(c, meta, contractPage(site(c), district, terms, stats), {
@@ -1821,7 +1850,7 @@ app.get(`/:state/:district/${COACHING_SLUG}`, async (c) => {
     title: pageTitle(coachingTitle(district, schedules[0]?.schoolYear ?? "")),
     description: coachingDescription(district, schedules),
     canonicalPath: coachingPath(district.state.slug, district.slug),
-    noindex: hasQuery(c),
+    noindex: hasQuery(c) || thinNoindexEnabled(c.env),
   };
   const tags = [districtTag(district.id), stateTag(district.state.code)];
   return page(c, meta, coachingPage(site(c), district, schedules), { control: PAGE_CACHE, tags });
@@ -1848,7 +1877,7 @@ app.get(`/:state/:district/${SUBSTITUTE_SLUG}`, async (c) => {
     title: pageTitle(substituteTitle(district, schedules[0]?.schoolYear ?? "")),
     description: substituteDescription(district, schedules),
     canonicalPath: substitutePath(district.state.slug, district.slug),
-    noindex: hasQuery(c),
+    noindex: hasQuery(c) || thinNoindexEnabled(c.env),
   };
   const tags = [districtTag(district.id), stateTag(district.state.code)];
   return page(c, meta, substitutePage(site(c), district, schedules), {

@@ -278,6 +278,8 @@ export interface DistrictListOptions {
   dir: SortDirection;
   limit: number;
   offset: number;
+  /** Chỉ lấy học khu đã có ít nhất một bảng lương giáo viên published (D-189). */
+  onlyWithSchedule?: boolean;
 }
 
 /** Học khu đang hoạt động của một bang, kèm ba mốc lương của năm mới nhất (nếu có). */
@@ -292,9 +294,12 @@ export async function listDistrictsOfState(
     FROM districts d
     LEFT JOIN district_summary ds ON ${LATEST_SUMMARY}
    WHERE d.state = ? AND d.active = 1
+     AND (? = 0 OR ${HAS_SCHEDULE})
    ORDER BY ${districtOrder(options.sort, options.dir)}
    LIMIT ? OFFSET ?`;
-  const stmt = db.prepare(sql).bind(stateCode, options.limit, options.offset);
+  const stmt = db
+    .prepare(sql)
+    .bind(stateCode, options.onlyWithSchedule ? 1 : 0, options.limit, options.offset);
   const { results } = await stmt.all<DistrictListRow>();
   return results.map((r) => ({
     id: r.id,
@@ -712,11 +717,21 @@ export async function searchDistricts(
 /** Giới hạn của giao thức sitemap cho một tệp. Vượt số này thì cần sitemap index (Công đoạn 7). */
 export const SITEMAP_LIMIT = 50_000;
 
+/** Dưới chừng này ô có số tiền dương thì trang học khu được coi là mỏng (D-178, D-189). */
+export const THIN_MIN_CELLS = 8;
+
+export interface SitemapOptions {
+  /** Bỏ trang mỏng (không có bảng tính theo năm, hoặc tổng số ô dương < THIN_MIN_CELLS). */
+  excludeThin?: boolean;
+  /** Chỉ lấy năm học mới nhất của mỗi học khu (bỏ trang năm cũ). */
+  latestOnly?: boolean;
+}
+
 const SQL_SITEMAP = `
   SELECT st.slug AS state_slug, d.slug AS district_slug, s.school_year,
          MAX(s.published_at) AS last_published
     FROM schedules s
-    JOIN districts d ON d.id = s.district_id
+    JOIN districts d ON d.id = s.district_id AND d.active = 1
     JOIN states st ON st.code = d.state
    WHERE s.status = 'published' AND s.schedule_type = 'teacher'
      -- Chỉ trang được index (PLAN Công đoạn 7): học khu có ít nhất một lân cận có số so sánh,
@@ -730,9 +745,23 @@ const SQL_SITEMAP = `
                WHERE x.district_id = nd.id AND sx.status = 'published'
             AND sx.schedule_type = 'teacher')
         WHERE n.district_id = d.id)
+     -- D-189: bỏ năm cũ khi latestOnly bật.
+     AND (?1 = 0 OR s.school_year = (
+       SELECT MAX(sy.school_year) FROM schedules sy
+        WHERE sy.district_id = d.id AND sy.status = 'published'
+          AND sy.schedule_type = 'teacher'))
+     -- D-189: bỏ trang dưới THIN_MIN_CELLS ô dương khi excludeThin bật (dừng ngay ở ô thứ 8).
+     AND (?2 = 0 OR EXISTS (
+       SELECT 1 FROM schedules sc
+         JOIN cells c ON c.schedule_id = sc.id
+        WHERE sc.district_id = d.id AND sc.school_year = s.school_year
+          AND sc.status = 'published' AND sc.schedule_type = 'teacher'
+          AND c.amount_cents > 0
+        LIMIT 1 OFFSET ?3))
    GROUP BY d.id, s.school_year
+  HAVING ?2 = 0 OR MAX(s.pay_basis = 'annual') = 1
    ORDER BY st.slug, d.slug, s.school_year DESC
-   LIMIT ?`;
+   LIMIT ?4`;
 
 interface SitemapDbRow {
   state_slug: string;
@@ -742,8 +771,18 @@ interface SitemapDbRow {
 }
 
 /** Mỗi (học khu, năm học) có bảng published; trong một học khu, năm mới nhất đứng trước. */
-export async function listSitemapRows(db: D1Database): Promise<SitemapRow[]> {
-  const stmt = db.prepare(SQL_SITEMAP).bind(SITEMAP_LIMIT);
+export async function listSitemapRows(
+  db: D1Database,
+  options: SitemapOptions = {},
+): Promise<SitemapRow[]> {
+  const stmt = db
+    .prepare(SQL_SITEMAP)
+    .bind(
+      options.latestOnly ? 1 : 0,
+      options.excludeThin ? 1 : 0,
+      THIN_MIN_CELLS - 1,
+      SITEMAP_LIMIT,
+    );
   const { results } = await stmt.all<SitemapDbRow>();
   return results.map((r) => ({
     stateSlug: r.state_slug,

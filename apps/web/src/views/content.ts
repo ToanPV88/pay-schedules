@@ -10,6 +10,8 @@ import type { Html } from "./layout";
 export interface ContentPage {
   title: string;
   description: string;
+  /** Không gắn mã AdSense ở trang pháp lý và liên hệ (D-189). */
+  noAds?: boolean;
   body: (contactEmail: string | null) => Html;
 }
 
@@ -124,6 +126,7 @@ const methodology: ContentPage = {
 const privacy: ContentPage = {
   title: "Privacy",
   description: `What ${SITE_NAME} collects from visitors.`,
+  noAds: true,
   body: () => html`<h1>Privacy</h1>
 <p class="lede">This site does not use accounts. It uses Google Analytics to count visits and Google AdSense to show ads; both set cookies in your browser.</p>
 <h2>Analytics</h2>
@@ -150,6 +153,7 @@ export const TERMS_UPDATED = "2026-11-16";
 const terms: ContentPage = {
   title: "Terms of use",
   description: `Terms for using and reusing ${SITE_NAME}.`,
+  noAds: true,
   body: () => html`<h1>Terms of use</h1>
 <p class="lede">${SITE_NAME} is free to use. These terms explain what the site is, what you can do with what you find here, and what is not allowed. By using the site you agree to them.</p>
 <p>Last updated: <time datetime="${TERMS_UPDATED}">November 16, 2026</time>.</p>
@@ -192,6 +196,7 @@ const terms: ContentPage = {
 const contact: ContentPage = {
   title: "Contact",
   description: `How to contact ${SITE_NAME}.`,
+  noAds: true,
   body: (contactEmail) => {
     const email = contactEmail
       ? html`<p>Email: <a href="mailto:${contactEmail}">${contactEmail}</a></p>`

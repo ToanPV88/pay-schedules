@@ -22,23 +22,26 @@ const GOOGLE_ANALYTICS = "https://*.google-analytics.com https://*.analytics.goo
 /** Cloudflare Web Analytics: zone tự chèn beacon vào trang (không cookie). */
 const CF_INSIGHTS_SCRIPT = "https://static.cloudflareinsights.com";
 const CF_INSIGHTS_REPORT = "https://cloudflareinsights.com";
-/** Google AdSense và bảng hỏi đồng ý (Funding Choices) của Google. */
+/** Google AdSense và bảng hỏi đồng ý (Funding Choices) của Google (D-141, D-189). */
 const GOOGLE_ADS = [
   "https://*.googlesyndication.com",
   "https://*.doubleclick.net",
   "https://*.google.com",
   "https://*.gstatic.com",
   "https://*.googleadservices.com",
+  "https://*.googletagservices.com",
   "https://*.adtrafficquality.google",
+  "https://fundingchoicesmessages.google.com",
 ].join(" ");
 
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   `script-src 'self' '${NAV_SCRIPT_HASH}' '${GTM_SCRIPT_HASH}' ${TURNSTILE_ORIGIN} ${GOOGLE_TAG} ${CF_INSIGHTS_SCRIPT} ${GOOGLE_ADS}`,
-  "style-src 'self'",
+  // AdSense Auto ads và Funding Choices chèn thẻ <style> động và nạp CSS từ các domain của Google (D-189).
+  "style-src 'self' 'unsafe-inline' https://*.gstatic.com https://fundingchoicesmessages.google.com https://*.googlesyndication.com https://fonts.googleapis.com",
   "style-src-attr 'unsafe-inline'",
   "img-src 'self' data: https:",
-  "font-src 'self'",
+  "font-src 'self' https://*.gstatic.com data:",
   `connect-src 'self' ${TURNSTILE_ORIGIN} ${GOOGLE_TAG} ${GOOGLE_ANALYTICS} ${CF_INSIGHTS_REPORT} ${GOOGLE_ADS}`,
   `frame-src ${TURNSTILE_ORIGIN} ${GOOGLE_ADS}`,
   "object-src 'none'",

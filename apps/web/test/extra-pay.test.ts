@@ -46,18 +46,21 @@ describe("phụ cấp HLV", () => {
     await insertStipends(a.districtId, a.documentId);
   });
 
-  it("trang coaching-stipends có bảng, canonical riêng và nguồn", async () => {
+  it("trang coaching-stipends có bảng, canonical riêng và nguồn; noindex khi bật THIN_NOINDEX (D-189)", async () => {
     const res = await request(`${A}/coaching-stipends`, {}, { INDEXABLE: "true" });
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain("Coaching Stipends 2025");
     expect(html).toContain(`<link rel="canonical" href="${BASE}${A}/coaching-stipends">`);
-    expect(html).toContain('content="index, follow"');
+    expect(html).toContain('content="noindex, follow"');
     const id = html.match(/id="(stipends-\d+)"/)?.[1] ?? "";
     const rows = tableRows(html, id);
     expect(rows[0]).toEqual(["Head Football Coach", "$6,500"]);
     expect(rows).toHaveLength(4);
     expect(html).toContain("Source document");
+    expect(
+      await page(`${A}/coaching-stipends`, { INDEXABLE: "true", THIN_NOINDEX: "false" }),
+    ).toContain('content="index, follow"');
   });
 
   it("học khu không có bảng phụ cấp: 404", async () => {
@@ -73,11 +76,14 @@ describe("phụ cấp HLV", () => {
     expect(await page(B)).not.toContain("More pay at this district");
   });
 
-  it("sitemap cũ không đổi; sitemap riêng và robots.txt có trang mới", async () => {
+  it("sitemap cũ không đổi; sitemap riêng giữ trang tổng và chỉ thêm trang học khu khi tắt THIN_NOINDEX", async () => {
     expect(await page("/sitemap.xml")).toBe(oldSitemap);
-    const extra = await page("/sitemap-extra-pay.xml");
-    expect(extra).toContain(`${BASE}${A}/coaching-stipends`);
-    expect(extra).not.toContain("canon-test");
+    const extraThin = await page("/sitemap-extra-pay.xml", { THIN_NOINDEX: "true" });
+    expect(extraThin).toContain("/coaching-stipends</loc>");
+    expect(extraThin).not.toContain(`${BASE}${A}/coaching-stipends`);
+    const extraAll = await page("/sitemap-extra-pay.xml", { THIN_NOINDEX: "false" });
+    expect(extraAll).toContain(`${BASE}${A}/coaching-stipends`);
+    expect(extraAll).not.toContain("canon-test");
     const robots = await page("/robots.txt", { INDEXABLE: "true" });
     expect(robots).toContain("Sitemap: https://example.invalid/sitemap.xml");
     expect(robots).toContain("Sitemap: https://example.invalid/sitemap-extra-pay.xml");
@@ -137,16 +143,25 @@ describe("lương dạy thay", () => {
     }
   });
 
-  it("trang substitute-teacher-pay, liên kết và sitemap", async () => {
+  it("trang substitute-teacher-pay, liên kết và sitemap (D-189)", async () => {
     const res = await request(`${A}/substitute-teacher-pay`, {}, { INDEXABLE: "true" });
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain("Substitute Teacher Pay 2025");
     expect(html).toContain(`<link rel="canonical" href="${BASE}${A}/substitute-teacher-pay">`);
+    expect(html).toContain('content="noindex, follow"');
     const id = html.match(/id="(stipends-\d+)"/)?.[1] ?? "";
     expect(tableRows(html, id)[0]).toEqual(["Certified substitute", "$125"]);
     expect(await page(A)).toContain(`href="${A}/substitute-teacher-pay"`);
-    expect(await page("/sitemap-extra-pay.xml")).toContain(`${A}/substitute-teacher-pay`);
+    expect(await page("/sitemap-extra-pay.xml", { THIN_NOINDEX: "true" })).not.toContain(
+      `${A}/substitute-teacher-pay`,
+    );
+    expect(await page("/sitemap-extra-pay.xml", { THIN_NOINDEX: "true" })).toContain(
+      "/substitute-teacher-pay</loc>",
+    );
+    expect(await page("/sitemap-extra-pay.xml", { THIN_NOINDEX: "false" })).toContain(
+      `${A}/substitute-teacher-pay`,
+    );
     expect((await request(`${B}/substitute-teacher-pay`)).status).toBe(404);
     expect((await request(`${A}/coaching-stipends`)).status).toBe(404);
     expect(await page("/substitute-teacher-pay")).toContain("$125");

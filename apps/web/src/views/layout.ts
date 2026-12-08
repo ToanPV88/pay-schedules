@@ -18,6 +18,8 @@ export interface PageMeta {
   canonicalPath?: string;
   /** Trang không nên được lập chỉ mục dù site đã mở index (trang tham số, trang thiếu dữ liệu). */
   noindex?: boolean;
+  /** Không gắn mã AdSense (trang công cụ trống, trang pháp lý/liên hệ, D-189). */
+  noAds?: boolean;
   /** Nạp /site.js: máy tính lương và sắp xếp bảng. */
   script?: boolean;
   /** Nạp script Turnstile; chỉ trang báo lỗi cần. */
@@ -147,6 +149,7 @@ export function renderPage(site: Site, meta: PageMeta, body: Html): Html {
   if (meta.canonicalPath) {
     share.push(html`<meta property="og:url" content="${site.origin}${meta.canonicalPath}">\n`);
   }
+  const adsense = meta.noindex || meta.noAds ? html`` : adsenseSnippet(site.env.ADSENSE_CLIENT);
   return html`<!doctype html>
 <html lang="en">
 <head>
@@ -160,7 +163,7 @@ ${head}${share}<meta name="theme-color" content="#9f224e">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/style.css">
-${gtmSnippet(site.env.GTM_ID)}${adsenseSnippet(site.env.ADSENSE_CLIENT)}</head>
+${gtmSnippet(site.env.GTM_ID)}${adsense}</head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">

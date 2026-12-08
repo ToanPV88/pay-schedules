@@ -3,7 +3,14 @@
  * có nội dung riêng thay vì cùng một khuôn chỉ đổi số. Mỗi câu chỉ xuất hiện khi đủ số liệu, và mọi
  * con số lấy thẳng từ ô của bảng, mốc tóm tắt, học khu lân cận hoặc lịch sử các năm.
  */
-import type { Neighbor, PayOverview, Schedule, Summary, YearHistory } from "@pay-schedules/db";
+import {
+  type Neighbor,
+  type PayOverview,
+  type Schedule,
+  type Summary,
+  THIN_MIN_CELLS,
+  type YearHistory,
+} from "@pay-schedules/db";
 import { formatCents, schoolYearLabel } from "./format";
 import { median } from "./insights";
 
@@ -251,8 +258,7 @@ export function keyFacts(input: FactInput): string[] {
   return facts.filter((f): f is string => f !== null);
 }
 
-/** Dưới chừng này ô có số thì bảng được coi là mỏng (D-178). */
-export const THIN_MIN_CELLS = 8;
+export { THIN_MIN_CELLS };
 
 /**
  * Trang học khu quá mỏng để index (D-178, chỉ áp dụng khi bật THIN_NOINDEX): không có bảng tính
