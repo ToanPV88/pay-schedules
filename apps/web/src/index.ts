@@ -184,12 +184,16 @@ import {
 import {
   byDistrict,
   COACHING_RANKING_PATH,
+  coachingHubDescription,
   coachingHubPage,
+  coachingStateDescription,
   coachingStatePage,
   groupByState,
   MIN_DISTRICTS,
   SUBSTITUTE_RANKING_PATH,
+  substituteHubDescription,
   substituteHubPage,
+  substituteStateDescription,
   substituteStatePage,
 } from "./views/extra-rankings";
 import {
@@ -885,7 +889,18 @@ app.get("/compare", async (c) => {
     entries.length === 0
       ? pairLinks(featuredPairs(await latestSummaries(c.env.DB)).slice(0, FEATURED_ON_COMPARE))
       : [];
-  const body = comparePage({ entries, lanes, lane, steps, step, query, hits, popular, featured });
+  const body = comparePage({
+    entries,
+    lanes,
+    lane,
+    steps,
+    step,
+    query,
+    hits,
+    popular,
+    featured,
+    origin: site(c).origin,
+  });
   return page(c, meta, body, { control: PAGE_CACHE, tags });
 });
 
@@ -913,7 +928,15 @@ app.get("/calculator", async (c) => {
   };
   const tags = district ? [districtTag(district.id)] : [];
   const popular = district ? [] : await listLargestDistricts(c.env.DB, POPULAR_LIMIT);
-  const body = calculatorPage({ query, hits, district, schedules, selection, popular });
+  const body = calculatorPage({
+    query,
+    hits,
+    district,
+    schedules,
+    selection,
+    popular,
+    origin: site(c).origin,
+  });
   return page(c, meta, body, { control: PAGE_CACHE, tags });
 });
 
@@ -929,7 +952,7 @@ app.get(OVERTIME_PATH, (c) => {
     canonicalPath: OVERTIME_PATH,
     noindex: hasQuery(c),
   };
-  const body = overtimePage({ input: parseOvertimeQuery(raw), raw });
+  const body = overtimePage({ input: parseOvertimeQuery(raw), raw, origin: site(c).origin });
   return page(c, meta, body, { control: STATIC_PAGE_CACHE });
 });
 
@@ -1109,7 +1132,7 @@ app.get(FEDERAL_PATH, async (c) => {
     canonicalPath: FEDERAL_PATH,
     noindex: hasQuery(c),
   };
-  const body = federalIndexPage({ year, base, localities, vaYear });
+  const body = federalIndexPage({ year, base, localities, vaYear, origin: site(c).origin });
   return page(c, meta, body, { control: PAGE_CACHE, tags: [TAG_FEDERAL] });
 });
 
@@ -1131,7 +1154,7 @@ app.get(`${FEDERAL_PATH}/gs/:slug`, async (c) => {
     canonicalPath: gsPath(table.slug),
     noindex: hasQuery(c) || thinNoindexEnabled(c.env),
   };
-  return page(c, meta, gsLocalityPage({ table, localities }), {
+  return page(c, meta, gsLocalityPage({ table, localities, origin: site(c).origin }), {
     control: PAGE_CACHE,
     tags: [TAG_FEDERAL],
   });
@@ -1149,7 +1172,10 @@ app.get(VA_NURSE_PATH, async (c) => {
     canonicalPath: VA_NURSE_PATH,
     noindex: hasQuery(c),
   };
-  return page(c, meta, vaIndexPage(year, stations), { control: PAGE_CACHE, tags: [TAG_FEDERAL] });
+  return page(c, meta, vaIndexPage(year, stations, site(c).origin), {
+    control: PAGE_CACHE,
+    tags: [TAG_FEDERAL],
+  });
 });
 
 app.get(`${VA_NURSE_PATH}/:station`, async (c) => {
@@ -1157,7 +1183,8 @@ app.get(`${VA_NURSE_PATH}/:station`, async (c) => {
   if (year === null) {
     return notFound(c);
   }
-  const infos = await listPayTablesOfGroup(c.env.DB, "va_nurse", c.req.param("station"), year);
+  const station = c.req.param("station");
+  const infos = await listPayTablesOfGroup(c.env.DB, "va_nurse", station, year);
   if (infos.length === 0) {
     return notFound(c);
   }
@@ -1168,10 +1195,13 @@ app.get(`${VA_NURSE_PATH}/:station`, async (c) => {
   const meta = {
     title: pageTitle(`${name} nurse pay ${year}`),
     description: `${year} registered nurse locality pay schedules at ${name}, annual rates by grade and step from the VA.`,
-    canonicalPath: vaStationPath(c.req.param("station")),
+    canonicalPath: vaStationPath(station),
     noindex: hasQuery(c) || thinNoindexEnabled(c.env),
   };
-  return page(c, meta, vaStationPage(name, tables), { control: PAGE_CACHE, tags: [TAG_FEDERAL] });
+  return page(c, meta, vaStationPage(name, tables, station, site(c).origin), {
+    control: PAGE_CACHE,
+    tags: [TAG_FEDERAL],
+  });
 });
 
 // ---------------------------------------------------------------- xếp hạng phụ cấp, dạy thay (PLAN 11)
@@ -1185,7 +1215,7 @@ app.get(COACHING_RANKING_PATH, async (c) => {
   }
   const meta = {
     title: pageTitle("High School Coaching Stipends by State and Sport"),
-    description: `Head coach and band director stipends from ${rows.length} school districts' published schedules: football, basketball, baseball, volleyball, by state.`,
+    description: coachingHubDescription(rows),
     canonicalPath: COACHING_RANKING_PATH,
     noindex: hasQuery(c),
   };
@@ -1206,7 +1236,7 @@ app.get(`${COACHING_RANKING_PATH}/:state`, async (c) => {
   }
   const meta = {
     title: pageTitle(`${state.name} Coaching Stipends by District`),
-    description: `Head football, basketball, baseball, volleyball coach and band director stipends in ${rows.length} ${state.name} school districts, from their published schedules.`,
+    description: coachingStateDescription(state, rows),
     canonicalPath: `${COACHING_RANKING_PATH}/${state.slug}`,
     noindex: hasQuery(c),
   };
@@ -1268,7 +1298,7 @@ app.get(SUBSTITUTE_RANKING_PATH, async (c) => {
   }
   const meta = {
     title: pageTitle("Substitute Teacher Pay by State and District"),
-    description: `Daily substitute teacher pay from ${rows.length} school districts' published rates, by state.`,
+    description: substituteHubDescription(rows),
     canonicalPath: SUBSTITUTE_RANKING_PATH,
     noindex: hasQuery(c),
   };
@@ -1289,7 +1319,7 @@ app.get(`${SUBSTITUTE_RANKING_PATH}/:state`, async (c) => {
   }
   const meta = {
     title: pageTitle(`${state.name} Substitute Teacher Pay by District`),
-    description: `Daily substitute teacher pay in ${rows.length} ${state.name} school districts, from their published rates.`,
+    description: substituteStateDescription(state, rows),
     canonicalPath: `${SUBSTITUTE_RANKING_PATH}/${state.slug}`,
     noindex: hasQuery(c),
   };
@@ -1603,7 +1633,10 @@ app.get(INSIGHTS_PATH, async (c) => {
     canonicalPath: INSIGHTS_PATH,
     noindex: hasQuery(c) || data.districts === 0,
   };
-  return page(c, meta, insightsPage(data), { control: PAGE_CACHE, tags: [TAG_HOME] });
+  return page(c, meta, insightsPage(data, site(c).origin), {
+    control: PAGE_CACHE,
+    tags: [TAG_HOME],
+  });
 });
 
 // ---------------------------------------------------------------- tin tuyển dụng (D-135)

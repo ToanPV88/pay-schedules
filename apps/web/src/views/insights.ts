@@ -1,10 +1,12 @@
 /**
- * Trang Insights (D-136, D-191): báo cáo xu hướng lương giáo viên có biểu đồ SVG tĩnh và phân tích
- * sâu tính trực tiếp từ các bảng lương đã publish trên site.
+ * Trang Insights (D-136, D-191, D-200): báo cáo xu hướng lương giáo viên có biểu đồ SVG tĩnh,
+ * phân tích sâu và dữ liệu có cấu trúc Article + Dataset tính trực tiếp từ D1.
  */
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
+import { SITE_NAME } from "../env";
 import { formatCents, schoolYearLabel } from "../format";
 import type { Insights } from "../insights";
+import { jsonForScript } from "./faq";
 import { barChart, careerSpreadChart, distributionChart } from "./guide-chart";
 import { GUIDES_PATH, guidePath } from "./guide-helpers";
 import { breadcrumbs, type Html } from "./layout";
@@ -159,7 +161,50 @@ ${careerSpreadChart(
 </div>`;
 }
 
-export function insightsPage(data: Insights): Html {
+function insightsLd(data: Insights, origin: string | undefined): Html {
+  if (!origin) {
+    return html``;
+  }
+  const url = `${origin}${INSIGHTS_PATH}`;
+  const description = `Medians, percentiles, raise trends and state benchmarks computed directly from ${data.districts.toLocaleString("en-US")} published US public school district teacher salary schedules.`;
+  const ld = jsonForScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: "Teacher pay insights: medians, raises and trends by state",
+        description,
+        mainEntityOfPage: url,
+        publishingPrinciples: `${origin}/editorial-policy`,
+        author: {
+          "@type": "Organization",
+          name: `${SITE_NAME} editorial team`,
+          url: `${origin}/about`,
+        },
+        publisher: { "@type": "Organization", name: SITE_NAME, url: `${origin}/` },
+      },
+      {
+        "@type": "Dataset",
+        name: "US Public School Teacher Salary Schedule Benchmarks",
+        description,
+        url,
+        creator: { "@type": "Organization", name: SITE_NAME, url: `${origin}/` },
+        spatialCoverage: "United States",
+        isAccessibleForFree: true,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: "Insights", item: url },
+        ],
+      },
+    ],
+  });
+  return html`<script type="application/ld+json">${raw(ld)}</script>`;
+}
+
+export function insightsPage(data: Insights, origin?: string): Html {
   const crumbs = breadcrumbs([{ label: "Home", href: "/" }, { label: "Insights" }]);
   const year = data.commonYear ? ` (mostly ${schoolYearLabel(data.commonYear)})` : "";
   const multiple =
@@ -193,5 +238,5 @@ differs by state, these medians describe the districts published here rather tha
 or federal average. Figures reflect base salary from the schedule only; coaching stipends, extra
 duty pay, health insurance and pensions are excluded. Read our
 <a href="/methodology">methodology</a>, <a href="/editorial-policy">editorial policy</a> or browse
-all <a href="${GUIDES_PATH}">teacher pay guides</a>.</p>`;
+all <a href="${GUIDES_PATH}">teacher pay guides</a>.</p>${insightsLd(data, origin)}`;
 }

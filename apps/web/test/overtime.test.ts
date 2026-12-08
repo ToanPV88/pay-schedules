@@ -75,7 +75,10 @@ describe("trang", () => {
     const html = await page("/no-tax-on-overtime-calculator", { INDEXABLE: "true" });
     expect(html).toContain("<h1>No tax on overtime calculator</h1>");
     expect(html).toContain('<meta name="robots" content="index, follow">');
-    // Trang công cụ không vào sitemap (nghiệm thu sitemap); Google thấy trang qua menu.
+    expect(html).toContain('id="ot-faq-heading"');
+    expect(html).toContain('"@type":"WebApplication"');
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
     expect(html).toContain('href="/no-tax-on-overtime-calculator"');
   });
 

@@ -120,8 +120,10 @@ describe("trang chủ và trang bang", () => {
 
     const compare = await page("/compare");
     expect(compare).toContain('id="compare-guide-heading"');
+    expect(compare).toContain('"@type":"WebApplication"');
     const calc = await page("/calculator");
     expect(calc).toContain('id="calc-guide-heading"');
+    expect(calc).toContain('"@type":"WebApplication"');
   });
 
   it("trang chủ có JSON-LD Organization + WebSite; /llms.txt, /.well-known/security.txt và mô tả pay scale hoạt động (D-193)", async () => {

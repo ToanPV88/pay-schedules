@@ -85,9 +85,12 @@ beforeEach(async () => {
 });
 
 describe("bảng lương liên bang", () => {
-  it("trang tổng có bảng GS cơ bản và danh sách vùng", async () => {
+  it("trang tổng có bảng GS cơ bản, danh sách vùng và JSON-LD", async () => {
     await seedFederal();
-    const html = withoutScripts(await page("/federal-pay"));
+    const rawHtml = await page("/federal-pay");
+    expect(rawHtml).toContain('"@type":"Dataset"');
+    expect(rawHtml).toContain('"@type":"BreadcrumbList"');
+    const html = withoutScripts(rawHtml);
     expect(html).toContain("2026 General Schedule base pay");
     expect(html).toContain('href="/federal-pay/gs/test-city"');
     expect(html).toContain('href="/va-nurse-pay"');
@@ -96,7 +99,9 @@ describe("bảng lương liên bang", () => {
 
   it("trang một vùng GS: đủ ô, chú thích trần lương, link nguồn", async () => {
     await seedFederal();
-    const html = withoutScripts(await page("/federal-pay/gs/test-city"));
+    const rawHtml = await page("/federal-pay/gs/test-city");
+    expect(rawHtml).toContain('"@type":"Dataset"');
+    const html = withoutScripts(rawHtml);
     expect(html).toContain("<h1>2026 GS pay: Test City, TS</h1>");
     expect(html).toContain("$27,957");
     expect(html).toContain("<sup");
@@ -109,7 +114,10 @@ describe("bảng lương liên bang", () => {
     const list = await page("/va-nurse-pay");
     expect(list).toContain('href="/va-nurse-pay/station-626"');
     expect(list).toContain("Test State");
-    const html = withoutScripts(await page("/va-nurse-pay/station-626"));
+    expect(list).toContain('"@type":"Dataset"');
+    const rawStation = await page("/va-nurse-pay/station-626");
+    expect(rawStation).toContain('"@type":"Dataset"');
+    const html = withoutScripts(rawStation);
     const rows = tableRows(html, `pay-${va}`);
     expect(rows[0]).toEqual(["Nurse I", "$87,769", "$88,769", "$89,769"]);
   });

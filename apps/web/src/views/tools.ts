@@ -2,11 +2,49 @@
 import type { District, LargeDistrict, Schedule, SearchHit } from "@pay-schedules/db";
 import { html, raw } from "hono/html";
 import { type CompareEntry, compareCell, MAX_COMPARE } from "../compare";
+import { SITE_NAME } from "../env";
 import { formatCents, schoolYearLabel } from "../format";
 import type { Selection } from "./district";
+import { jsonForScript } from "./faq";
 import type { Html } from "./layout";
 import { benchmarkRow, districtPath, hitList, placeLine, searchForm } from "./parts";
 import { calculator, scheduleTable } from "./schedule";
+
+function toolWebAppLd(
+  origin: string | undefined,
+  path: string,
+  name: string,
+  description: string,
+): Html {
+  if (!origin) {
+    return html``;
+  }
+  const url = `${origin}${path}`;
+  const ld = jsonForScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        name,
+        description,
+        url,
+        applicationCategory: "FinanceApplication",
+        operatingSystem: "Any",
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        publisher: { "@type": "Organization", name: SITE_NAME, url: `${origin}/` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name, item: url },
+        ],
+      },
+    ],
+  });
+  return html`<script type="application/ld+json">${raw(ld)}</script>`;
+}
 
 function keyOfDistrict(district: District): string {
   return `${district.state.slug}/${district.slug}`;
@@ -34,6 +72,7 @@ export interface ComparePageData {
   lede?: Html;
   before?: Html;
   after?: Html;
+  origin?: string;
 }
 
 /** Danh sách học khu gợi ý sẵn (thẻ bấm được), mỗi thẻ dẫn tới `hrefOf(key)`. */
@@ -235,7 +274,12 @@ ${pairs}
 <li><strong>Look beyond base pay:</strong> Compare contract work days, employee health-insurance premiums, state pension rules and coaching or extra-duty stipends.</li>
 </ul>
 <p>Read our full <a href="/guides/comparing-teacher-job-offers">guide to comparing teacher job offers</a> or explore <a href="/rankings">national and state pay rankings</a>.</p>
-</section>`;
+</section>${toolWebAppLd(
+      data.origin,
+      "/compare",
+      "Compare teacher salary schedules",
+      "Compare teacher salary schedules of up to four US public school districts side by side by education lane and step.",
+    )}`;
   }
   const benchmarks: Html[] = [];
   for (const entry of data.entries) {
@@ -291,6 +335,7 @@ export interface CalculatorPageData {
   selection: Selection | null;
   /** Học khu lớn có số liệu, gợi ý sẵn khi chưa chọn học khu. */
   popular?: LargeDistrict[];
+  origin?: string;
 }
 
 export function calculatorPage(data: CalculatorPageData): Html {
@@ -331,7 +376,12 @@ ${start}
 <li><strong>Daily rate and paychecks:</strong> Where the source lists contract work days, the calculator divides annual pay by those work days; actual paycheck schedules (10-month vs. 12-month pay) vary by district.</li>
 </ul>
 <p>New to teacher pay grids? Read our guides on <a href="/guides/how-to-read-a-teacher-salary-schedule">reading a salary schedule</a>, <a href="/guides/how-to-move-across-salary-lanes">moving across salary lanes</a> and <a href="/guides/teacher-contract-days-and-hours">contract days and daily rates</a>.</p>
-</section>`;
+</section>${toolWebAppLd(
+      data.origin,
+      "/calculator",
+      "Teacher salary calculator",
+      "Look up a public school teacher’s annual salary and daily rate from a district’s published schedule by education lane and experience step.",
+    )}`;
   }
   const key = keyOfDistrict(district);
   const page = districtPath(district.state.slug, district.slug);

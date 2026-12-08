@@ -1,5 +1,6 @@
-/** Trang tính khấu trừ "No tax on overtime" (D-144). */
-import { html } from "hono/html";
+/** Trang tính khấu trừ "No tax on overtime" (D-144, D-200). */
+import { html, raw } from "hono/html";
+import { SITE_NAME } from "../env";
 import { formatCents } from "../format";
 import {
   BRACKETS,
@@ -10,6 +11,7 @@ import {
   type OvertimeInput,
   type OvertimeResult,
 } from "../overtime";
+import { jsonForScript } from "./faq";
 import { breadcrumbs, type Html } from "./layout";
 
 export const OVERTIME_PATH = "/no-tax-on-overtime-calculator";
@@ -21,11 +23,34 @@ export interface OvertimePageData {
   input: OvertimeInput;
   /** Giá trị người dùng gõ, giữ nguyên để hiện lại trong ô. */
   raw: Record<string, string | undefined>;
+  origin?: string;
 }
 
-function field(id: string, label: string, raw: string | undefined, hint: string): Html {
+const OVERTIME_FAQS = [
+  {
+    question: "How much is the federal no tax on overtime deduction?",
+    answer: `For tax years ${FIRST_TAX_YEAR} through ${LAST_TAX_YEAR}, eligible workers can deduct up to $12,500 per year ($25,000 if married filing jointly) of qualified FLSA overtime premium pay—the extra half-time portion of time-and-a-half pay.`,
+  },
+  {
+    question: "Do public school teachers qualify for the overtime tax deduction?",
+    answer:
+      "Most salaried K-12 teachers are exempt from federal Fair Labor Standards Act overtime rules, so coaching stipends, extra-duty pay and extended-day contracts do not count as qualified overtime. Hourly non-exempt public employees—such as many nurses, bus drivers, custodians, paraprofessionals and non-exempt federal GS workers—generally qualify on FLSA overtime over 40 hours a week.",
+  },
+  {
+    question: "What is the income limit for the no tax on overtime deduction?",
+    answer:
+      "The deduction begins to phase out when modified adjusted gross income (MAGI) exceeds $150,000 ($300,000 for married filing jointly). It is reduced by $100 for each full $1,000 of MAGI above the threshold, and is not available when married filing separately.",
+  },
+  {
+    question: "Does the overtime deduction eliminate Social Security, Medicare or state taxes?",
+    answer:
+      "No. The deduction lowers federal taxable income on Schedule 1-A whether or not you itemize, but it does not reduce Social Security tax, Medicare tax or state income taxes.",
+  },
+] as const;
+
+function field(id: string, label: string, rawValue: string | undefined, hint: string): Html {
   return html`<div class="field"><label for="ot-${id}">${label}</label>
-<input id="ot-${id}" name="${id}" inputmode="decimal" autocomplete="off" value="${raw ?? ""}" aria-describedby="ot-${id}-hint">
+<input id="ot-${id}" name="${id}" inputmode="decimal" autocomplete="off" value="${rawValue ?? ""}" aria-describedby="ot-${id}-hint">
 <small id="ot-${id}-hint" class="muted">${hint}</small></div>`;
 }
 
@@ -82,9 +107,49 @@ ${capped}${phase}<li>The deduction lowers taxable income on Schedule 1-A whether
 </ul>`;
 }
 
+function overtimeLd(origin: string | undefined): Html {
+  if (!origin) {
+    return html``;
+  }
+  const url = `${origin}${OVERTIME_PATH}`;
+  const ld = jsonForScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        name: OVERTIME_TITLE,
+        description: OVERTIME_DESCRIPTION,
+        url,
+        applicationCategory: "FinanceApplication",
+        operatingSystem: "Any",
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        publisher: { "@type": "Organization", name: SITE_NAME, url: `${origin}/` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: OVERTIME_TITLE, item: url },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: OVERTIME_FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      },
+    ],
+  });
+  return html`<script type="application/ld+json">${raw(ld)}</script>`;
+}
+
 export function overtimePage(data: OvertimePageData): Html {
   const crumbs = breadcrumbs([{ label: "Home", href: "/" }, { label: OVERTIME_TITLE }]);
   const r = computeOvertime(data.input);
+  const faqItems = OVERTIME_FAQS.map((f) => html`<dt>${f.question}</dt><dd>${f.answer}</dd>`);
   return html`${crumbs}
 <h1>${OVERTIME_TITLE}</h1>
 <p class="lede">For tax years ${FIRST_TAX_YEAR} through ${LAST_TAX_YEAR}, workers can deduct the extra half of time-and-a-half pay that federal law requires, up to $12,500 a year ($25,000 on a joint return). Estimate yours below.</p>
@@ -110,5 +175,9 @@ ${result(r)}
 </ol>
 <p class="muted">This is an estimate, not tax advice. The rules come from 26 U.S.C. § 225 and IRS guidance on Schedule 1-A. Check your W-2, the <a href="https://www.irs.gov/newsroom/what-to-know-about-the-no-tax-on-overtime-deduction" rel="noopener">IRS page on the overtime deduction</a> or a tax professional before filing.</p>
 </section>
-<p>See also: <a href="/federal-pay">federal GS pay tables</a>, <a href="/va-nurse-pay">VA nurse pay</a> and the <a href="/calculator">teacher salary calculator</a>.</p>`;
+<section aria-labelledby="ot-faq-heading">
+<h2 id="ot-faq-heading">Questions people ask</h2>
+<dl class="faq">${faqItems}</dl>
+</section>
+<p>See also: <a href="/federal-pay">federal GS pay tables</a>, <a href="/va-nurse-pay">VA nurse pay</a> and the <a href="/calculator">teacher salary calculator</a>.</p>${overtimeLd(data.origin)}`;
 }
