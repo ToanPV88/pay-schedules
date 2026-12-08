@@ -290,22 +290,38 @@ _BARE_LABELS = frozenset({"rank", "class", "lane", "column", "step", "schedule",
 
 
 _STEP_NUMBER = re.compile(r"^\D{0,6}(\d{1,2})")
+_DOUBLED_STEP = re.compile(r"^(\d)\1$")
 
 
 def check_steps(s: ScheduleDraft) -> list[Issue]:
     """A table that starts at a high step may have lost its first rows.
 
     A first row the source itself marks as the entry level (Hawaii: "(ENTRY LEVEL) 4") is the
-    start of the table, whatever its number.
+    start of the table, whatever its number. Also catches PDF double-rendered bold step labels
+    such as ``00, 11, 22, 33...`` (D-194).
     """
-    if not s.steps or "ENTRY" in s.steps[0].label_raw.upper():
-        return []
+    issues: list[Issue] = []
+    if not s.steps:
+        return issues
+    labels = [st.label_raw.strip() for st in s.steps]
+    doubled = [_DOUBLED_STEP.match(lb) for lb in labels[:6]]
+    if len(doubled) >= 4 and all(m is not None for m in doubled):
+        digits = [int(m.group(1)) for m in doubled if m is not None]
+        if all(b == a + 1 for a, b in pairwise(digits)):
+            issues.append(
+                Issue(
+                    "step_start",
+                    f"Nhãn bậc bị lặp chữ số ({', '.join(labels[:4])}…): lỗi đọc chữ in đậm PDF",
+                )
+            )
+    if "ENTRY" in s.steps[0].label_raw.upper():
+        return issues
     m = _STEP_NUMBER.match(s.steps[0].label_raw)
     if m and int(m.group(1)) > 2:
-        return [
+        issues.append(
             Issue("step_start", f"Bảng bắt đầu ở bậc {s.steps[0].label_raw}: có thể thiếu hàng đầu")
-        ]
-    return []
+        )
+    return issues
 
 
 _ADMIN_WORDS = re.compile(
