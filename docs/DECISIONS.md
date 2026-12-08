@@ -2407,3 +2407,21 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Lỗi:** tài liệu "Classroom Teachers (Teacher Schedule)" (SHA-256 `f3b6a4ae4aa580546d04c410dc35642618e42a1c8bd75d688d1e563e3a4ba3c2`) có lớp chữ thứ hai (LiberationSans) nằm chồng lên chữ in. `layout-text@20` ra 10 bậc `00…99`, số tiền là cột lương **2025-26**, không phải 2026-27.
 - **Xử lý:** gỡ theo URL tài liệu (`pipeline/sources/unpublish-20261209.txt`, workflow `unpublish.yml`).
 - **Chưa làm:** nạp bảng đúng. Bỏ lớp chữ thừa vẫn chưa đủ: bộ đọc lấy năm kinh nghiệm 2025-26 làm bậc và trộn lương 2025-26, lương cơ bản, tổng lương thành 3 cột.
+
+## D-198: Đợt 1 SEO — Phủ kín `/sitemap-pages.xml`, nâng cấp trang bang, trang xếp hạng và mở rộng cặp so sánh cùng bang
+
+- **Ngày:** 2026-12-08. Sau khi kiểm toán toàn bộ cấu trúc chỉ mục, sitemap và liên kết nội bộ của `payschedules.org`.
+- **Vấn đề phát hiện:**
+  - `/sitemap-pages.xml` bỏ sót trang chủ `/`, công cụ `/compare`, `/calculator`, `/no-tax-on-overtime-calculator`, toàn bộ các trang cặp so sánh nổi bật `/compare/<a>-vs-<b>` và thiếu thẻ `<lastmod>` cho mục Guides.
+  - `featuredPairs` chỉ ghép top 10 toàn quốc (45 cặp) và lân cận theo bang, bỏ lỡ hàng trăm cặp đối đầu tự nhiên giữa 4 học khu lớn nhất trong từng bang (cạnh tranh SEO rất thấp, ý định tìm kiếm cao).
+  - Các trang bang (`/:state`), trang xếp hạng (`/rankings/*`) và trang so sánh (`/compare/:pair`) thiếu `<meta description>` gắn số liệu thực từ D1, thiếu biểu đồ SVG ở trang xếp hạng, thiếu FAQ hiển thị + JSON-LD (`FAQPage`, `ItemList`, `BreadcrumbList`), và thiếu liên kết trực tiếp từ bảng top của trang bang sang `/rankings/starting-pay/:state` và `/rankings/top-of-scale/:state`.
+  - Trang học khu thiếu cột khởi điểm (vd. Irving ISD) rơi về liên kết `/rankings` chung dù có hạng đỉnh bảng trong bang.
+- **Nội dung triển khai:**
+  - `apps/web/src/pairs.ts`: mở rộng `featuredPairs` thêm các cặp đối đầu trong top 4 học khu lớn nhất mỗi bang (`TOP_WITHIN_STATE_PAIRS = 4`), khử trùng theo thứ tự chuẩn.
+  - `apps/web/src/index.ts`: bổ sung `/`, `/compare`, `/calculator`, `/no-tax-on-overtime-calculator`, toàn bộ `featuredPairs` và `<lastmod>` của từng guide vào `/sitemap-pages.xml`; đưa tên viết tắt học khu (`districtAliases`) vào tiêu đề/mô tả `/compare/:pair`.
+  - `apps/web/src/views/pages.ts`: thêm `stateMetaDescription`, liên kết trực tiếp từ bảng top sang `/rankings/starting-pay/:state` và `/rankings/top-of-scale/:state`, khối FAQ hiển thị (`stateFaqSection`) + JSON-LD `BreadcrumbList` & `FAQPage` và liên kết tới bài hướng dẫn bang tương ứng.
+  - `apps/web/src/views/rankings.ts`: thêm `rankingMeta` (gắn học khu hạng #1 và trung vị trực tiếp vào `<meta description>`), biểu đồ SVG `barChart` top 10, khối FAQ hiển thị, liên kết sang bài hướng dẫn bang và JSON-LD `BreadcrumbList` + `ItemList` + `FAQPage`.
+  - `apps/web/src/views/pair.ts` & `tools.ts`: thêm `pairFaqSection` (FAQ hiển thị + JSON-LD `BreadcrumbList` & `FAQPage`) cho trang `/compare/:pair`.
+  - `apps/web/src/views/district.ts`: khi thiếu hạng khởi điểm nhưng có hạng đỉnh bảng trong bang, liên kết thẳng tới `/rankings/top-of-scale/:state`.
+- **Giữ nguyên:** Mọi URL học khu và dữ liệu D1 không thay đổi.
+

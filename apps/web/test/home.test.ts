@@ -45,12 +45,16 @@ describe("trang chủ và trang bang", () => {
     expect(await page("/")).not.toContain("largest-heading");
   });
 
-  it("trang bang có thanh độ phủ", async () => {
+  it("trang bang có thanh độ phủ, mô tả giàu số liệu, FAQ và JSON-LD (D-198)", async () => {
     await seed();
     const html = await page("/test-state");
     // 2 trong 3 học khu có bảng published (học khu thứ ba chỉ có bảng draft).
     expect(html).toContain('aria-label="67% of districts have a published schedule"');
     expect(html).toContain('<span style="width: 67%"></span>');
+    expect(html).toContain("Compare 2 Test State public school teacher salary schedules");
+    expect(html).toContain('id="state-faq-heading"');
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
   });
 
   it("menu States chỉ có bang đã có bảng lương, xếp theo số học sinh", async () => {

@@ -54,8 +54,15 @@ describe("trang so sánh hai học khu (D-118)", () => {
     expect(html).toContain('id="pair-spread-title"');
     expect(html).toContain("$5,000 more in Test Valley Unified School District");
     expect(html).toContain('id="same-cell-heading"');
+    expect(html).toContain('id="pair-faq-heading"');
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
     expect(html).toContain('content="index, follow"');
     expect(html).toContain(`<link rel="canonical" href="https://example.invalid${PATH}">`);
+    const sitemap = await (await request("/sitemap-pages.xml")).text();
+    expect(sitemap).toContain(`<loc>https://example.invalid${PATH}</loc>`);
+    expect(sitemap).toContain("<loc>https://example.invalid/</loc>");
+    expect(sitemap).toContain("<loc>https://example.invalid/no-tax-on-overtime-calculator</loc>");
   });
 
   it("thứ tự ngược chuyển 301; học khu lạ 404", async () => {

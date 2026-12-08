@@ -677,12 +677,15 @@ function comparisonLine(data: DistrictPageData): Html {
   const guideLink = stateGuide
     ? html` · <a href="${guidePath(stateGuide.slug)}">${state.name} teacher salary guide</a>`
     : html``;
-  const stateRankHref =
-    data.ranks?.start.state && data.ranks.start.state.total >= MIN_STATE_DISTRICTS
-      ? rankingPath("start", state.slug)
-      : "/rankings";
-  const rankLabel =
-    stateRankHref === "/rankings" ? "See the rankings" : `See ${state.name} rankings`;
+  let stateRankHref = "/rankings";
+  let rankLabel = "See the rankings";
+  if (data.ranks?.start.state && data.ranks.start.state.total >= MIN_STATE_DISTRICTS) {
+    stateRankHref = rankingPath("start", state.slug);
+    rankLabel = `See ${state.name} rankings`;
+  } else if (data.ranks?.max.state && data.ranks.max.state.total >= MIN_STATE_DISTRICTS) {
+    stateRankHref = rankingPath("max", state.slug);
+    rankLabel = `See ${state.name} top-of-scale rankings`;
+  }
   const rankLine = ranks
     ? html`<p class="comparison">${ranks} <a href="${stateRankHref}">${rankLabel}</a>.</p>`
     : html``;
