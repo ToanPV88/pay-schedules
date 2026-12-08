@@ -88,6 +88,8 @@ describe("Insights (D-136)", () => {
       expect(html).toContain("+4.2%");
       expect(html).toContain('id="top-raises"');
       expect(html).toContain('href="/insights"');
+      expect(await page("/sitemap-pages.xml", ON)).toContain("/insights</loc>");
+      expect(await page("/sitemap-pages.xml")).not.toContain("/insights</loc>");
     });
   });
 });

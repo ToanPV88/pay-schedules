@@ -91,6 +91,7 @@
         "JOBS_ENABLED": "true",
         "JOBS_IN_MENU": "true",
         "INSIGHTS_ENABLED": "true",
+        "THIN_NOINDEX": "true",
         "TURNSTILE_SITE_KEY": "",
         "CONTACT_EMAIL": ""
       },

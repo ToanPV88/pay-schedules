@@ -273,7 +273,7 @@ export function statePage(data: StatePageData): Html {
 `;
     rows.push(row);
   }
-  const pages = Math.max(1, Math.ceil(totals.districts / STATE_PAGE_SIZE));
+  const pages = Math.max(1, Math.ceil(totals.withSchedule / STATE_PAGE_SIZE));
   // Sắp xếp bằng JavaScript chỉ đúng khi mọi dòng nằm trên một trang; nhiều trang thì để server sắp.
   const sortable = pages === 1 ? "true" : "false";
   const pager: Html[] = [];
@@ -294,7 +294,12 @@ export function statePage(data: StatePageData): Html {
   }
   const total = plural(totals.districts, "district", "districts");
   const withSchedule = totals.withSchedule.toLocaleString("en-US");
-  let table = html`<p>No districts have been loaded for this state yet.</p>`;
+  const missing = Math.max(0, totals.districts - totals.withSchedule);
+  let table =
+    totals.districts > 0
+      ? html`<p>No published schedules for ${state.name} yet. You can <a href="/search">search for any ${state.name} district</a> to check its status or request it.</p>`
+      : html`<p>No districts have been loaded for this state yet.</p>`;
+  let missingNote = html``;
   if (rows.length > 0) {
     // Ô lọc chỉ hiện khi có JavaScript (site.js bỏ `hidden`); không có JavaScript thì dùng tìm kiếm.
     const scope = pages > 1 ? " on this page" : "";
@@ -313,6 +318,11 @@ export function statePage(data: StatePageData): Html {
 ${rows}</tbody>
 </table>
 </div>`;
+    if (missing > 0) {
+      const shownLabel = plural(totals.withSchedule, "district", "districts");
+      const missingLabel = plural(missing, "other district", "other districts");
+      missingNote = html`<p class="muted">Showing the ${shownLabel} in ${state.name} with a published schedule. ${missingLabel} in ${state.name} ${missing === 1 ? "does" : "do"} not have a published schedule here yet — <a href="/search">search for any district</a> to check its status or request it.</p>`;
+    }
   }
   const crumbs = breadcrumbs([{ label: "Home", href: "/" }, { label: state.name }]);
   let recent = html``;
@@ -334,6 +344,7 @@ ${data.analysis ?? ""}
 ${listHeading}
 ${table}
 ${pagination}
+${missingNote}
 ${recent}`;
 }
 

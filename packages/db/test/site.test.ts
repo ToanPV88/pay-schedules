@@ -87,6 +87,14 @@ describe("bang và học khu", () => {
       });
       expect(byStart[0]?.slug).toBe("test-valley-unified");
     }
+    const onlyPublished = await listDistrictsOfState(db, "ZZ", {
+      sort: "name",
+      dir: "asc",
+      limit: 50,
+      offset: 0,
+      onlyWithSchedule: true,
+    });
+    expect(onlyPublished.map((d) => d.slug)).toEqual(["canon-test", "test-valley-unified"]);
   });
 
   it("học khu tìm theo slug, kèm bang", async () => {
@@ -129,6 +137,49 @@ describe("chỉ dữ liệu published ra ngoài", () => {
       .bind(a.districtId, b.districtId)
       .run();
     expect((await listSitemapRows(db)).map((r) => r.districtSlug)).toEqual(["canon-test"]);
+  });
+
+  it("sitemap bỏ trang mỏng (<8 ô dương, không tính theo năm) và năm cũ khi bật tùy chọn (D-189)", async () => {
+    const { a, b } = await seed();
+    await db
+      .prepare("INSERT INTO district_neighbors VALUES (?, ?, 12.5)")
+      .bind(b.districtId, a.districtId)
+      .run();
+    // Thêm năm cũ cho a (0 ô) và giảm số ô của b xuống 7 ô (< 8).
+    await db
+      .prepare(
+        `INSERT INTO schedules (district_id, school_year, title, contract_days, source_document_id,
+                                source_page, status, published_at)
+         SELECT district_id, '2024-25', title, contract_days, source_document_id, 2, 'published',
+                '2025-08-02T00:00:00Z' FROM schedules WHERE id = ?`,
+      )
+      .bind(a.scheduleId)
+      .run();
+    // b ban đầu có 11 ô dương; xóa 4 ô còn 7 ô (< THIN_MIN_CELLS).
+    await db
+      .prepare(
+        `DELETE FROM cells WHERE rowid IN (
+           SELECT rowid FROM cells WHERE schedule_id = ? AND amount_cents > 0 LIMIT 4
+         )`,
+      )
+      .bind(b.scheduleId)
+      .run();
+    const allRows = await listSitemapRows(db);
+    expect(allRows.map((r) => `${r.districtSlug}/${r.schoolYear}`)).toEqual([
+      "canon-test/2024-25",
+      "test-valley-unified/2025-26",
+      "test-valley-unified/2024-25",
+    ]);
+    const strict = await listSitemapRows(db, { excludeThin: true, latestOnly: true });
+    expect(strict.map((r) => `${r.districtSlug}/${r.schoolYear}`)).toEqual([
+      "test-valley-unified/2025-26",
+    ]);
+    // Bảng không tính theo năm (hourly) cũng bị excludeThin loại.
+    await db
+      .prepare("UPDATE schedules SET pay_basis = 'hourly' WHERE id = ?")
+      .bind(a.scheduleId)
+      .run();
+    expect(await listSitemapRows(db, { excludeThin: true, latestOnly: true })).toEqual([]);
   });
 
   it("lịch sử năm học có ô thấp nhất và cao nhất", async () => {

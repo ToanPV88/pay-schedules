@@ -31,7 +31,7 @@ describe("trang hợp đồng", () => {
     ids = { a: a.districtId, b: b.districtId };
   });
 
-  it("hiện điều khoản, câu trích, trang, nguồn; index khi đủ dày", async () => {
+  it("hiện điều khoản, câu trích, trang, nguồn; bang dưới 5 học khu bị noindex khi bật THIN_NOINDEX (D-189)", async () => {
     await insertTerms(ids.a, {
       term_start: "2025-07-01",
       term_end: "2028-06-30",
@@ -39,7 +39,7 @@ describe("trang hợp đồng", () => {
       sick_unlimited: 1,
       personal_days: 3,
     });
-    const res = await request(`${A}/contract`, {}, { INDEXABLE: "true" });
+    const res = await request(`${A}/contract`, {}, { INDEXABLE: "true", THIN_NOINDEX: "false" });
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain("Teacher Contract: Work Days, Sick Leave and Personal Days");
@@ -52,16 +52,27 @@ describe("trang hợp đồng", () => {
     expect(html).toContain('content="index, follow"');
     // Không có ô bộ đọc bỏ trống.
     expect(html).not.toContain("Sick leave earned per year");
-    // Trang học khu có link sang; sitemap phụ có trang hợp đồng.
+    // Trang học khu có link sang; tắt THIN_NOINDEX thì sitemap phụ có trang hợp đồng.
     expect(await page(A)).toContain(`href="${A}/contract"`);
-    expect(await page("/sitemap-extra-pay.xml")).toContain(`${A}/contract</loc>`);
+    expect(await page("/sitemap-extra-pay.xml", { THIN_NOINDEX: "false" })).toContain(
+      `${A}/contract</loc>`,
+    );
+    // Bật THIN_NOINDEX (production): bang chỉ có 1 học khu (< 5) nên chưa có bảng so sánh bang -> noindex và bỏ khỏi sitemap.
+    expect(await page(`${A}/contract`, { INDEXABLE: "true", THIN_NOINDEX: "true" })).toContain(
+      'content="noindex, follow"',
+    );
+    expect(await page("/sitemap-extra-pay.xml", { THIN_NOINDEX: "true" })).not.toContain(
+      `${A}/contract</loc>`,
+    );
   });
 
   it("trang mỏng (một điều khoản so sánh được) thì noindex và không vào sitemap", async () => {
     await insertTerms(ids.b, { term_end: "2028-06-30", work_days: 183 });
-    const html = await page(`${B}/contract`, { INDEXABLE: "true" });
+    const html = await page(`${B}/contract`, { INDEXABLE: "true", THIN_NOINDEX: "false" });
     expect(html).toContain('content="noindex, follow"');
-    expect(await page("/sitemap-extra-pay.xml")).not.toContain(`${B}/contract`);
+    expect(await page("/sitemap-extra-pay.xml", { THIN_NOINDEX: "false" })).not.toContain(
+      `${B}/contract`,
+    );
   });
 
   it("không có dòng thì 404; trang học khu không có link", async () => {
@@ -105,9 +116,13 @@ describe("trang tổng hợp hợp đồng theo bang (D-147)", () => {
     expect(sorted).toContain('content="noindex');
     const hub = await page("/teacher-contracts");
     expect(hub).toContain('href="/teacher-contracts/test-state"');
-    const sitemap = await page("/sitemap-extra-pay.xml");
+    const sitemap = await page("/sitemap-extra-pay.xml", { THIN_NOINDEX: "true" });
     expect(sitemap).toContain("/teacher-contracts/test-state</loc>");
     expect(sitemap).toContain("/teacher-contracts</loc>");
+    expect(sitemap).toContain(`${A}/contract</loc>`);
+    expect(await page(`${A}/contract`, { INDEXABLE: "true", THIN_NOINDEX: "true" })).toContain(
+      'content="index, follow"',
+    );
   });
 
   it("bang ít hơn 5 học khu thì 404", async () => {

@@ -67,15 +67,16 @@ describe("trang chủ và trang bang", () => {
     expect(html).toContain('<li><a href="/california">California</a></li>');
   });
 
-  it("trang bang lần đầu: học khu đã có bảng lên trước, 'No schedule yet' xếp sau", async () => {
+  it("trang bang chỉ liệt kê học khu đã có bảng và ghi chú tìm kiếm cho phần còn lại (D-189)", async () => {
     await seed();
     const html = await page("/test-state");
-    const valley = html.indexOf(
-      '<tr data-group="0">\n<th scope="row" data-sort-value="test valley',
+    expect(html).toContain('href="/test-state/test-valley-unified"');
+    expect(html).toContain('href="/test-state/canon-test"');
+    expect(html).not.toContain('href="/test-state/test-ridge"');
+    expect(html).not.toContain("No schedule yet");
+    expect(html).toContain(
+      '1 other district in Test State does not have a published schedule here yet — <a href="/search">search for any district</a>',
     );
-    const ridge = html.indexOf('<tr data-group="1">');
-    expect(valley).toBeGreaterThan(-1);
-    expect(ridge).toBeGreaterThan(valley);
   });
 
   it("link sắp xếp của bảng học khu trỏ tới bảng, không về đầu trang", async () => {

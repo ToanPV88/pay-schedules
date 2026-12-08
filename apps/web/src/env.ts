@@ -31,7 +31,7 @@ export type Env = {
   ADSENSE_CLIENT?: string;
   /** "true": bật trang /insights (D-136). */
   INSIGHTS_ENABLED?: string;
-  /** D-178: "true" thì trang học khu quá mỏng (thinDistrictPage) có noindex. Mặc định tắt. */
+  /** D-178, D-189: "true" thì noindex và bỏ khỏi sitemap các trang mỏng, năm cũ, lá phụ mỏng. */
   THIN_NOINDEX?: string;
   /** Bí mật: key USAJOBS Search API và email đã đăng ký key (gửi trong User-Agent). */
   USAJOBS_API_KEY?: string;

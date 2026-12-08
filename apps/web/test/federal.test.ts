@@ -121,10 +121,24 @@ describe("bảng lương liên bang", () => {
     expect((await request("/va-nurse-pay/station-999")).status).toBe(404);
   });
 
-  it("sitemap có trang liên bang", async () => {
+  it("sitemap có trang tổng liên bang; trang lá theo THIN_NOINDEX (D-189)", async () => {
     await seedFederal();
-    const xml = await page("/sitemap.xml");
-    expect(xml).toContain("/federal-pay/gs/test-city</loc>");
-    expect(xml).toContain("/va-nurse-pay/station-626</loc>");
+    const xmlThin = await page("/sitemap.xml", { THIN_NOINDEX: "true" });
+    expect(xmlThin).toContain("/federal-pay</loc>");
+    expect(xmlThin).toContain("/va-nurse-pay</loc>");
+    expect(xmlThin).not.toContain("/federal-pay/gs/test-city</loc>");
+    expect(xmlThin).not.toContain("/va-nurse-pay/station-626</loc>");
+    expect(
+      await page("/federal-pay/gs/test-city", { INDEXABLE: "true", THIN_NOINDEX: "true" }),
+    ).toContain('content="noindex, follow"');
+    expect(
+      await page("/va-nurse-pay/station-626", { INDEXABLE: "true", THIN_NOINDEX: "true" }),
+    ).toContain('content="noindex, follow"');
+    expect(await page("/federal-pay", { INDEXABLE: "true", THIN_NOINDEX: "true" })).toContain(
+      'content="index, follow"',
+    );
+    const xmlAll = await page("/sitemap.xml", { THIN_NOINDEX: "false" });
+    expect(xmlAll).toContain("/federal-pay/gs/test-city</loc>");
+    expect(xmlAll).toContain("/va-nurse-pay/station-626</loc>");
   });
 });
