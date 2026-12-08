@@ -2407,3 +2407,12 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Lỗi:** tài liệu "Classroom Teachers (Teacher Schedule)" (SHA-256 `f3b6a4ae4aa580546d04c410dc35642618e42a1c8bd75d688d1e563e3a4ba3c2`) có lớp chữ thứ hai (LiberationSans) nằm chồng lên chữ in. `layout-text@20` ra 10 bậc `00…99`, số tiền là cột lương **2025-26**, không phải 2026-27.
 - **Xử lý:** gỡ theo URL tài liệu (`pipeline/sources/unpublish-20261209.txt`, workflow `unpublish.yml`).
 - **Chưa làm:** nạp bảng đúng. Bỏ lớp chữ thừa vẫn chưa đủ: bộ đọc lấy năm kinh nghiệm 2025-26 làm bậc và trộn lương 2025-26, lương cơ bản, tổng lương thành 3 cột.
+
+## D-198 (2026-12-09): Nạp tay bảng Denton ISD 2026-27 từ New Hire Guide
+
+- **Lý do:** PDF của Denton có lớp chữ thứ hai chồng lên chữ in; bộ đọc không nhận ra bảng (bỏ lớp thừa thì đọc cột tổng lương và rơi bậc 25).
+- **Chủ dự án chọn:** cột "New Hire Salary" (chưa gồm HB 2 Teacher Retention Allotment), 0–25 năm; phụ cấp ghi riêng. Giá trị trước: bảng 10 bậc đọc sai, đã gỡ ở D-197.
+- **Nguồn:** `pipeline/sources/manual/tx-4816740-2026-27.json` (URL, SHA-256, thời điểm, trang). Số trích bằng pdfplumber; hai lớp chữ khớp cả 26 dòng, lương + phụ cấp = tổng, đơn giá ngày × 187 = lương.
+- **Công cụ:** `pay-pipeline manual-build` và workflow `import-manual.yml`; bảng có bất kỳ cảnh báo nào thì không sinh SQL.
+- **Suy luận cần biết:** cột được gắn BA vì tài liệu ghi riêng phụ cấp thạc sĩ và tiến sĩ.
+- **Chưa làm:** tệp PDF chưa lưu vào Release.

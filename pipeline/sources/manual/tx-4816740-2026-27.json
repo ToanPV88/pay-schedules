@@ -1,0 +1,172 @@
+{
+ "nces_id": "4816740",
+ "state": "TX",
+ "district_name": "DENTON ISD",
+ "school_year": "2026-27",
+ "title": "2026-2027 New Hire Guide for Classroom Teacher Compensation",
+ "source": {
+  "url": "https://resources.finalsite.net/images/v1781125060/dentonisdorg/gbah3qmyw6ryibnefwcv/NewHireGuideTeachersHiringSchedule_2026-27_AOD.pdf",
+  "sha256": "94577742e0b07a34b9d48fb5f5999121f89d8dba88926d67adacc06e85a9624b",
+  "fetched_at": "2026-12-08T17:16:00Z",
+  "page": 1,
+  "mime": "application/pdf"
+ },
+ "lane": {
+  "label": "New Hire Salary",
+  "normalized": "BA"
+ },
+ "notes": "Hiring schedule for newly hired classroom teachers (10-month employment). Amounts are the New Hire Salary column and do not include the HB 2 Teacher Retention Allotment, which is listed separately. Salaries are determined individually; advancement is not guaranteed.",
+ "cell_notes": {
+  "3": "Base is lower than step 2; the district adds a $2,500 HB 2 allotment (total $65,410)."
+ },
+ "stipends": [
+  {
+   "name": "Master's Degree General Stipend",
+   "amount": 1750
+  },
+  {
+   "name": "Doctorate Degree General Stipend",
+   "amount": 3500
+  },
+  {
+   "name": "HB 2 Teacher Retention Allotment (3-4 years of experience)",
+   "amount": 2500
+  },
+  {
+   "name": "HB 2 Teacher Retention Allotment (5 or more years of experience)",
+   "amount": 5000
+  }
+ ],
+ "steps": [
+  {
+   "label": "0",
+   "years": 0,
+   "amount": 63500
+  },
+  {
+   "label": "1",
+   "years": 1,
+   "amount": 64070
+  },
+  {
+   "label": "2",
+   "years": 2,
+   "amount": 64570
+  },
+  {
+   "label": "3",
+   "years": 3,
+   "amount": 62910
+  },
+  {
+   "label": "4",
+   "years": 4,
+   "amount": 63310
+  },
+  {
+   "label": "5",
+   "years": 5,
+   "amount": 63671
+  },
+  {
+   "label": "6",
+   "years": 6,
+   "amount": 64031
+  },
+  {
+   "label": "7",
+   "years": 7,
+   "amount": 64340
+  },
+  {
+   "label": "8",
+   "years": 8,
+   "amount": 64649
+  },
+  {
+   "label": "9",
+   "years": 9,
+   "amount": 65164
+  },
+  {
+   "label": "10",
+   "years": 10,
+   "amount": 65473
+  },
+  {
+   "label": "11",
+   "years": 11,
+   "amount": 65782
+  },
+  {
+   "label": "12",
+   "years": 12,
+   "amount": 66297
+  },
+  {
+   "label": "13",
+   "years": 13,
+   "amount": 67080
+  },
+  {
+   "label": "14",
+   "years": 14,
+   "amount": 67904
+  },
+  {
+   "label": "15",
+   "years": 15,
+   "amount": 68213
+  },
+  {
+   "label": "16",
+   "years": 16,
+   "amount": 68522
+  },
+  {
+   "label": "17",
+   "years": 17,
+   "amount": 68934
+  },
+  {
+   "label": "18",
+   "years": 18,
+   "amount": 69346
+  },
+  {
+   "label": "19",
+   "years": 19,
+   "amount": 69758
+  },
+  {
+   "label": "20",
+   "years": 20,
+   "amount": 70170
+  },
+  {
+   "label": "21",
+   "years": 21,
+   "amount": 70479
+  },
+  {
+   "label": "22",
+   "years": 22,
+   "amount": 70788
+  },
+  {
+   "label": "23",
+   "years": 23,
+   "amount": 71200
+  },
+  {
+   "label": "24",
+   "years": 24,
+   "amount": 71612
+  },
+  {
+   "label": "Hiring Max 25",
+   "years": 25,
+   "amount": 71921
+  }
+ ]
+}

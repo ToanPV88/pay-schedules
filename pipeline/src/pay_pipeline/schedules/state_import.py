@@ -78,7 +78,8 @@ class SourceDocument:
     sha256: str
     fetched_at: str
     mime: str | None
-    release_tag: str
+    release_tag: str | None
+    """None when the file is not archived in a GitHub Release (manual entry, D-198)."""
     district_nces: str | None = None
     """Set when the document belongs to one district (PDF pipeline); None for a state file."""
 
