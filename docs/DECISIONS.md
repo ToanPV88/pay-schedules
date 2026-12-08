@@ -2384,7 +2384,7 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 
 
 
-## D-194 (2026-12-08): Gỡ bảng Cicero SD 99 (IL, 1710200)
+## D-194b (2026-12-08): Gỡ bảng Cicero SD 99 (IL, 1710200)
 
 - **Lỗi:** bộ đọc `pdfplumber-words@20`/`layout-text@20` đọc dấu `$` của trang scan thành số `3` (PDF ghi $63,880, site hiện $363,880; thêm các ô $355,590, $363,568, $363,640). Bảng còn thiếu bậc, nhãn cột sai và là năm 2022-23.
 - **Xử lý:** gỡ theo URL tài liệu (`pipeline/sources/unpublish-20261208.txt`, workflow `unpublish.yml`).
@@ -2401,3 +2401,9 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 
 - **Gỡ:** Oak Grove Elementary (OGMA), Minnetonka (hiệu trưởng, hiệu phó), Solano COE (Certificated Directors).
 - **Quét:** workflow `list-staff.yml` (chỉ đọc D1 production) liệt kê bảng nghi sai theo tiêu đề, nhãn cột, tên tệp hoặc lương năm từ $200.000. Gỡ thêm bảng nào do chủ dự án duyệt.
+
+## D-197 (2026-12-09): Gỡ bảng Denton ISD 2026-27 (TX, 4816740)
+
+- **Lỗi:** tài liệu "Classroom Teachers (Teacher Schedule)" (SHA-256 `f3b6a4ae4aa580546d04c410dc35642618e42a1c8bd75d688d1e563e3a4ba3c2`) có lớp chữ thứ hai (LiberationSans) nằm chồng lên chữ in. `layout-text@20` ra 10 bậc `00…99`, số tiền là cột lương **2025-26**, không phải 2026-27.
+- **Xử lý:** gỡ theo URL tài liệu (`pipeline/sources/unpublish-20261209.txt`, workflow `unpublish.yml`).
+- **Chưa làm:** nạp bảng đúng. Bỏ lớp chữ thừa vẫn chưa đủ: bộ đọc lấy năm kinh nghiệm 2025-26 làm bậc và trộn lương 2025-26, lương cơ bản, tổng lương thành 3 cột.
