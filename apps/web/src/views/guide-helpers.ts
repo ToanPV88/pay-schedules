@@ -32,15 +32,15 @@ export const GUIDE_CATEGORIES: { id: GuideCategory; title: string; intro: string
   },
   {
     id: "career",
-    title: "Job offers, extra pay & public-sector comparisons",
+    title: "Job offers, extra pay & public-sector pay scales",
     intro:
-      "Practical playbooks for weighing competing offers, relocating across state lines, pricing stipends and substitute work, and comparing teaching with nursing and federal GS pay.",
+      "Practical playbooks for weighing competing offers, relocating across state lines, pricing stipends and substitute work, and navigating federal GS and public/union nurse pay scales.",
   },
   {
     id: "states",
     title: "State-by-state teacher pay guides",
     intro:
-      "Deep dives into how major states structure teacher salary schedules, funding rules and local bargaining, paired with live district medians.",
+      "Deep dives into how 15 major states structure teacher salary schedules, funding rules, pensions and local bargaining, paired with live district medians and charts.",
   },
 ];
 

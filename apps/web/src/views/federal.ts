@@ -136,10 +136,10 @@ increase or a grade promotion.</p>
 <p>Locality pay adjusts the base table to reflect regional private-sector wages. Every metropolitan
 area has its own OPM locality table, while areas outside named metros use the “Rest of U.S.”
 table. Note that senior GS-15 steps in high-locality areas are capped by law at Level IV of the
-Executive Schedule (marked with an asterisk in the table). See also our
-<a href="/guides/teacher-vs-nurse-and-federal-pay">comparison of teacher, nurse and federal GS pay</a>
-and the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> for non-exempt
-hourly federal employees.</p>
+Executive Schedule (marked with an asterisk in the table). Read our
+<a href="/guides/federal-gs-locality-pay-guide">complete guide to the federal GS pay scale and locality pay</a>,
+compare with <a href="/guides/teacher-vs-nurse-and-federal-pay">teacher and nurse pay</a>,
+or estimate overtime deductions with the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>.</p>
 </section>
 ${va}`;
 }
@@ -210,9 +210,9 @@ competing hospitals in its local labor market and publishes separate annual sche
 grade (Nurse I through Nurse V) and step—which is why two VA facilities in the same state can have
 different pay tables. VA nurses also earn federal benefits (FERS pension, Thrift Savings Plan
 matching, FEHB health insurance) and separate evening, night, weekend and holiday differentials.</p>
-<p>Compare federal VA nurse tables with union hospital hourly scales on our
-<a href="/nurse-pay">hospital nurse pay page</a>, or read our
-<a href="/guides/teacher-vs-nurse-and-federal-pay">public-sector pay comparison guide</a>.</p>
+<p>Read our <a href="/guides/nurse-pay-scales-union-and-va-guide">guide to union hospital, VA Title 38 and state nurse pay scales</a>,
+compare union hospital hourly tables on our <a href="/nurse-pay">hospital nurse pay page</a>,
+or see our <a href="/guides/teacher-vs-nurse-and-federal-pay">public-sector pay comparison guide</a>.</p>
 </section>`;
 }
 
