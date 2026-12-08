@@ -1,5 +1,5 @@
 /**
- * Trang bảng lương liên bang (DECISIONS.md D-065, D-199): OPM General Schedule (bảng cơ bản và vùng
+ * Trang bảng lương liên bang (DECISIONS.md D-065, D-200): OPM General Schedule (bảng cơ bản và vùng
  * locality) và bảng lương y tá VA theo cơ sở. Bảng là thẻ table thật, đọc được khi tắt JavaScript.
  */
 import type { PayTable, PayTableInfo, VaStation } from "@pay-schedules/db";

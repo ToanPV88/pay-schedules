@@ -29,6 +29,7 @@ from pay_pipeline.pdf_pipeline.unpublish import (
 )
 from pay_pipeline.schedules import state_import
 from pay_pipeline.schedules.d1sql import schedules_sql
+from pay_pipeline.schedules.manual import manual_sql
 from pay_pipeline.sources import fetch_sources, load_manifest, required_failures, verify_sources
 
 DEFAULT_USER_AGENT = f"pay-schedules/{__version__} (+https://github.com/ToanPV88/pay-schedules)"
@@ -125,6 +126,13 @@ def _cmd_unpublish_docs(args: argparse.Namespace) -> int:
         return 1
     Path(args.sql).write_text(render_sql(unpublish_sql(urls, args.reason)), encoding="utf-8")
     print(f"SQL gỡ bảng từ {len(urls)} tài liệu")
+    return 0
+
+
+def _cmd_manual_build(args: argparse.Namespace) -> int:
+    sql = manual_sql(Path(args.file), dt.datetime.now(dt.UTC))
+    Path(args.sql).write_text(render_sql(sql), encoding="utf-8")
+    print(f"SQL nạp bảng nhập tay từ {args.file}")
     return 0
 
 
@@ -605,6 +613,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reason", required=True, help="Lý do ghi vào district_pipeline/review_queue")
     p.add_argument("--sql", required=True, help="Tệp SQL đầu ra")
     p.set_defaults(func=_cmd_unpublish_docs)
+    p = sub.add_parser("manual-build", help="SQL cho một bảng nhập tay đã đối chiếu (D-199)")
+    p.add_argument("--file", required=True, help="JSON trong sources/manual/")
+    p.add_argument("--sql", required=True, help="Tệp SQL đầu ra")
+    p.set_defaults(func=_cmd_manual_build)
     p = sub.add_parser("reject-schedules", help="Loại bảng chờ duyệt theo id (như nút Loại)")
     p.add_argument("--ids", required=True, help="Tệp id bảng, mỗi dòng một id (# ghi chú)")
     p.add_argument(

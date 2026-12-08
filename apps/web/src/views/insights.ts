@@ -1,5 +1,5 @@
 /**
- * Trang Insights (D-136, D-191, D-199): báo cáo xu hướng lương giáo viên có biểu đồ SVG tĩnh,
+ * Trang Insights (D-136, D-191, D-200): báo cáo xu hướng lương giáo viên có biểu đồ SVG tĩnh,
  * phân tích sâu và dữ liệu có cấu trúc Article + Dataset tính trực tiếp từ D1.
  */
 import { html, raw } from "hono/html";

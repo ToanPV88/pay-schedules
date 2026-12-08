@@ -2425,7 +2425,16 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/src/views/district.ts`: khi thiếu hạng khởi điểm nhưng có hạng đỉnh bảng trong bang, liên kết thẳng tới `/rankings/top-of-scale/:state`.
 - **Giữ nguyên:** Mọi URL học khu và dữ liệu D1 không thay đổi.
 
-## D-199: Đợt 2 SEO — Dữ liệu có cấu trúc, biểu đồ SVG và liên kết chéo cho toàn bộ công cụ, Insights, phụ cấp, dạy thay, liên bang và y tá
+## D-199 (2026-12-09): Nạp tay bảng Denton ISD 2026-27 từ New Hire Guide
+
+- **Lý do:** PDF của Denton có lớp chữ thứ hai chồng lên chữ in; bộ đọc không nhận ra bảng (bỏ lớp thừa thì đọc cột tổng lương và rơi bậc 25).
+- **Chủ dự án chọn:** cột "New Hire Salary" (chưa gồm HB 2 Teacher Retention Allotment), 0–25 năm; phụ cấp ghi riêng. Giá trị trước: bảng 10 bậc đọc sai, đã gỡ ở D-197.
+- **Nguồn:** `pipeline/sources/manual/tx-4816740-2026-27.json` (URL, SHA-256, thời điểm, trang). Số trích bằng pdfplumber; hai lớp chữ khớp cả 26 dòng, lương + phụ cấp = tổng, đơn giá ngày × 187 = lương.
+- **Công cụ:** `pay-pipeline manual-build` và workflow `import-manual.yml`; bảng có bất kỳ cảnh báo nào thì không sinh SQL.
+- **Suy luận cần biết:** cột được gắn BA vì tài liệu ghi riêng phụ cấp thạc sĩ và tiến sĩ.
+- **Chưa làm:** tệp PDF chưa lưu vào Release.
+
+## D-200: Đợt 2 SEO — Dữ liệu có cấu trúc, biểu đồ SVG và liên kết chéo cho toàn bộ công cụ, Insights, phụ cấp, dạy thay, liên bang và y tá
 
 - **Ngày:** 2026-12-08. Hoàn thiện phủ kín schema có cấu trúc và tín hiệu ngữ nghĩa cho mọi nhánh phi-học-khu có giá trị tìm kiếm cao trên `payschedules.org`.
 - **Nội dung triển khai:**
@@ -2435,5 +2444,3 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/src/views/extra-rankings.ts` & `index.ts`: bổ sung biểu đồ cột SVG `barChart` Top 10, JSON-LD `BreadcrumbList` + `ItemList`, liên kết ngược về trang bang/bài hướng dẫn, và hàm tạo `<meta description>` gắn trung vị trực tiếp cho `/coaching-stipends*` và `/substitute-teacher-pay*`.
   - `apps/web/src/views/federal.ts`, `nurses.ts`, `state-nurses.ts` & `index.ts`: bổ sung JSON-LD `BreadcrumbList` + `Dataset`/`ItemList` và liên kết chéo sang hai bài hướng dẫn chuyên sâu (`federal-gs-locality-pay-guide`, `nurse-pay-scales-union-and-va-guide`) trên `/federal-pay*`, `/va-nurse-pay*`, `/nurse-pay*` và `/nurse-pay/state-government*`.
 - **Giữ nguyên:** Không đổi URL, không thêm truy vấn SQL mới, mọi số liệu đọc trực tiếp từ D1.
-
-
