@@ -28,7 +28,10 @@ import { CAREER_GUIDES } from "./guides-career";
 import { PUBLIC_SECTOR_GUIDES } from "./guides-public";
 import { STATE_GUIDES } from "./guides-states";
 import { EAST_STATE_GUIDES } from "./guides-states-east";
+import { MIDWEST_STATE_GUIDES } from "./guides-states-midwest";
 import { MORE_STATE_GUIDES } from "./guides-states-more";
+import { SOUTH_STATE_GUIDES } from "./guides-states-south";
+import { WEST_NE_STATE_GUIDES } from "./guides-states-west-ne";
 import { breadcrumbs, type Html } from "./layout";
 
 export { GUIDE_CATEGORIES, GUIDES_PATH, type Guide, guidePath };
@@ -41,6 +44,9 @@ export const GUIDES: Guide[] = [
   ...STATE_GUIDES,
   ...EAST_STATE_GUIDES,
   ...MORE_STATE_GUIDES,
+  ...MIDWEST_STATE_GUIDES,
+  ...SOUTH_STATE_GUIDES,
+  ...WEST_NE_STATE_GUIDES,
 ];
 
 /** Sáu bài tiêu biểu hiển thị trên trang chủ (D-190). */

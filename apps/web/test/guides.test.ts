@@ -93,9 +93,9 @@ describe("Guides (D-173)", () => {
     expect(String(stateAnalysis({ code: "BB", slug: "bb", name: "B" }, small, all))).toBe("");
   });
 
-  it("dữ liệu rỗng: không lỗi, mọi bài vẫn render đủ sâu và có About these numbers (D-190, D-192)", () => {
+  it("dữ liệu rỗng: không lỗi, mọi bài vẫn render đủ sâu và có About these numbers (D-190, D-192, D-201)", () => {
     const d = computeGuideData([], []);
-    expect(GUIDES.length).toBe(32);
+    expect(GUIDES.length).toBe(48);
     const slugs = new Set(GUIDES.map((g) => g.slug));
     expect(slugs.size).toBe(GUIDES.length);
     for (const g of GUIDES) {
