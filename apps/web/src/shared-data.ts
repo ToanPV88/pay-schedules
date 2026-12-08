@@ -13,7 +13,7 @@
  */
 
 /** Đổi số này khi đổi dạng dữ liệu được lưu, để bỏ qua bản cũ còn trong cache. */
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 const ISOLATE_TTL_MS = 10 * 60 * 1000;
 export const EDGE_TTL_S = 6 * 60 * 60;
 
