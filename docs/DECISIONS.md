@@ -2348,6 +2348,18 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/src/views/guides.ts`, `guide-helpers.ts`, `federal.ts`, `nurses.ts`: lắp đủ 32 bài vào mục lục `/guides` và `/sitemap-pages.xml`, đăng ký 2 bài mới vào `EXTRA_DATA_SLUGS`, và gắn liên kết chéo từ `/federal-pay`, `/va-nurse-pay` và `/nurse-pay` sang 2 bài hướng dẫn tương ứng.
 - **Giữ nguyên:** Không bịa số liệu học khu hay lương; mọi URL trang học khu chính và dữ liệu D1 giữ nguyên.
 
+## D-193: Hoàn thiện tín hiệu tin cậy & AI-search (`Organization`/`WebSite` JSON-LD trên `/`, `/llms.txt`, `/.well-known/security.txt`) và cụm "pay scale"
+
+- **Ngày:** 2026-12-08. Sau khi kiểm tra báo cáo BrandPush Traffic & Authority, chủ dự án yêu cầu hoàn thiện nốt toàn bộ tín hiệu kỹ thuật có thể làm trong mã nguồn.
+- **Nội dung:**
+  - `apps/web/src/views/pages.ts`, `apps/web/src/index.ts`: bổ sung JSON-LD `@graph` gồm `Organization` (logo, `publishingPrinciples`, `correctionsPolicy`, `contactPoint`) và `WebSite` kèm `SearchAction` (`/search?q={search_term_string}`) ngay trên trang chủ `/`.
+  - `apps/web/src/llms.ts`, `apps/web/src/index.ts`:
+    - Thêm endpoint `/llms.txt` (chuẩn `llmstxt.org`) liệt kê phạm vi dữ liệu sống từ D1, các công cụ/hub chính, toàn bộ 32 bài `/guides/*` theo nhóm chủ đề, chính sách biên tập và sitemaps cho các trình tìm kiếm AI.
+    - Thêm endpoint `/.well-known/security.txt` (RFC 9116) và chuyển hướng 301 từ `/security.txt`.
+  - `apps/web/src/views/district.ts`: bổ sung tự nhiên cụm `pay scale` vào `districtDescription` và `Dataset` JSON-LD `keywords` (khớp với hành vi tìm kiếm thực tế như `<district> pay scale` trên Google), giữ nguyên URL và H1.
+- **Ghi chú:** Không đặt `Cross-Origin-Opener-Policy` (giữ nguyên lý do tránh lỗi `NO_NAVSTART` của Lighthouse CI trong `security.ts`) và không thêm SRI cho script bên thứ ba động (GTM/AdSense).
+
+
 
 
 

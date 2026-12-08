@@ -114,6 +114,7 @@ import { guard } from "./guard";
 import { computeGuideData, type GuideExtraData } from "./guides";
 import { computeInsights, median } from "./insights";
 import { refreshUsajobs } from "./jobs";
+import { renderLlmsTxt, renderSecurityTxt } from "./llms";
 import {
   type ApproxLocation,
   type CfLocation,
@@ -409,6 +410,33 @@ app.get("/robots.txt", (c) => {
   );
 });
 
+/** Tệp `/llms.txt` cho trình tìm kiếm AI (chuẩn llmstxt.org, D-193). */
+app.get("/llms.txt", async (c) => {
+  const origin = site(c).origin;
+  const coverage = await getCoverage(c.env.DB).catch(() => null);
+  c.header("Cache-Control", PAGE_CACHE);
+  c.header("Cache-Tag", cacheTags(TAG_HOME));
+  return c.text(
+    renderLlmsTxt({
+      origin,
+      coverage,
+      insightsEnabled: insightsEnabled(c.env),
+    }),
+  );
+});
+
+/** Tệp `/.well-known/security.txt` theo chuẩn RFC 9116 (D-193). */
+app.get("/.well-known/security.txt", (c) => {
+  const origin = site(c).origin;
+  c.header("Cache-Control", "public, max-age=86400");
+  return c.text(renderSecurityTxt(origin, c.env.CONTACT_EMAIL || null));
+});
+
+app.get("/security.txt", (c) => {
+  c.header("Cache-Control", "public, max-age=86400");
+  return c.redirect("/.well-known/security.txt", 301);
+});
+
 /** Trang bảng lương liên bang cho sitemap (D-065, D-189): trang tổng, và từng lá khi không thu gọn. */
 async function federalSitemapPaths(db: D1Database, includeLeaves: boolean): Promise<string[]> {
   const paths: string[] = [];
@@ -647,6 +675,8 @@ app.get("/", async (c) => {
     recent,
     largest,
     insightsEnabled: insightsEnabled(c.env),
+    origin: site(c).origin,
+    contactEmail: c.env.CONTACT_EMAIL || null,
   });
   return page(c, meta, body, { control: PAGE_CACHE, tags: [TAG_HOME] });
 });

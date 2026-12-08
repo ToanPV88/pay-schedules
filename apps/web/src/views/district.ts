@@ -192,9 +192,9 @@ export function districtDescription(data: DistrictPageData): string {
   }
   const comparison = stateComparison(data);
   if (comparison) {
-    return `${district.name} (${place}) teacher salary schedule for ${year}${range}. ${comparison}`;
+    return `${district.name} (${place}) teacher salary schedule and pay scale for ${year}${range}. ${comparison}`;
   }
-  return `${district.name} (${place}) teacher salary schedule for ${year}${range}. Full step and lane table, salary calculator and a link to the source document.`;
+  return `${district.name} (${place}) teacher salary schedule and pay scale for ${year}${range}. Full step and lane table, salary calculator and a link to the source document.`;
 }
 
 function summaryFacts(schedules: Schedule[]): Html {
@@ -578,8 +578,10 @@ export function datasetNode(origin: string, data: DistrictPageData): object {
     variableMeasured: "Teacher salary by step and lane",
     keywords: [
       "teacher salary schedule",
+      "teacher pay scale",
       `${district.state.name} teacher pay`,
       `${district.name} salary`,
+      `${district.name} pay scale`,
     ],
     isAccessibleForFree: true,
     // Điều khoản dùng lại (D-112, D-122): Google khuyên Dataset có `license`.
