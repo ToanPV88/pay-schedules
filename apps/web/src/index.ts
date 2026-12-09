@@ -412,7 +412,7 @@ app.get("/robots.txt", (c) => {
   }
   const origin = new URL(c.req.url).origin;
   return c.text(
-    `User-agent: *\nDisallow: /report\nDisallow: /api/\nAllow: /\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-extra-pay.xml\nSitemap: ${origin}/sitemap-pages.xml\n`,
+    `User-agent: *\nDisallow: /report\nDisallow: /api/\nAllow: /\nSitemap: ${origin}/sitemap-index.xml\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-extra-pay.xml\nSitemap: ${origin}/sitemap-pages.xml\n`,
   );
 });
 
@@ -467,6 +467,31 @@ async function federalSitemapPaths(db: D1Database, includeLeaves: boolean): Prom
   }
   return paths;
 }
+
+/** Sitemap Index gộp cả 3 sitemap để Google/Bing quét đồng bộ từ một URL (D-208). */
+app.get("/sitemap-index.xml", async (c) => {
+  const origin = new URL(c.req.url).origin;
+  const recent = await listRecentlyUpdated(c.env.DB, { limit: 1 });
+  const latestSchedule = recent[0]?.updatedAt?.slice(0, 10) ?? "";
+  const latestGuide =
+    GUIDES.map((g) => g.updated)
+      .sort()
+      .at(-1) ?? "";
+  const latestPages = latestSchedule >= latestGuide ? latestSchedule : latestGuide;
+  const entry = (path: string, lastmod: string) =>
+    `<sitemap><loc>${escapeXml(`${origin}${path}`)}</loc>${lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ""}</sitemap>`;
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entry("/sitemap.xml", latestSchedule)}
+${entry("/sitemap-pages.xml", latestPages)}
+${entry("/sitemap-extra-pay.xml", latestSchedule)}
+</sitemapindex>
+`;
+  c.header("Cache-Control", PAGE_CACHE);
+  c.header("Cache-Tag", cacheTags(TAG_SITEMAP));
+  c.header("Content-Type", "application/xml; charset=utf-8");
+  return c.body(body);
+});
 
 /** Sitemap chỉ liệt kê trang học khu có bảng published (PLAN Công đoạn 6, nghiệm thu; D-189). */
 app.get("/sitemap.xml", async (c) => {
@@ -1465,7 +1490,7 @@ app.get(`${NURSE_PATH}/:state/:employer`, async (c) => {
 // ---------------------------------------------------------------- so sánh hai học khu (D-118)
 
 /** Số cặp nổi bật gợi ý trên /compare khi chưa chọn học khu. */
-const FEATURED_ON_COMPARE = 12;
+const FEATURED_ON_COMPARE = 48;
 
 function pairLinks(pairs: [SummaryEntry, SummaryEntry][]): { href: string; label: string }[] {
   return pairs.map(([a, b]) => ({ href: pairPath(a, b), label: `${a.name} vs ${b.name}` }));
