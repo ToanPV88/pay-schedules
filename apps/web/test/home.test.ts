@@ -192,6 +192,24 @@ describe("trang chủ và trang bang", () => {
       all: ["Denton Independent School District"],
     });
     expect(
+      districtAliases({
+        name: "Naperville CUSD",
+        slug: "naperville-cusd",
+        state: { code: "IL" },
+      }),
+    ).toEqual({
+      acronym: null,
+      expandedName: "Naperville Community Unit School District",
+      all: ["Naperville Community Unit School District"],
+    });
+    expect(
+      districtAliases({
+        name: "Alpine District",
+        slug: "alpine-district",
+        state: { code: "UT" },
+      }).acronym,
+    ).toBe("ASD");
+    expect(
       districtDocumentTitle(
         {
           id: 1,

@@ -11,12 +11,34 @@ import { type Milestone, ordinal, rankOf } from "../ranks";
 import { jsonForScript } from "./faq";
 import { careerSpreadChart } from "./guide-chart";
 import { guidePath } from "./guide-helpers";
+import { guideBySlug } from "./guides";
 import type { Html } from "./layout";
 import { districtPath } from "./parts";
 import { MILESTONE_INFO } from "./rankings";
 
-function value(e: SummaryEntry, m: Milestone): number | null {
-  return m === "start" ? e.startBaCents : m === "ma10" ? e.maStep10Cents : e.maxSalaryCents;
+/** Ô đầu tiên dương trong cột khởi điểm (ưu tiên BA, rơi về cột 0 cho bảng 1 cột như Texas). */
+function firstEntryCellCents(schedule: Schedule | null | undefined): number | null {
+  if (!schedule || schedule.payBasis !== "annual") {
+    return null;
+  }
+  const lane = entryLaneIndex(schedule);
+  if (!lane) {
+    return null;
+  }
+  for (let i = 0; i < schedule.steps.length; i++) {
+    const amt = schedule.cells[i]?.[lane.index]?.amountCents ?? null;
+    if (amt !== null && amt > 0) {
+      return amt;
+    }
+  }
+  return null;
+}
+
+function value(e: SummaryEntry, m: Milestone, schedule?: Schedule | null): number | null {
+  if (m === "start") {
+    return e.startBaCents ?? firstEntryCellCents(schedule);
+  }
+  return m === "ma10" ? e.maStep10Cents : e.maxSalaryCents;
 }
 
 function diffCell(a: number | null, b: number | null, nameA: string, nameB: string): Html {
@@ -31,11 +53,15 @@ function diffCell(a: number | null, b: number | null, nameA: string, nameB: stri
 }
 
 /** Câu tóm tắt: chênh lệch lương khởi điểm và mức tối đa. */
-export function pairSummary(a: SummaryEntry, b: SummaryEntry): string {
+export function pairSummary(
+  a: SummaryEntry,
+  b: SummaryEntry,
+  schedules?: [Schedule | null, Schedule | null],
+): string {
   const parts: string[] = [];
   for (const m of ["start", "max"] as const) {
-    const va = value(a, m);
-    const vb = value(b, m);
+    const va = value(a, m, schedules?.[0]);
+    const vb = value(b, m, schedules?.[1]);
     if (va === null || vb === null) {
       continue;
     }
@@ -158,8 +184,8 @@ export function headToHead(
 ): Html {
   const rows: Html[] = [];
   for (const m of ["start", "ma10", "max"] as const) {
-    const va = value(a, m);
-    const vb = value(b, m);
+    const va = value(a, m, schedules?.[0]);
+    const vb = value(b, m, schedules?.[1]);
     if (va === null && vb === null) {
       continue;
     }
@@ -170,17 +196,14 @@ export function headToHead(
     );
   }
   const rank = (e: SummaryEntry) => {
-    const r = rankOf(
-      all.filter((x) => x.stateCode === e.stateCode),
-      e.id,
-      "start",
-    );
+    const inState = all.filter((x) => x.stateCode === e.stateCode);
+    const r = rankOf(inState, e.id, "start") ?? rankOf(inState, e.id, "max");
     return r ? `${ordinal(r.rank)} of ${r.total.toLocaleString("en-US")} in ${e.stateName}` : "—";
   };
   const students = (e: SummaryEntry) =>
     e.enrollment === null ? "—" : e.enrollment.toLocaleString("en-US");
   rows.push(
-    html`<tr><th scope="row">Starting pay rank</th><td>${rank(a)}</td><td>${rank(b)}</td><td></td></tr>\n`,
+    html`<tr><th scope="row">State pay rank</th><td>${rank(a)}</td><td>${rank(b)}</td><td></td></tr>\n`,
   );
   rows.push(
     html`<tr><th scope="row">Students</th><td>${students(a)}</td><td>${students(b)}</td><td></td></tr>\n`,
@@ -191,19 +214,27 @@ export function headToHead(
   const link = (e: SummaryEntry) =>
     html`<a href="${districtPath(e.stateSlug, e.slug)}">${e.name}</a>`;
 
+  const startA = value(a, "start", schedules?.[0]);
+  const startB = value(b, "start", schedules?.[1]);
   const chartRows: { label: string; startCents: number; maxCents: number }[] = [];
-  if (a.startBaCents && a.maxSalaryCents && a.maxSalaryCents > a.startBaCents) {
-    chartRows.push({ label: a.name, startCents: a.startBaCents, maxCents: a.maxSalaryCents });
+  if (startA && a.maxSalaryCents && a.maxSalaryCents > startA) {
+    chartRows.push({ label: a.name, startCents: startA, maxCents: a.maxSalaryCents });
   }
-  if (b.startBaCents && b.maxSalaryCents && b.maxSalaryCents > b.startBaCents) {
-    chartRows.push({ label: b.name, startCents: b.startBaCents, maxCents: b.maxSalaryCents });
+  if (startB && b.maxSalaryCents && b.maxSalaryCents > startB) {
+    chartRows.push({ label: b.name, startCents: startB, maxCents: b.maxSalaryCents });
   }
   const chart = careerSpreadChart(
     "pair-spread",
     `${a.name} vs ${b.name}: starting pay to top of scale`,
-    "Left dot shows starting pay (BA, step 1); right dot shows top of scale on each district’s latest published schedule.",
+    "Left dot shows starting pay (entry step); right dot shows top of scale on each district’s latest published schedule.",
     chartRows,
   );
+  const sameStateGuide =
+    a.stateCode === b.stateCode ? guideBySlug(`${a.stateSlug}-teacher-salary-guide`) : null;
+  const sameStateLink =
+    a.stateCode === b.stateCode
+      ? html`<p>Compare more districts in <a href="/${a.stateSlug}">${a.stateName}</a>${sameStateGuide ? html` or read our <a href="${guidePath(sameStateGuide.slug)}">${a.stateName} teacher salary guide</a>` : html``}.</p>`
+      : html``;
 
   return html`<section aria-labelledby="head-heading">
 <h2 id="head-heading">Head to head</h2>
@@ -216,19 +247,27 @@ ${rows}</tbody>
 </div>
 ${chart}
 ${schedules ? multiYearAnalysis(a, b, schedules[0], schedules[1]) : html``}
-<p class="muted">From each district’s latest published schedule. Starting pay is the bachelor’s column at step 1; the master’s figure is step 10. See each district page for the full table and source document.</p>
+${sameStateLink}
+<p class="muted">From each district’s latest published schedule. Starting pay is the bachelor’s or entry column at step 1; the master’s figure is step 10. See each district page for the full table and source document.</p>
 </section>`;
 }
 
-/** Câu hỏi thường gặp (visible + JSON-LD FAQPage & BreadcrumbList) cho trang /compare/<a>-vs-<b> (D-198). */
-export function pairFaqSection(origin: string | undefined, a: SummaryEntry, b: SummaryEntry): Html {
+/** Câu hỏi thường gặp (visible + JSON-LD FAQPage & BreadcrumbList) cho trang /compare/<a>-vs-<b> (D-198, D-203). */
+export function pairFaqSection(
+  origin: string | undefined,
+  a: SummaryEntry,
+  b: SummaryEntry,
+  schedules?: [Schedule | null, Schedule | null],
+): Html {
   const faqs: { question: string; answer: string }[] = [];
-  if (a.startBaCents !== null && b.startBaCents !== null) {
-    const diff = a.startBaCents - b.startBaCents;
+  const startA = value(a, "start", schedules?.[0]);
+  const startB = value(b, "start", schedules?.[1]);
+  if (startA !== null && startB !== null) {
+    const diff = startA - startB;
     const answer =
       Math.abs(diff) < 100
-        ? `Both districts publish nearly identical starting teacher pay for a bachelor’s degree at step 1: ${formatCents(a.startBaCents)} in ${a.name} (${schoolYearLabel(a.schoolYear)}) and ${formatCents(b.startBaCents)} in ${b.name} (${schoolYearLabel(b.schoolYear)}).`
-        : `${diff > 0 ? a.name : b.name} pays ${formatCents(Math.abs(diff))} more in starting teacher pay (BA, step 1): ${formatCents(a.startBaCents)} in ${a.name} (${schoolYearLabel(a.schoolYear)}) compared with ${formatCents(b.startBaCents)} in ${b.name} (${schoolYearLabel(b.schoolYear)}).`;
+        ? `Both districts publish nearly identical starting teacher pay at step 1: ${formatCents(startA)} in ${a.name} (${schoolYearLabel(a.schoolYear)}) and ${formatCents(startB)} in ${b.name} (${schoolYearLabel(b.schoolYear)}).`
+        : `${diff > 0 ? a.name : b.name} pays ${formatCents(Math.abs(diff))} more in starting teacher pay: ${formatCents(startA)} in ${a.name} (${schoolYearLabel(a.schoolYear)}) compared with ${formatCents(startB)} in ${b.name} (${schoolYearLabel(b.schoolYear)}).`;
     faqs.push({
       question: `Which pays higher starting teacher salary: ${a.name} or ${b.name}?`,
       answer,

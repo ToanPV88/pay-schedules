@@ -2462,3 +2462,14 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Gỡ (đưa về hàng chờ, nhãn `[staff]`):** Burbank, Gilroy, Tulare City, East Stroudsburg, Orting, Taylor, Humboldt, Boardman, Brinkley, Earle, Petersburg, Indian River, Freer; Harrisonburg (bảng trộn chức danh, thiếu bậc 15 trở lên).
 - **Giữ:** Jefferson Parish, Milan, San Mateo COE (Early Learning Teacher), Oakland NJ, Laguna Joint (tệp J-90 của bang).
 - **Cách gỡ:** theo mã bảng (`pipeline/sources/requeue-20261209.txt`), không theo URL.
+
+## D-203: Đợt 4 SEO — Mở khóa cặp so sánh học khu bảng 1 cột (Texas…), mở rộng từ điển viết tắt & fallback biểu đồ bang
+
+- **Ngày:** 2026-12-08. Sau kiểm toán trực tiếp, phát hiện `pairs.ts` lọc bắt buộc `startBaCents !== null`, làm loại bỏ toàn bộ học khu lớn của Texas (Houston ISD, Dallas ISD, Austin ISD, Frisco ISD, Plano ISD, Katy ISD, Cypress-Fairbanks ISD…) khỏi `featuredPairs` và `/sitemap-pages.xml`.
+- **Nội dung triển khai:**
+  - `apps/web/src/pairs.ts`: mở điều kiện `eligible()` sang `maxSalaryCents !== null && enrollment !== null` (vẫn ưu tiên học khu đủ `startBaCents` cho top 12 cặp xuyên bang, đồng thời mở khóa toàn bộ cặp đối đầu top 4 cùng bang cho Texas và các bang bảng 1 cột).
+  - `apps/web/src/views/pair.ts` & `index.ts`: đọc ô khởi điểm thực từ cột đầu của bảng lương (`firstEntryCellCents`) khi `startBaCents` trống để vẫn hiển thị hàng khởi điểm, câu tóm tắt, biểu đồ `careerSpreadChart` và FAQ đầy đủ; thêm liên kết về trang bang và bài hướng dẫn bang khi hai học khu cùng bang.
+  - `apps/web/src/aliases.ts`: mở rộng từ điển viết tắt lên ~150 học khu lớn toàn Mỹ và tự động mở rộng thêm hậu tố `USD`, `CUSD`, `UFSD`.
+  - `apps/web/src/views/guides-states.ts`: tự động fallback biểu đồ cột so sánh bang sang trung vị đỉnh bảng (`max.p50`) khi bang có ít học khu chuẩn hóa `startBaCents` (như Texas).
+- **Giữ nguyên:** Không sửa dữ liệu D1, không đổi URL hiện có.
+

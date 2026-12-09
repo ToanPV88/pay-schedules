@@ -69,16 +69,34 @@ schedules</a> for the latest district tables.</p>`;
 <strong>${ordinal(rm.rank)} of ${rm.total}</strong> for median top of scale.`
       : "";
   // So sánh trung vị của bang với trung vị toàn site và các bang dẫn đầu.
+  // Bang chủ yếu dùng bảng 1 cột (vd. Texas: start ít hơn nhiều so với max) thì so theo đỉnh bảng.
+  const useMaxPeers =
+    !local.start?.p50 || (local.max !== null && local.start.count < Math.min(5, local.districts));
+  const peerMetricLabel = useMaxPeers ? "top-of-scale pay" : "starting pay";
   const peerRows: { label: string; cents: number; highlight?: boolean }[] = [];
-  if (local.start?.p50) {
-    peerRows.push({ label: `${cfg.name} median`, cents: local.start.p50, highlight: true });
-  }
-  if (d.start?.p50) {
-    peerRows.push({ label: "All-site median", cents: d.start.p50 });
-  }
-  for (const st of statesBy(d.states, (s) => s.medianStart).slice(0, 6)) {
-    if (st.code !== cfg.code && st.medianStart) {
-      peerRows.push({ label: st.name, cents: st.medianStart });
+  if (useMaxPeers) {
+    if (local.max?.p50) {
+      peerRows.push({ label: `${cfg.name} median`, cents: local.max.p50, highlight: true });
+    }
+    if (d.max?.p50) {
+      peerRows.push({ label: "All-site median", cents: d.max.p50 });
+    }
+    for (const st of statesBy(d.states, (s) => s.medianMax).slice(0, 6)) {
+      if (st.code !== cfg.code && st.medianMax) {
+        peerRows.push({ label: st.name, cents: st.medianMax });
+      }
+    }
+  } else {
+    if (local.start?.p50) {
+      peerRows.push({ label: `${cfg.name} median`, cents: local.start.p50, highlight: true });
+    }
+    if (d.start?.p50) {
+      peerRows.push({ label: "All-site median", cents: d.start.p50 });
+    }
+    for (const st of statesBy(d.states, (s) => s.medianStart).slice(0, 6)) {
+      if (st.code !== cfg.code && st.medianStart) {
+        peerRows.push({ label: st.name, cents: st.medianStart });
+      }
     }
   }
   peerRows.sort((a, b) => b.cents - a.cents);
@@ -123,8 +141,8 @@ ${
   peerRows.length >= 2
     ? barChart(
         `${cfg.code.toLowerCase()}-peers`,
-        `${cfg.name} median starting pay vs. site median and leading states`,
-        `Highlighted bar shows ${cfg.name} against the all-site median and highest-starting states.`,
+        `${cfg.name} median ${peerMetricLabel} vs. site median and leading states`,
+        `Highlighted bar shows ${cfg.name} against the all-site median and leading states by ${peerMetricLabel}.`,
         peerRows,
       )
     : ""

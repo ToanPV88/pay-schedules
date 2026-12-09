@@ -99,4 +99,23 @@ describe("trang so sánh hai học khu (D-118)", () => {
     expect(isCanonicalOrder(e(5, "A"), e(5, "B"))).toBe(true);
     expect(isCanonicalOrder(e(null, "A"), e(1, "B"))).toBe(false);
   });
+
+  it("học khu bảng 1 cột (thiếu startBaCents, vd. Texas) vẫn vào cặp nổi bật và đọc ô khởi điểm (D-203)", async () => {
+    const ids = await seed();
+    await db
+      .prepare("UPDATE districts SET enrollment = 50000 WHERE id = ?")
+      .bind(ids.a.districtId)
+      .run();
+    await db
+      .prepare("UPDATE districts SET enrollment = 9000 WHERE id = ?")
+      .bind(ids.b.districtId)
+      .run();
+    // Cañon Test giữ start_ba_cents = NULL như seed() mặc định.
+    const html = await page(PATH, { INDEXABLE: "true" });
+    expect(html).toContain('content="index, follow"');
+    expect(html).toContain('id="pair-spread-title"');
+    expect(html).toContain("Compare more districts in");
+    const sitemap = await (await request("/sitemap-pages.xml")).text();
+    expect(sitemap).toContain(`<loc>https://example.invalid${PATH}</loc>`);
+  });
 });
