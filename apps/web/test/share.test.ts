@@ -99,6 +99,22 @@ describe("thẻ chia sẻ mạng xã hội, Atom feed và schema kỹ thuật (D
     expect(xml).toContain("<url><loc>https://example.invalid/calculator</loc></url>");
   });
 
+  it("/sitemap-index.xml gộp đủ 3 sitemap và xuất hiện trong robots.txt (D-208)", async () => {
+    await seed();
+    const res = await request("/sitemap-index.xml");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/xml");
+    const xml = await res.text();
+    expect(xml).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    expect(xml).toContain("<loc>https://example.invalid/sitemap.xml</loc>");
+    expect(xml).toContain("<loc>https://example.invalid/sitemap-pages.xml</loc>");
+    expect(xml).toContain("<loc>https://example.invalid/sitemap-extra-pay.xml</loc>");
+    expect(xml).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+
+    const robots = await page("/robots.txt", { INDEXABLE: "true" });
+    expect(robots).toContain("Sitemap: https://example.invalid/sitemap-index.xml");
+  });
+
   it("có thẻ xác nhận tên miền Pinterest", async () => {
     const html = await page("/");
     expect(html).toContain(

@@ -2516,4 +2516,13 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/public/site.js` & `apps/web/test/projection.test.ts`: `buildUrl()` dựng link chia sẻ từ `pathname` gốc (tránh mang theo tham số tracking như `utm_*`) và bổ sung test khẳng định mọi URL máy tính có `?s=&lane=&step=` đều xuất `<link rel="canonical">` trỏ cứng về URL gốc học khu (không query params) kèm `<meta name="robots" content="noindex, follow">`.
 - **Giữ nguyên:** Không sửa dữ liệu D1, không thêm phụ thuộc mới.
 
+## D-208: Bổ sung `/sitemap-index.xml` và mở rộng liên kết cặp so sánh trên `/compare` (12 → 48)
+
+- **Ngày:** 2026-12-09. Hỗ trợ Googlebot/Bingbot phát hiện toàn bộ hệ thống sitemap từ một URL duy nhất và tăng độ phủ liên kết HTML nội bộ cho các cặp so sánh.
+- **Nội dung triển khai:**
+  - `apps/web/src/index.ts`: bổ sung route `GET /sitemap-index.xml` (`<sitemapindex>`) trỏ tới `/sitemap.xml`, `/sitemap-pages.xml`, `/sitemap-extra-pay.xml` kèm `<lastmod>` lấy từ D1 và `GUIDES` (không dùng `new Date()`); khai báo thêm `Sitemap: .../sitemap-index.xml` trong `/robots.txt`.
+  - `apps/web/src/index.ts`: nâng `FEATURED_ON_COMPARE` từ `12` lên `48` để trang `/compare` dẫn liên kết HTML trực tiếp tới 48 cặp so sánh nổi bật toàn quốc.
+  - `apps/web/test/share.test.ts`: kiểm thử `/sitemap-index.xml` và `/robots.txt`.
+- **Giữ nguyên:** Không sửa dữ liệu D1, giữ nguyên cả 3 dòng `Sitemap:` cũ trong `robots.txt`.
+
 
