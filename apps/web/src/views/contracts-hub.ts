@@ -117,16 +117,39 @@ export function contractsStateDescription(state: State, stats: StateContractStat
   return `Teacher contract terms for ${stats.districts} ${state.name} school districts${what}, each quoted from the district's collective bargaining agreement.`;
 }
 
-function breadcrumbData(site: Site, items: { name: string; path: string }[]): Html {
+function contractsLd(
+  site: Site,
+  crumbs: { name: string; path: string }[],
+  listName: string,
+  listItems: { name: string; path: string }[],
+): Html {
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: crumbs.map((it, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: it.name,
+        item: `${site.origin}${it.path}`,
+      })),
+    },
+  ];
+  if (listItems.length > 0) {
+    graph.push({
+      "@type": "ItemList",
+      name: listName,
+      numberOfItems: listItems.length,
+      itemListElement: listItems.slice(0, 25).map((it, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: it.name,
+        url: `${site.origin}${it.path}`,
+      })),
+    });
+  }
   const ld = jsonForScript({
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((it, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: it.name,
-      item: `${site.origin}${it.path}`,
-    })),
+    "@graph": graph,
   });
   return html`<script type="application/ld+json">${raw(ld)}</script>`;
 }
@@ -138,7 +161,8 @@ export function contractsStatePage(site: Site, data: ContractsStatePageData): Ht
     { label: "Teacher contracts", href: CONTRACTS_PATH },
     { label: state.name },
   ]);
-  const rows = sortContracts(data.rows, sort, dir).map((r) => {
+  const sorted = sortContracts(data.rows, sort, dir);
+  const rows = sorted.map((r) => {
     const cap = r.sickUnlimited
       ? "No limit"
       : r.sickDaysMax === null
@@ -174,11 +198,16 @@ ${rows}</tbody>
 </div>
 <p class="muted">Terms are read automatically from each agreement and shown only when the reading is unambiguous. The agreement governs; see the <a href="/methodology">methodology</a>.</p>
 ${adSlot(site, "page-end")}
-${breadcrumbData(site, [
-  { name: "Home", path: "/" },
-  { name: "Teacher contracts", path: CONTRACTS_PATH },
-  { name: state.name, path: contractsStatePath(state.slug) },
-])}`;
+${contractsLd(
+  site,
+  [
+    { name: "Home", path: "/" },
+    { name: "Teacher contracts", path: CONTRACTS_PATH },
+    { name: state.name, path: contractsStatePath(state.slug) },
+  ],
+  `${state.name} teacher contracts`,
+  sorted.map((r) => ({ name: r.name, path: contractPath(state.slug, r.slug) })),
+)}`;
 }
 
 export function contractsHubPage(
@@ -207,8 +236,13 @@ Published teacher contracts set the rules behind the paycheck:</p>
 <p>Read our <a href="/guides/teacher-contract-days-and-hours">guide to teacher contract days, hours and daily rates</a>, or compare districts side by side with <a href="/compare">Compare</a>.</p>
 </section>
 ${adSlot(site, "page-end")}
-${breadcrumbData(site, [
-  { name: "Home", path: "/" },
-  { name: "Teacher contracts", path: CONTRACTS_PATH },
-])}`;
+${contractsLd(
+  site,
+  [
+    { name: "Home", path: "/" },
+    { name: "Teacher contracts", path: CONTRACTS_PATH },
+  ],
+  "Teacher contracts by state",
+  states.map((s) => ({ name: `${s.name} teacher contracts`, path: contractsStatePath(s.slug) })),
+)}`;
 }

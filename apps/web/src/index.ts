@@ -110,6 +110,7 @@ import {
   thinNoindexEnabled,
 } from "./env";
 import { thinDistrictPage } from "./facts";
+import { FEED_PATH, renderAtomFeed } from "./feed";
 import { escapeXml, isSchoolYear } from "./format";
 import { guard } from "./guard";
 import { computeGuideData, type GuideExtraData } from "./guides";
@@ -505,20 +506,27 @@ ${urls.join("\n")}
  */
 app.get("/sitemap-pages.xml", async (c) => {
   const origin = new URL(c.req.url).origin;
-  const entries = await latestSummaries(c.env.DB);
+  const [entries, recent] = await Promise.all([
+    latestSummaries(c.env.DB),
+    listRecentlyUpdated(c.env.DB, { limit: 1 }),
+  ]);
+  const latestUpdate = recent[0]?.updatedAt?.slice(0, 10);
+  const latestGuideUpdate = GUIDES.map((g) => g.updated)
+    .sort()
+    .at(-1);
   const urlEntry = (path: string, lastmod?: string) =>
     `<url><loc>${escapeXml(`${origin}${path}`)}</loc>${lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ""}</url>`;
   const urls: string[] = [];
   if (entries.length > 0) {
     urls.push(
-      urlEntry("/"),
+      urlEntry("/", latestUpdate),
       urlEntry("/compare"),
       urlEntry("/calculator"),
       urlEntry(OVERTIME_PATH),
       ...indexablePagePaths(entries).map((p) => urlEntry(p)),
-      urlEntry(GUIDES_PATH),
+      urlEntry(GUIDES_PATH, latestGuideUpdate || undefined),
       ...GUIDES.map((g) => urlEntry(guidePath(g.slug), g.updated)),
-      ...(insightsEnabled(c.env) ? [urlEntry(INSIGHTS_PATH)] : []),
+      ...(insightsEnabled(c.env) ? [urlEntry(INSIGHTS_PATH, latestUpdate)] : []),
       ...featuredPairs(entries).map(([a, b]) => urlEntry(pairPath(a, b))),
     );
   }
@@ -530,6 +538,16 @@ ${urls.join("\n")}
   c.header("Cache-Control", PAGE_CACHE);
   c.header("Cache-Tag", cacheTags(TAG_SITEMAP));
   c.header("Content-Type", "application/xml; charset=utf-8");
+  return c.body(body);
+});
+
+app.get(FEED_PATH, async (c) => {
+  const origin = new URL(c.req.url).origin;
+  const recent = await listRecentlyUpdated(c.env.DB, { limit: 25 });
+  const body = renderAtomFeed({ origin, recent, guides: GUIDES });
+  c.header("Cache-Control", PAGE_CACHE);
+  c.header("Cache-Tag", cacheTags(TAG_HOME));
+  c.header("Content-Type", "application/atom+xml; charset=utf-8");
   return c.body(body);
 });
 
@@ -715,7 +733,7 @@ app.get("/recently-updated", async (c) => {
     canonicalPath: recentPath(pageNo),
     noindex: pageNo > 1,
   };
-  const body = recentPage({ items, total: coverage.districts, page: pageNo });
+  const body = recentPage({ items, total: coverage.districts, page: pageNo }, site(c).origin);
   // Danh sách đổi mỗi lần publish: dùng thẻ trang chủ để bị xóa cùng lúc (D-102).
   return page(c, meta, body, { control: PAGE_CACHE, tags: [TAG_HOME] });
 });
@@ -1593,7 +1611,10 @@ app.get(GUIDES_PATH, async (c) => {
     canonicalPath: GUIDES_PATH,
     noindex: hasQuery(c) || data.districts === 0,
   };
-  return page(c, meta, guidesIndexPage(data), { control: PAGE_CACHE, tags: [TAG_HOME] });
+  return page(c, meta, guidesIndexPage(data, site(c).origin), {
+    control: PAGE_CACHE,
+    tags: [TAG_HOME],
+  });
 });
 
 app.get(`${GUIDES_PATH}/:slug`, async (c) => {
@@ -1612,6 +1633,9 @@ app.get(`${GUIDES_PATH}/:slug`, async (c) => {
     description: guide.description,
     canonicalPath: guidePath(guide.slug),
     noindex: hasQuery(c) || data.districts === 0,
+    ogType: "article" as const,
+    publishedTime: guide.published,
+    modifiedTime: guide.updated,
   };
   return page(c, meta, guidePage(guide, data, site(c).origin), {
     control: PAGE_CACHE,
@@ -1636,6 +1660,7 @@ app.get(INSIGHTS_PATH, async (c) => {
       "Median teacher starting pay, master’s step 10 and top of scale, raises from the previous school year, and medians by state, from published district salary schedules.",
     canonicalPath: INSIGHTS_PATH,
     noindex: hasQuery(c) || data.districts === 0,
+    ogType: "article" as const,
   };
   return page(c, meta, insightsPage(data, site(c).origin), {
     control: PAGE_CACHE,

@@ -157,7 +157,41 @@ ${g.body(d)}
 ${articleLd(g, origin)}`;
 }
 
-export function guidesIndexPage(d: GuideData): Html {
+function guidesIndexLd(origin: string): Html {
+  const ld = jsonForScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "Teacher pay guides",
+        url: `${origin}${GUIDES_PATH}`,
+        description:
+          "Plain-language guides to public school teacher pay, state pay systems, raises and comparing job offers.",
+        isPartOf: { "@type": "WebSite", name: SITE_NAME, url: `${origin}/` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: GUIDES.length,
+          itemListElement: GUIDES.map((g, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: g.title,
+            url: `${origin}${guidePath(g.slug)}`,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: "Guides", item: `${origin}${GUIDES_PATH}` },
+        ],
+      },
+    ],
+  });
+  return html`<script type="application/ld+json">${raw(ld)}</script>`;
+}
+
+export function guidesIndexPage(d: GuideData, origin?: string): Html {
   const crumbs = breadcrumbs([{ label: "Home", href: "/" }, { label: "Guides" }]);
   const navLinks = GUIDE_CATEGORIES.map((c) => html`<a href="#cat-${c.id}">${c.title}</a>`);
   const sections = GUIDE_CATEGORIES.map((cat) => {
@@ -186,7 +220,8 @@ salary schedules on ${SITE_NAME}.</p>
 ${sections}
 <p>For live medians and raise trends across all districts, see
 <a href="/insights">teacher pay insights</a>. For how schedules are collected and verified, see our
-<a href="/methodology">methodology</a> and <a href="/editorial-policy">editorial policy</a>.</p>`;
+<a href="/methodology">methodology</a> and <a href="/editorial-policy">editorial policy</a>.</p>
+${origin ? guidesIndexLd(origin) : html``}`;
 }
 
 // ---------------------------------------------------------------- phân tích trên trang bang (D-175)
