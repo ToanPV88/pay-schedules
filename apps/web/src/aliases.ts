@@ -116,19 +116,128 @@ const ACRONYMS: Record<string, string> = {
   "OH:cleveland-municipal": "CMSD",
   "OH:cincinnati-public-schools": "CPS",
   "MI:detroit-public-schools-community-district": "DPSCD",
-  // Other major metros
+  // Other major metros & state-flagship districts (D-194, D-203)
   "HI:hawaii-department-of-education": "HIDOE",
   "KY:jefferson-county": "JCPS",
+  "KY:fayette-county": "FCPS",
   "TN:davidson-county": "MNPS",
+  "TN:metro-nashville-public-schools": "MNPS",
   "TN:shelby-county": "MSCS",
+  "TN:memphis-shelby-county-schools": "MSCS",
+  "TN:knox-county": "KCS",
+  "TN:williamson-county": "WCS",
+  "TN:hamilton-county": "HCS",
   "AZ:mesa-unified-district": "MPS",
   "AZ:tucson-unified-district": "TUSD",
+  "AZ:chandler-unified-district": "CUSD",
+  "AZ:gilbert-unified-district": "GPS",
+  "AZ:scottsdale-unified-district": "SUSD",
+  "AZ:peoria-unified-school-district": "PUSD",
+  "AZ:deer-valley-unified-district": "DVUSD",
+  "AZ:phoenix-union-high-school-district": "PXU",
   "NM:albuquerque-public-schools": "APS",
   "WI:milwaukee-school-district": "MPS",
+  "WI:madison-metropolitan-school-district": "MMSD",
+  "WI:green-bay-area-public-school-district": "GBAPS",
   "MN:minneapolis-public-school-district": "MPS",
+  "MN:st-paul-public-school-district": "SPPS",
+  "MN:anoka-hennepin-public-school-dist": "AHISD",
+  "MN:rosemount-apple-valley-eagan": "ISD 196",
   "OK:oklahoma-city": "OKCPS",
   "OK:tulsa": "TPS",
+  "OK:edmond": "EPS",
+  "OK:norman": "NPS",
+  "OK:broken-arrow": "BAPS",
+  "OK:moore": "MPS",
+  "OK:putnam-city": "PCPS",
+  "MO:st-louis-city": "SLPS",
+  "MO:kansas-city-33": "KCPS",
+  "MO:springfield-r-xii": "SPS",
+  "MO:columbia-93": "CPS",
+  "MO:rockwood-r-vi": "RSD",
+  "MO:parkway-c-2": "PSD",
+  "AR:little-rock-school-district": "LRSD",
+  "AR:bentonville-school-district": "BPS",
+  "AR:springdale-school-district": "SPS",
+  "AR:fayetteville-school-district": "FPS",
+  "AL:mobile-county": "MCPSS",
+  "AL:jefferson-county": "JEFCOED",
+  "AL:huntsville-city": "HCS",
+  "AL:baldwin-county": "BCBE",
+  "AL:montgomery-county": "MPS",
+  "AL:birmingham-city": "BCS",
+  "KS:wichita": "USD 259",
+  "KS:olathe": "USD 233",
+  "KS:shawnee-mission-pub-sch": "SMSD",
+  "KS:blue-valley": "BVSD",
+  "KS:kansas-city": "KCKPS",
+  "IN:indianapolis-public-schools": "IPS",
+  "IN:fort-wayne-community-schools": "FWCS",
+  "IN:hamilton-southeastern-schools": "HSE",
+  "IN:carmel-clay-schools": "CCS",
+  "IN:evansville-vanderburgh-school-corp": "EVSC",
+  "IA:des-moines-independent-comm-school-district": "DMPS",
+  "IA:cedar-rapids-comm-school-district": "CRCSD",
+  "IA:iowa-city-comm-school-district": "ICCSD",
+  "IA:ankeny-comm-school-district": "ACSD",
+  "IA:waukee-comm-school-district": "WCSD",
+  "CT:new-haven-school-district": "NHPS",
+  "CT:hartford-school-district": "HPS",
+  "CT:bridgeport-school-district": "BPS",
+  "CT:stamford-school-district": "SPS",
+  "CT:waterbury-school-district": "WPS",
+  "SC:greenville-01": "GCS",
+  "SC:charleston-01": "CCSD",
+  "SC:horry-01": "HCS",
+  "SC:richland-02": "RSD2",
+  "SC:berkeley-01": "BCSD",
+  "WV:kanawha-county-schools": "KCS",
+  "WV:berkeley-county-schools": "BCS",
+  "WV:monongalia-county-schools": "MCS",
+  "UT:alpine-district": "ASD",
+  "UT:davis-district": "DSD",
+  "UT:granite-district": "GSD",
+  "UT:jordan-district": "JSD",
+  "UT:salt-lake-district": "SLCSD",
+  "UT:canyons-district": "CSD",
+  "LA:jefferson-parish": "JPS",
+  "LA:east-baton-rouge-parish": "EBRPSS",
+  "LA:orleans-parish": "NOLA-PS",
+  "LA:caddo-parish": "CPSB",
+  "LA:st-tammany-parish": "STPPS",
+  "NE:omaha-public-schools": "OPS",
+  "NE:lincoln-public-schools": "LPS",
+  "NE:millard-public-schools": "MPS",
+  "ID:west-ada-school-district": "WASD",
+  "ID:boise-independent-district": "BSD",
+  "AK:anchorage-school-district": "ASD",
+  "RI:providence": "PPSD",
+  "DE:christina-school-district": "CSD",
+  "DE:red-clay-consolidated-school-district": "RCCSD",
+  "TX:klein-isd": "KISD",
+  "TX:irving-isd": "IISD",
+  "TX:richardson-isd": "RISD",
+  "TX:spring-branch-isd": "SBISD",
+  "TX:pflugerville-isd": "PfISD",
+  "TX:clear-creek-isd": "CCISD",
+  "TX:corpus-christi-isd": "CCISD",
+  "OR:beaverton-sd-48j": "BSD",
+  "OR:salem-keizer-sd-24j": "SKPS",
+  "OR:hillsboro-sd-1j": "HSD",
+  "OR:eugene-sd-4j": "4J",
+  "WA:spokane-school-district": "SPS",
+  "WA:vancouver-school-district": "VPS",
+  "WA:evergreen-school-district-clark": "EPS",
+  "WA:kent-school-district": "KSD",
+  "WA:federal-way-school-district": "FWPS",
 };
+
+const SUFFIX_EXPANSIONS: readonly [RegExp, string][] = [
+  [/\bISD$/, "Independent School District"],
+  [/\bCUSD$/, "Community Unit School District"],
+  [/\bUFSD$/, "Union Free School District"],
+  [/\bUSD$/, "Unified School District"],
+];
 
 export interface DistrictAliases {
   /** Tên viết tắt ngắn quen dùng (vd. "DCPS", "LAUSD", "NISD"), hoặc null nếu không có. */
@@ -141,7 +250,7 @@ export interface DistrictAliases {
 
 /**
  * Tên gọi thay thế hợp lệ của học khu: tên viết tắt chính thức (nếu nằm trong danh sách kiểm chứng)
- * và dạng mở rộng của hậu tố `ISD` → `Independent School District`.
+ * và dạng mở rộng của các hậu tố phổ biến (`ISD`, `USD`, `CUSD`, `UFSD`).
  */
 export function districtAliases(district: {
   name: string;
@@ -156,8 +265,11 @@ export function districtAliases(district: {
       : null;
 
   let expandedName: string | null = null;
-  if (/\bISD$/.test(district.name)) {
-    expandedName = district.name.replace(/\bISD$/, "Independent School District");
+  for (const [pattern, replacement] of SUFFIX_EXPANSIONS) {
+    if (pattern.test(district.name)) {
+      expandedName = district.name.replace(pattern, replacement);
+      break;
+    }
   }
 
   const all: string[] = [];

@@ -65,14 +65,14 @@ export function isCanonicalOrder(a: SummaryEntry, b: SummaryEntry): boolean {
 
 function eligible(entries: SummaryEntry[]): SummaryEntry[] {
   return entries
-    .filter((e) => e.startBaCents !== null && e.maxSalaryCents !== null && e.enrollment !== null)
+    .filter((e) => e.maxSalaryCents !== null && e.enrollment !== null)
     .sort((a, b) => (b.enrollment ?? 0) - (a.enrollment ?? 0) || a.name.localeCompare(b.name));
 }
 
 /**
- * Cặp nổi bật (được index, có liên kết và vào /sitemap-pages.xml, D-118, D-198):
- * 1) Mọi cặp trong TOP_ALL_PAIRS học khu lớn nhất toàn quốc;
- * 2) Mọi cặp trong TOP_WITHIN_STATE_PAIRS học khu lớn nhất của từng bang (đối thủ cùng bang);
+ * Cặp nổi bật (được index, có liên kết và vào /sitemap-pages.xml, D-118, D-198, D-203):
+ * 1) Mọi cặp trong TOP_ALL_PAIRS học khu lớn nhất toàn quốc có đủ cả khởi điểm và đỉnh bảng;
+ * 2) Mọi cặp trong TOP_WITHIN_STATE_PAIRS học khu lớn nhất của từng bang (kể cả bang bảng 1 cột như TX);
  * 3) Học khu hạng tiếp theo đến TOP_STATE_PAIRS ghép với học khu lớn nhất cùng bang.
  */
 export function featuredPairs(entries: SummaryEntry[]): [SummaryEntry, SummaryEntry][] {
@@ -91,7 +91,8 @@ export function featuredPairs(entries: SummaryEntry[]): [SummaryEntry, SummaryEn
     }
   };
 
-  const top = list.slice(0, TOP_ALL_PAIRS);
+  const withStart = list.filter((e) => e.startBaCents !== null);
+  const top = (withStart.length >= 2 ? withStart : list).slice(0, TOP_ALL_PAIRS);
   // Theo khoảng cách hạng: (1,2), (2,3)… rồi (1,3), (2,4)…, để vài cặp đầu không cùng một học khu.
   for (let gap = 1; gap < top.length; gap++) {
     for (let i = 0; i + gap < top.length; i++) {

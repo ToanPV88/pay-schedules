@@ -1453,9 +1453,13 @@ app.get("/compare/:pair", async (c) => {
   const lane = lanes.includes(wanted) ? wanted : (lanes[0] ?? null);
   const steps = Math.max(1, maxSteps(entries));
   const step = positionToIndex(c.req.query("step"), steps) + 1;
+  const pairSchedules: [Schedule | null, Schedule | null] = [
+    entries[0]?.schedule ?? null,
+    entries[1]?.schedule ?? null,
+  ];
   const featured = isFeatured(featuredPairs(all), a, b);
   const heading = `${a.name} vs ${b.name} teacher salary`;
-  const summaryText = pairSummary(a, b);
+  const summaryText = pairSummary(a, b, pairSchedules);
   const path = pairPath(a, b);
   const labelWithAcronym = (e: SummaryEntry) => {
     const alias = districtAliases({
@@ -1487,8 +1491,8 @@ app.get("/compare/:pair", async (c) => {
     hits: [],
     heading,
     lede: html`${summaryText} <a href="${districtPath(a.stateSlug, a.slug)}">${a.name}</a> (${a.stateName}) and <a href="${districtPath(b.stateSlug, b.slug)}">${b.name}</a> (${b.stateName}), from each district’s latest published schedule.`,
-    before: headToHead(a, b, all, [entries[0]?.schedule ?? null, entries[1]?.schedule ?? null]),
-    after: pairFaqSection(site(c).origin, a, b),
+    before: headToHead(a, b, all, pairSchedules),
+    after: pairFaqSection(site(c).origin, a, b, pairSchedules),
   });
   const tags = [TAG_COMPARE, districtTag(a.id), districtTag(b.id)];
   return page(c, meta, body, { control: PAGE_CACHE, tags });
