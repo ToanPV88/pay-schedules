@@ -63,6 +63,8 @@
       return {
         amount: "No amount listed for this step and lane",
         perMonth: "—",
+        perPaycheck: "—",
+        tenMonth: "—",
         perDay: "—",
         raise,
         top,
@@ -73,6 +75,12 @@
     const text = { amount: `${formatCents(amount)} ${BASIS_NOUNS[basis] ?? ""}`.trim(), top };
     text.perMonth =
       basis === "annual" ? `${formatCents(Math.round(amount / 12))} (12 equal checks)` : "—";
+    text.perPaycheck =
+      basis === "annual"
+        ? `${formatCents(Math.round(amount / 24))} (24 checks) · ${formatCents(Math.round(amount / 26))} (26 checks)`
+        : "—";
+    text.tenMonth =
+      basis === "annual" ? `${formatCents(Math.round(amount / 10))}/mo (10 school months)` : "—";
     if (basis === "annual" && days) {
       text.perDay = `${formatCents(Math.round(amount / days))} (${days} contract days)`;
     } else if (basis === "annual") {
@@ -151,14 +159,17 @@
         ?.querySelectorAll("td")
         [laneIndex]?.classList.add("is-selected");
     };
-    // Địa chỉ trang giữ lựa chọn (?s=&lane=&step=#calc-…) để gửi link là người nhận thấy đúng số.
-    const keepInUrl = () => {
+    const buildUrl = () => {
       const url = new URL(window.location.href);
       for (const [key, value] of new FormData(form)) {
         url.searchParams.set(key, String(value));
       }
       url.hash = result.id;
-      window.history.replaceState(null, "", url);
+      return url;
+    };
+    // Địa chỉ trang giữ lựa chọn (?s=&lane=&step=#calc-…) để gửi link là người nhận thấy đúng số.
+    const keepInUrl = () => {
+      window.history.replaceState(null, "", buildUrl());
     };
     const update = () => {
       const { laneIndex, stepIndex } = selection();
@@ -166,6 +177,8 @@
       const outputs = {
         amount: text.amount,
         "per-month": text.perMonth,
+        "per-paycheck": text.perPaycheck,
+        "ten-month": text.tenMonth,
         "per-day": text.perDay,
         raise: text.raise,
         top: text.top,
@@ -189,6 +202,49 @@
       update();
       keepInUrl();
     });
+    // Nút sao chép đường dẫn tới đúng bậc và cột đang chọn (D-206).
+    const actions = document.querySelector(`[data-calc-actions="${result.id}"]`);
+    const copyBtn = actions?.querySelector("[data-copy-calc]");
+    const copyStatus = actions?.querySelector("[data-copy-status]");
+    if (actions && copyBtn) {
+      actions.hidden = false;
+      let timer = 0;
+      copyBtn.addEventListener("click", async () => {
+        const link = buildUrl().toString();
+        keepInUrl();
+        let ok = false;
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(link);
+            ok = true;
+          } catch {
+            ok = false;
+          }
+        }
+        if (!ok) {
+          const area = document.createElement("textarea");
+          area.value = link;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          try {
+            ok = document.execCommand("copy");
+          } catch {
+            ok = false;
+          }
+          area.remove();
+        }
+        if (copyStatus) {
+          copyStatus.textContent = ok ? "Link copied" : "Copy link from address bar";
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            copyStatus.textContent = "";
+          }, 2500);
+        }
+      });
+    }
     // Bấm một ô có số trong bảng: máy tính chọn đúng lane và bậc của ô đó.
     table.classList.add("is-interactive");
     table.addEventListener("click", (event) => {

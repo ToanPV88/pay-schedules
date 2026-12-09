@@ -22,4 +22,18 @@ describe("máy tính: bậc kế tiếp và dự báo (D-119)", () => {
     expect(html).toContain("This is the top of the lane");
     expect(html).toContain("$620,000 over 10 years");
   });
+
+  it("hiện lương theo kỳ 24/26 checks, 10 tháng học, nút Copy link và nút Compare CTA (D-206)", async () => {
+    // MA bậc 5 = $60,000 -> 24 checks = $2,500; 26 checks = $2,307.69; 10 tháng = $6,000/mo.
+    const html = await page(`/test-state/test-valley-unified?s=${scheduleId}&lane=3&step=5`);
+    expect(html).toContain(
+      '<dd data-out="per-paycheck">$2,500 (24 checks) · $2,307.69 (26 checks)</dd>',
+    );
+    expect(html).toContain('<dd data-out="ten-month">$6,000/mo (10 school months)</dd>');
+    expect(html).toContain(`data-calc-actions="calc-${scheduleId}" hidden`);
+    expect(html).toContain(`data-copy-calc="${scheduleId}">Copy link to this step</button>`);
+    expect(html).toContain(
+      '<p class="district-actions"><a class="button" href="/compare?d=test-state/test-valley-unified">Compare Test Valley Unified School District with another district</a></p>',
+    );
+  });
 });

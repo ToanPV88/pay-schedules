@@ -89,6 +89,8 @@ ${rows}</tbody>
 export interface CalculationText {
   amount: string;
   perMonth: string;
+  perPaycheck: string;
+  tenMonth: string;
   perDay: string;
   raise: string;
   top: string;
@@ -116,6 +118,8 @@ export function calculationText(schedule: Schedule, result: Calculation | null):
     return {
       amount: "No amount listed for this step and lane",
       perMonth: "—",
+      perPaycheck: "—",
+      tenMonth: "—",
       perDay: "—",
       raise,
       top,
@@ -124,6 +128,14 @@ export function calculationText(schedule: Schedule, result: Calculation | null):
   const amount = `${formatCents(result.amountCents)} ${payBasisNoun(schedule.payBasis)}`;
   const perMonth =
     result.perMonthCents === null ? "—" : `${formatCents(result.perMonthCents)} (12 equal checks)`;
+  const perPaycheck =
+    result.perCheck24Cents !== null && result.perCheck26Cents !== null
+      ? `${formatCents(result.perCheck24Cents)} (24 checks) · ${formatCents(result.perCheck26Cents)} (26 checks)`
+      : "—";
+  const tenMonth =
+    result.tenMonthCents === null
+      ? "—"
+      : `${formatCents(result.tenMonthCents)}/mo (10 school months)`;
   let perDay = "—";
   if (result.perDayCents !== null) {
     perDay = `${formatCents(result.perDayCents)} (${schedule.contractDays} contract days)`;
@@ -137,7 +149,7 @@ export function calculationText(schedule: Schedule, result: Calculation | null):
     const sign = result.nextStepRaiseCents >= 0 ? "+" : "";
     raise = `${sign}${formatCents(result.nextStepRaiseCents)} at the next step`;
   }
-  return { amount, perMonth, perDay, raise, top };
+  return { amount, perMonth, perPaycheck, tenMonth, perDay, raise, top };
 }
 
 /** Số bậc kế tiếp và số năm dự báo của máy tính (D-119); site.js dùng cùng số. */
@@ -257,10 +269,16 @@ ${laneField}
 <select id="step-${id}" name="step">${steps}</select></div>
 <button type="submit">Calculate</button>
 </form>`;
-  // Bảng không tính theo năm (theo giờ, ngày, tháng): bỏ hai ô quy đổi từ lương năm.
+  // Bảng không tính theo năm (theo giờ, ngày, tháng): bỏ các ô quy đổi từ lương năm.
   const annual = schedule.payBasis === "annual";
   const perMonth = annual
     ? html`<div><dt>Per month</dt><dd data-out="per-month">${text.perMonth}</dd></div>`
+    : html``;
+  const perPaycheck = annual
+    ? html`<div><dt>Per paycheck (gross)</dt><dd data-out="per-paycheck">${text.perPaycheck}</dd></div>`
+    : html``;
+  const tenMonth = annual
+    ? html`<div><dt>10-month school year</dt><dd data-out="ten-month">${text.tenMonth}</dd></div>`
     : html``;
   const perDay = annual
     ? html`<div><dt>Per contract day</dt><dd data-out="per-day">${text.perDay}</dd></div>`
@@ -268,11 +286,12 @@ ${laneField}
   return html`${form}
 <dl class="facts calc-result" id="calc-${id}" aria-live="polite">
 <div><dt>Salary on schedule</dt><dd data-out="amount">${text.amount}</dd></div>
-${perMonth}${perDay}<div><dt>Raise at next step</dt><dd data-out="raise">${text.raise}</dd></div>
+${perMonth}${perPaycheck}${tenMonth}${perDay}<div><dt>Raise at next step</dt><dd data-out="raise">${text.raise}</dd></div>
 <div><dt>Top of this lane</dt><dd data-out="top">${text.top}</dd></div>
 <div class="wide"><dt>Next steps in this lane</dt><dd data-out="next">${nextStepsText(schedule, options.laneIndex, options.stepIndex)}</dd></div>
 ${annual ? html`<div class="wide"><dt>Earnings at one step a year</dt><dd><span data-out="projection">${projectionText(schedule, options.laneIndex, options.stepIndex)}</span> <span class="muted">on this schedule, before any raises to the schedule itself</span></dd></div>` : html``}
-</dl>`;
+</dl>
+<div class="calc-actions" data-calc-actions="calc-${id}" hidden><button type="button" class="copy-calc" data-copy-calc="${id}">Copy link to this step</button><span class="muted copy-status" data-copy-status aria-live="polite"></span></div>`;
 }
 
 // ---------------------------------------------------------------- phụ cấp và ghi chú

@@ -2496,4 +2496,14 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/src/index.ts`: bổ sung `<lastmod>` động cho `/`, `/guides` và `/insights` trong `/sitemap-pages.xml`.
 - **Giữ nguyên:** Không sửa dữ liệu D1, không thêm phụ thuộc mới.
 
+## D-206: Đợt 7 SEO & UX — Quy đổi 24/26 kỳ lương + 10 tháng học, nút sao chép link bậc lương, Compare CTA & CSS bản in
+
+- **Ngày:** 2026-12-08. Nâng trải nghiệm sử dụng thực tế trên trang học khu (tăng thời gian ở lại trang, tỷ lệ chia sẻ link tự nhiên và lượt chuyển tiếp sang `/compare`).
+- **Nội dung triển khai:**
+  - `apps/web/src/calc.ts`, `apps/web/src/views/schedule.ts` & `apps/web/public/site.js`: bổ sung quy đổi **Per paycheck (gross)** cho 24 kỳ (semi-monthly) và 26 kỳ (biweekly) cùng **10-month school year** (`/10`) cho mọi bảng lương năm, giữ nguyên 100% đồng bộ giữa SSR và cập nhật tức thì phía trình duyệt (`site.js`).
+  - `apps/web/src/views/schedule.ts` & `apps/web/public/site.js`: thêm nút **Copy link to this step** (`data-copy-calc`, ẩn sẵn khi tắt JS theo progressive enhancement) sao chép URL có sẵn `?s=&lane=&step=#calc-…` vào clipboard kèm phản hồi trạng thái `aria-live="polite"`.
+  - `apps/web/src/views/district.ts`: bổ sung nút CTA **Compare {District} with another district** (`/compare?d={state}/{district}`) ngay dưới phần tóm tắt trang học khu.
+  - `apps/web/public/style.css`: tạo kiểu cho `.district-actions`, `.calc-actions`, `.copy-calc` và hoàn thiện `@media print` (ẩn thanh điều hướng phụ/breadcrumb/nút công cụ, giữ nguyên đầu bảng lặp lại khi ngắt trang in).
+- **Giữ nguyên:** Không thêm inline script (giữ CSP sạch), không sửa dữ liệu D1, giữ nguyên mọi URL hiện có.
+
 
