@@ -1787,12 +1787,57 @@ summary:focus-visible,
   outline-offset: 2px;
 }
 
+.district-actions {
+  margin: 0.75rem 0 1.25rem;
+}
+
+.calc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.6rem 0 1.25rem;
+}
+
+.calc-actions[hidden] {
+  display: none;
+}
+
+.copy-calc {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.copy-calc:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.copy-status {
+  font-size: 0.875rem;
+}
+
 @media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+
   .site-header,
   .site-footer,
   .ad-slot,
+  .breadcrumbs,
+  .on-page,
+  .district-actions,
+  .table-tools,
   .calc,
   .calc-result,
+  .calc-actions,
   .download {
     display: none;
   }
@@ -1802,6 +1847,14 @@ summary:focus-visible,
     max-height: none;
     overflow: visible;
     box-shadow: none;
+  }
+
+  .schedule thead {
+    display: table-header-group;
+  }
+
+  .schedule tr {
+    break-inside: avoid;
   }
 }
 

@@ -772,12 +772,17 @@ export function districtPage(site: Site, data: DistrictPageData): Html {
     const latest = districtPath(district.state.slug, district.slug);
     notice = html`<p class="notice">This is an earlier school year. <a href="${latest}">See the latest schedule (${schoolYearLabel(data.latestYear)})</a>.</p>`;
   }
+  const compareHref = `/compare?d=${district.state.slug}/${district.slug}`;
+  const actions = data.demo
+    ? html``
+    : html`<p class="district-actions"><a class="button" href="${compareHref}">Compare ${district.name} with another district</a></p>`;
   return html`${crumbs}
 <h1>${districtTitle(district, data.year)}</h1>
 <p class="lede">${place}${aliasNote}</p>
 ${notice}
 ${summaryFacts(data.schedules)}
 ${comparisonLine(data)}
+${actions}
 ${keyFactsSection(data)}
 ${quickLaneSummary(data.schedules, district.name, data.year)}
 ${onThisPage(data)}

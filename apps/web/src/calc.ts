@@ -39,6 +39,11 @@ export interface Calculation {
   isTopStep: boolean;
   /** Bảng tính theo năm và ô có số: lương chia đều 12 tháng. */
   perMonthCents: number | null;
+  /** Bảng tính theo năm và ô có số: lương chia 24 kỳ (semi-monthly) và 26 kỳ (biweekly). */
+  perCheck24Cents: number | null;
+  perCheck26Cents: number | null;
+  /** Bảng tính theo năm và ô có số: lương chia 10 tháng học. */
+  tenMonthCents: number | null;
   /** Bậc cuối của cột có số (đỉnh của lane) và số tiền ở đó; null khi cột không có số nào. */
   topStepIndex: number | null;
   topCents: number | null;
@@ -83,10 +88,8 @@ export function calculate(
   const isTopStep = stepIndex === schedule.steps.length - 1;
   const next = isTopStep ? null : amountAt(schedule, stepIndex + 1, laneIndex);
   const days = schedule.contractDays;
-  const perDay =
-    amount !== null && days !== null && schedule.payBasis === "annual"
-      ? Math.round(amount / days)
-      : null;
+  const annual = amount !== null && schedule.payBasis === "annual";
+  const perDay = annual && days !== null ? Math.round(amount / days) : null;
   const top = laneTop(schedule, laneIndex);
   return {
     laneIndex,
@@ -96,8 +99,10 @@ export function calculate(
     perDayCents: perDay,
     nextStepRaiseCents: amount !== null && next !== null ? next - amount : null,
     isTopStep,
-    perMonthCents:
-      amount !== null && schedule.payBasis === "annual" ? Math.round(amount / 12) : null,
+    perMonthCents: annual ? Math.round(amount / 12) : null,
+    perCheck24Cents: annual ? Math.round(amount / 24) : null,
+    perCheck26Cents: annual ? Math.round(amount / 26) : null,
+    tenMonthCents: annual ? Math.round(amount / 10) : null,
     topStepIndex: top?.stepIndex ?? null,
     topCents: top?.cents ?? null,
   };
