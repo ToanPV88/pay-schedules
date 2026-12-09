@@ -40,7 +40,7 @@ export const GUIDE_CATEGORIES: { id: GuideCategory; title: string; intro: string
     id: "states",
     title: "State-by-state teacher pay guides",
     intro:
-      "Deep dives into how 31 states structure teacher salary schedules, funding rules, pensions and local bargaining, paired with live district medians and charts.",
+      "Deep dives into how all 50 states and Washington, D.C. structure teacher salary schedules, funding rules, pensions and local bargaining, paired with live district medians and charts.",
   },
 ];
 

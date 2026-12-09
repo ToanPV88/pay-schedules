@@ -2473,3 +2473,15 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/src/views/guides-states.ts`: tự động fallback biểu đồ cột so sánh bang sang trung vị đỉnh bảng (`max.p50`) khi bang có ít học khu chuẩn hóa `startBaCents` (như Texas).
 - **Giữ nguyên:** Không sửa dữ liệu D1, không đổi URL hiện có.
 
+## D-204: Đợt 5 SEO — Phủ 100% 50 bang + Washington, D.C. & 4 bài Pillar tìm kiếm cao (48 → 72 Guides)
+
+- **Ngày:** 2026-12-08. Hoàn thiện thẩm quyền chủ đề (topical authority) toàn quốc: mọi trang bang, trang xếp hạng và mọi học khu tại 50 bang + Washington, D.C. (51/51) đều có bài hướng dẫn chuyên sâu làm đỉnh silo liên kết nội bộ.
+- **Nội dung triển khai:**
+  - `apps/web/src/views/guides-states-mountain.ts`: thêm 7 bài cho **Nevada, Utah, Idaho, Montana, New Mexico, Wyoming, Alaska**.
+  - `apps/web/src/views/guides-states-northeast-dc.ts`: thêm 7 bài cho **District of Columbia (DCPS), Rhode Island, Delaware, Maine, New Hampshire, Vermont, Hawaii (HIDOE)**.
+  - `apps/web/src/views/guides-states-plains-gulf.ts`: thêm 6 bài cho **Wisconsin, Louisiana, Nebraska, Mississippi, North Dakota, South Dakota**.
+  - `apps/web/src/views/guides-pillars.ts`: thêm 4 bài Pillar hứng truy vấn dung lượng lớn (`teacher-pension-and-social-security-by-state`, `highest-paying-states-for-teachers`, `teacher-step-placement-and-salary-negotiation`, `special-education-and-stem-teacher-stipends`), có bảng & biểu đồ SVG tính trực tiếp từ D1.
+  - `apps/web/src/views/guides.ts`, `guide-helpers.ts`, `apps/web/test/guides.test.ts`: ghép đủ **72 bài Guides** (51 bài bang/DC), tự động xuất trên `/guides`, `/sitemap-pages.xml` (kèm `<lastmod>`) và `/llms.txt`.
+- **Giữ nguyên:** Không bịa số liệu, không sửa dữ liệu D1.
+
+

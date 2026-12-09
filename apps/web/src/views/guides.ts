@@ -25,11 +25,15 @@ import {
 import { BASICS_GUIDES } from "./guides-basics";
 import { BENCHMARK_GUIDES } from "./guides-benchmarks";
 import { CAREER_GUIDES } from "./guides-career";
+import { PILLAR_GUIDES } from "./guides-pillars";
 import { PUBLIC_SECTOR_GUIDES } from "./guides-public";
 import { STATE_GUIDES } from "./guides-states";
 import { EAST_STATE_GUIDES } from "./guides-states-east";
 import { MIDWEST_STATE_GUIDES } from "./guides-states-midwest";
 import { MORE_STATE_GUIDES } from "./guides-states-more";
+import { MOUNTAIN_STATE_GUIDES } from "./guides-states-mountain";
+import { NORTHEAST_DC_STATE_GUIDES } from "./guides-states-northeast-dc";
+import { PLAINS_GULF_STATE_GUIDES } from "./guides-states-plains-gulf";
 import { SOUTH_STATE_GUIDES } from "./guides-states-south";
 import { WEST_NE_STATE_GUIDES } from "./guides-states-west-ne";
 import { breadcrumbs, type Html } from "./layout";
@@ -40,6 +44,7 @@ export const GUIDES: Guide[] = [
   ...BASICS_GUIDES,
   ...BENCHMARK_GUIDES,
   ...CAREER_GUIDES,
+  ...PILLAR_GUIDES,
   ...PUBLIC_SECTOR_GUIDES,
   ...STATE_GUIDES,
   ...EAST_STATE_GUIDES,
@@ -47,6 +52,9 @@ export const GUIDES: Guide[] = [
   ...MIDWEST_STATE_GUIDES,
   ...SOUTH_STATE_GUIDES,
   ...WEST_NE_STATE_GUIDES,
+  ...MOUNTAIN_STATE_GUIDES,
+  ...NORTHEAST_DC_STATE_GUIDES,
+  ...PLAINS_GULF_STATE_GUIDES,
 ];
 
 /** Sáu bài tiêu biểu hiển thị trên trang chủ (D-190). */
