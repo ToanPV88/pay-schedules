@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { page, reset, seed } from "./helpers";
+import { page, request, reset, seed } from "./helpers";
 
 beforeEach(async () => {
   await reset();
 });
 
-describe("thẻ chia sẻ mạng xã hội", () => {
+describe("thẻ chia sẻ mạng xã hội, Atom feed và schema kỹ thuật (D-205)", () => {
   it("trang học khu có Open Graph theo tiêu đề, mô tả và địa chỉ chuẩn của trang", async () => {
     await seed();
     const html = await page("/test-state/test-valley-unified");
@@ -23,8 +23,72 @@ describe("thẻ chia sẻ mạng xã hội", () => {
       /<meta property="og:description" content="Test Valley Unified School District \(/,
     );
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
+    expect(html).toMatch(
+      /<meta name="twitter:title" content="Test Valley Unified School District, ZZ/,
+    );
+    expect(html).toMatch(
+      /<meta name="twitter:description" content="Test Valley Unified School District \(/,
+    );
+    expect(html).toContain(
+      '<link rel="alternate" type="application/atom+xml" title="Pay Schedules updates" href="https://example.invalid/feed.xml">',
+    );
     expect(html).toContain('<meta name="theme-color" content="#9f224e">');
     expect(html).toContain('<link rel="manifest" href="/site.webmanifest">');
+  });
+
+  it("bài hướng dẫn và insights dùng og:type=article kèm ngày xuất bản/cập nhật", async () => {
+    await seed();
+    const guideHtml = await page("/guides/how-to-read-a-teacher-salary-schedule");
+    expect(guideHtml).toContain('<meta property="og:type" content="article">');
+    expect(guideHtml).toMatch(
+      /<meta property="article:published_time" content="\d{4}-\d{2}-\d{2}">/,
+    );
+    expect(guideHtml).toMatch(
+      /<meta property="article:modified_time" content="\d{4}-\d{2}-\d{2}">/,
+    );
+
+    const insightsHtml = await page("/insights", { INSIGHTS_ENABLED: "true" });
+    expect(insightsHtml).toContain('<meta property="og:type" content="article">');
+  });
+
+  it("trang /guides và /recently-updated có CollectionPage, ItemList và BreadcrumbList JSON-LD", async () => {
+    await seed();
+    const guidesHtml = await page("/guides");
+    expect(guidesHtml).toContain('"@type":"CollectionPage"');
+    expect(guidesHtml).toContain('"@type":"ItemList"');
+    expect(guidesHtml).toContain('"@type":"BreadcrumbList"');
+
+    const recentHtml = await page("/recently-updated");
+    expect(recentHtml).toContain('"@type":"CollectionPage"');
+    expect(recentHtml).toContain('"@type":"ItemList"');
+    expect(recentHtml).toContain('"@type":"BreadcrumbList"');
+  });
+
+  it("/feed.xml trả Atom 1.0 hợp lệ kèm học khu mới cập nhật và bài hướng dẫn", async () => {
+    await seed();
+    const res = await request("/feed.xml");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/atom+xml");
+    const xml = await res.text();
+    expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+    expect(xml).toContain('<feed xmlns="http://www.w3.org/2005/Atom">');
+    expect(xml).toContain("https://example.invalid/test-state/test-valley-unified");
+    expect(xml).toContain("https://example.invalid/guides/");
+    expect(xml).toMatch(/<updated>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z<\/updated>/);
+  });
+
+  it("/sitemap-pages.xml gắn <lastmod> cho trang chủ, /guides và /insights", async () => {
+    await seed();
+    const xml = await page("/sitemap-pages.xml", { INSIGHTS_ENABLED: "true" });
+    expect(xml).toMatch(
+      /<url><loc>https:\/\/example\.invalid\/<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod><\/url>/,
+    );
+    expect(xml).toMatch(
+      /<url><loc>https:\/\/example\.invalid\/guides<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod><\/url>/,
+    );
+    expect(xml).toMatch(
+      /<url><loc>https:\/\/example\.invalid\/insights<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod><\/url>/,
+    );
   });
 
   it("có thẻ xác nhận tên miền Pinterest", async () => {

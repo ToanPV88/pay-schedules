@@ -4,8 +4,9 @@
  * Trang chỉ tồn tại khi học khu có bảng published; không có thì 404, không bao giờ vào sitemap.
  */
 import type { Cell, District, Schedule } from "@pay-schedules/db";
-import { html } from "hono/html";
-import { formatCents, schoolYearLabel } from "../format";
+import { html, raw } from "hono/html";
+import { formatCents, safeHttpUrl, schoolYearLabel, sourceLanding } from "../format";
+import { jsonForScript } from "./faq";
 import { adSlot, breadcrumbs, type Html, type Site } from "./layout";
 import { districtPath, placeLine } from "./parts";
 import { sourceBlock } from "./schedule";
@@ -61,6 +62,78 @@ export function stipendRange(schedules: Schedule[]): { min: number; max: number 
   return { min: Math.min(...nums), max: Math.max(...nums) };
 }
 
+function extraDatasetLd(
+  site: Site,
+  district: District,
+  schedules: Schedule[],
+  opts: {
+    path: string;
+    name: string;
+    description: string;
+    crumbLabel: string;
+    variableMeasured: string;
+    keywords: string[];
+  },
+): Html {
+  const base = districtPath(district.state.slug, district.slug);
+  const year = schedules[0]?.schoolYear ?? "";
+  const startYear = /^\d{4}/.test(year) ? Number(year.slice(0, 4)) : null;
+  const sources = schedules
+    .map((s) => sourceLanding(s.source.url)?.href ?? safeHttpUrl(s.source.url))
+    .filter((u): u is string => u !== null);
+  const fetchedDates = schedules
+    .map((s) => s.source.fetchedAt)
+    .filter((d): d is string => Boolean(d))
+    .sort();
+  const latestFetched = fetchedDates[fetchedDates.length - 1];
+  const dataset: Record<string, unknown> = {
+    "@type": "Dataset",
+    name: opts.name,
+    description: opts.description,
+    url: `${site.origin}${opts.path}`,
+    temporalCoverage: startYear ? `${startYear}-07-01/${startYear + 1}-06-30` : undefined,
+    spatialCoverage: {
+      "@type": "Place",
+      name: placeLine(district.city, district.county, district.state.name),
+    },
+    creator: { "@type": "Organization", name: district.name },
+    isBasedOn: [...new Set(sources)],
+    variableMeasured: opts.variableMeasured,
+    keywords: opts.keywords,
+    isAccessibleForFree: true,
+    license: `${site.origin}/terms`,
+  };
+  if (latestFetched) {
+    dataset.dateModified = latestFetched.slice(0, 10);
+  }
+  const ld = jsonForScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${site.origin}/` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: district.state.name,
+            item: `${site.origin}/${district.state.slug}`,
+          },
+          { "@type": "ListItem", position: 3, name: district.name, item: `${site.origin}${base}` },
+          {
+            "@type": "ListItem",
+            position: 4,
+            name: opts.crumbLabel,
+            item: `${site.origin}${opts.path}`,
+          },
+        ],
+      },
+      dataset,
+    ],
+  });
+  return html`<script type="application/ld+json">${raw(ld)}</script>`;
+}
+
 export function coachingTitle(district: District, year: string): string {
   return `${district.name} Coaching Stipends ${schoolYearLabel(year)}`;
 }
@@ -97,18 +170,32 @@ ${stipendTable(s, `${s.title}, ${schoolYearLabel(s.schoolYear)}`)}
   const lede = range
     ? html`<p>Stipends paid on top of salary for coaching and other extra duties, as printed by the district. Amounts run from <strong>${formatCents(range.min)}</strong> to <strong>${formatCents(range.max)}</strong> a season or year.</p>`
     : html``;
+  const title = coachingTitle(district, year);
   return html`${crumbs}
-<h1>${coachingTitle(district, year)}</h1>
+<h1>${title}</h1>
 <p class="lede">${placeLine(district.city, district.county, district.state.name)}</p>
 ${lede}
-<p><a href="${base}">Teacher salary schedule for ${district.name}</a></p>
+<p><a href="${base}">Teacher salary schedule for ${district.name}</a> · <a href="/coaching-stipends">Coaching stipends nationwide</a> · <a href="/guides/teacher-stipends-longevity-extra-duty-pay">How coaching &amp; extra-duty stipends work</a></p>
 ${adSlot(site, "below-summary")}
 ${tables}
 <section aria-labelledby="source-heading">
 <h2 id="source-heading">Source</h2>
 ${sources}
 </section>
-${adSlot(site, "page-end")}`;
+${adSlot(site, "page-end")}
+${extraDatasetLd(site, district, schedules, {
+  path: coachingPath(district.state.slug, district.slug),
+  name: title,
+  description: coachingDescription(district, schedules),
+  crumbLabel: "Coaching stipends",
+  variableMeasured: "Coaching and extra-duty stipends by position",
+  keywords: [
+    "coaching stipends",
+    "extra duty pay",
+    `${district.state.name} coaching stipends`,
+    `${district.name} coaching stipends`,
+  ],
+})}`;
 }
 
 export const SUBSTITUTE_SLUG = "substitute-teacher-pay";
@@ -150,18 +237,32 @@ export function substitutePage(site: Site, district: District, schedules: Schedu
     (s) =>
       html`<section>${stipendTable(s, `${s.title}, ${schoolYearLabel(s.schoolYear)}`, "Substitute", "Per day")}</section>`,
   );
+  const title = substituteTitle(district, year);
   return html`${crumbs}
-<h1>${substituteTitle(district, year)}</h1>
+<h1>${title}</h1>
 <p class="lede">${placeLine(district.city, district.county, district.state.name)}</p>
 ${lede}
-<p><a href="${base}">Teacher salary schedule for ${district.name}</a></p>
+<p><a href="${base}">Teacher salary schedule for ${district.name}</a> · <a href="/substitute-teacher-pay">Substitute teacher pay nationwide</a> · <a href="/guides/substitute-teacher-pay-explained">How substitute teacher pay works</a></p>
 ${adSlot(site, "below-summary")}
 ${tables}
 <section aria-labelledby="source-heading">
 <h2 id="source-heading">Source</h2>
 ${schedules.map((s) => sourceBlock(s, null))}
 </section>
-${adSlot(site, "page-end")}`;
+${adSlot(site, "page-end")}
+${extraDatasetLd(site, district, schedules, {
+  path: substitutePath(district.state.slug, district.slug),
+  name: title,
+  description: substituteDescription(district, schedules),
+  crumbLabel: "Substitute teacher pay",
+  variableMeasured: "Substitute teacher daily pay rates",
+  keywords: [
+    "substitute teacher pay",
+    "substitute daily rate",
+    `${district.state.name} substitute teacher pay`,
+    `${district.name} substitute teacher pay`,
+  ],
+})}`;
 }
 
 /** Khối "More pay at this district" trên trang học khu; rỗng khi không có trang nào. */

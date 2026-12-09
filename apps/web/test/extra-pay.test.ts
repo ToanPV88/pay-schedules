@@ -58,6 +58,10 @@ describe("phụ cấp HLV", () => {
     expect(rows[0]).toEqual(["Head Football Coach", "$6,500"]);
     expect(rows).toHaveLength(4);
     expect(html).toContain("Source document");
+    expect(html).toContain('"@type":"Dataset"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).toContain('href="/coaching-stipends"');
+    expect(html).toContain('href="/guides/teacher-stipends-longevity-extra-duty-pay"');
     expect(
       await page(`${A}/coaching-stipends`, { INDEXABLE: "true", THIN_NOINDEX: "false" }),
     ).toContain('content="index, follow"');
@@ -150,6 +154,10 @@ describe("lương dạy thay", () => {
     expect(html).toContain("Substitute Teacher Pay 2025");
     expect(html).toContain(`<link rel="canonical" href="${BASE}${A}/substitute-teacher-pay">`);
     expect(html).toContain('content="noindex, follow"');
+    expect(html).toContain('"@type":"Dataset"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).toContain('href="/substitute-teacher-pay"');
+    expect(html).toContain('href="/guides/substitute-teacher-pay-explained"');
     const id = html.match(/id="(stipends-\d+)"/)?.[1] ?? "";
     expect(tableRows(html, id)[0]).toEqual(["Certified substitute", "$125"]);
     expect(await page(A)).toContain(`href="${A}/substitute-teacher-pay"`);

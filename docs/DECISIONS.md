@@ -2484,4 +2484,16 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/src/views/guides.ts`, `guide-helpers.ts`, `apps/web/test/guides.test.ts`: ghép đủ **72 bài Guides** (51 bài bang/DC), tự động xuất trên `/guides`, `/sitemap-pages.xml` (kèm `<lastmod>`) và `/llms.txt`.
 - **Giữ nguyên:** Không bịa số liệu, không sửa dữ liệu D1.
 
+## D-205: Đợt 6 SEO — Atom Feed `/feed.xml`, Schema còn thiếu, Open Graph Article & Sitemap `<lastmod>`
+
+- **Ngày:** 2026-12-08. Hoàn thiện lớp tín hiệu kỹ thuật cho bot tìm kiếm, Google Discover, mạng xã hội và trình đọc RSS/Atom.
+- **Nội dung triển khai:**
+  - `apps/web/src/feed.ts` & `apps/web/src/index.ts`: bổ sung route `GET /feed.xml` (`application/atom+xml; charset=utf-8`, cache chuẩn `PAGE_CACHE` + `TAG_HOME`) xuất Atom 1.0 kết hợp tối đa 25 học khu mới cập nhật nhất (`listRecentlyUpdated`) và 15 bài hướng dẫn mới cập nhật nhất; gắn thẻ `<link rel="alternate" type="application/atom+xml">` trong `<head>` toàn site (`layout.ts`).
+  - `apps/web/src/views/layout.ts` & `apps/web/src/index.ts`: bổ sung `og:type="article"`, `article:published_time`, `article:modified_time` cho `/guides/:slug` và `og:type="article"` cho `/insights` (giữ `og:type="website"` cho các trang còn lại); bổ sung `twitter:title` và `twitter:description`.
+  - `apps/web/src/views/guides.ts` & `apps/web/src/views/overview.ts`: gắn JSON-LD `CollectionPage` + `ItemList` + `BreadcrumbList` cho `/guides` và `/recently-updated`.
+  - `apps/web/src/views/contracts-hub.ts`: mở rộng JSON-LD thành `@graph` gồm `BreadcrumbList` + `ItemList` cho `/teacher-contracts` và `/teacher-contracts/:state`.
+  - `apps/web/src/views/extra.ts`: gắn JSON-LD `BreadcrumbList` + `Dataset` và liên kết chéo sang hub toàn quốc + bài hướng dẫn tương ứng trên trang phụ cấp HLV (`/:state/:district/coaching-stipends`) và lương dạy thay (`/:state/:district/substitute-teacher-pay`).
+  - `apps/web/src/index.ts`: bổ sung `<lastmod>` động cho `/`, `/guides` và `/insights` trong `/sitemap-pages.xml`.
+- **Giữ nguyên:** Không sửa dữ liệu D1, không thêm phụ thuộc mới.
+
 

@@ -1,7 +1,9 @@
 /** Số liệu tổng hợp (trang chủ, trang bang) và trang "Recently updated". */
 import type { Coverage, DistrictAmount, PayOverview, RecentDistrict } from "@pay-schedules/db";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
+import { SITE_NAME } from "../env";
 import { formatCents, formatDate, plural, schoolYearLabel } from "../format";
+import { jsonForScript } from "./faq";
 import { breadcrumbs, type Html } from "./layout";
 import { districtPath } from "./parts";
 
@@ -94,7 +96,47 @@ export function recentPath(page: number): string {
   return page > 1 ? `/recently-updated?page=${page}` : "/recently-updated";
 }
 
-export function recentPage(data: RecentPageData): Html {
+function recentLd(origin: string, data: RecentPageData): Html {
+  const url = `${origin}${recentPath(data.page)}`;
+  const ld = jsonForScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "Recently updated salary schedules",
+        url,
+        description:
+          "School districts whose teacher salary schedule was most recently added or updated on this site, newest first.",
+        isPartOf: { "@type": "WebSite", name: SITE_NAME, url: `${origin}/` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: data.items.length,
+          itemListElement: data.items.slice(0, 25).map((item, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: `${item.name} (${item.stateName})`,
+            url: `${origin}${districtPath(item.stateSlug, item.slug)}`,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Recently updated",
+            item: `${origin}/recently-updated`,
+          },
+        ],
+      },
+    ],
+  });
+  return html`<script type="application/ld+json">${raw(ld)}</script>`;
+}
+
+export function recentPage(data: RecentPageData, origin?: string): Html {
   const pages = Math.max(1, Math.ceil(data.total / RECENT_PAGE_SIZE));
   const pager: Html[] = [];
   if (data.page > 1) {
@@ -115,5 +157,6 @@ export function recentPage(data: RecentPageData): Html {
 <h1>Recently updated salary schedules</h1>
 <p class="lede">School districts whose teacher salary schedule was most recently added or updated on this site, newest first.</p>
 ${list}
-${pagination}`;
+${pagination}
+${origin ? recentLd(origin, data) : html``}`;
 }

@@ -24,6 +24,12 @@ export interface PageMeta {
   script?: boolean;
   /** Nạp script Turnstile; chỉ trang báo lỗi cần. */
   turnstile?: boolean;
+  /** Loại Open Graph ("website" mặc định, "article" cho bài hướng dẫn và insights, D-205). */
+  ogType?: "website" | "article";
+  /** Ngày xuất bản bài viết (ISO YYYY-MM-DD) cho article:published_time. */
+  publishedTime?: string;
+  /** Ngày cập nhật bài viết (ISO YYYY-MM-DD) cho article:modified_time. */
+  modifiedTime?: string;
 }
 
 export const TURNSTILE_SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js";
@@ -131,9 +137,10 @@ export function renderPage(site: Site, meta: PageMeta, body: Html): Html {
     head.push(html`<script src="${TURNSTILE_SCRIPT}" async defer></script>\n`);
   }
   const robots = robotsContent(site.env, meta);
+  const ogType = meta.ogType ?? "website";
   // Thẻ chia sẻ (Facebook, Zalo, X, Slack…): tiêu đề và mô tả của trang, một ảnh chung của site.
   const share: Html[] = [
-    html`<meta property="og:type" content="website">\n`,
+    html`<meta property="og:type" content="${ogType}">\n`,
     html`<meta property="og:site_name" content="${SITE_NAME}">\n`,
     html`<meta property="og:title" content="${meta.title}">\n`,
     html`<meta property="og:image" content="${site.origin}${OG_IMAGE}">\n`,
@@ -141,9 +148,17 @@ export function renderPage(site: Site, meta: PageMeta, body: Html): Html {
     html`<meta property="og:image:height" content="630">\n`,
     html`<meta property="og:image:alt" content="${SITE_NAME}: public pay schedules for teachers, nurses and other public employees">\n`,
     html`<meta name="twitter:card" content="summary_large_image">\n`,
+    html`<meta name="twitter:title" content="${meta.title}">\n`,
   ];
   if (meta.description) {
     share.push(html`<meta property="og:description" content="${meta.description}">\n`);
+    share.push(html`<meta name="twitter:description" content="${meta.description}">\n`);
+  }
+  if (ogType === "article" && meta.publishedTime) {
+    share.push(html`<meta property="article:published_time" content="${meta.publishedTime}">\n`);
+  }
+  if (ogType === "article" && meta.modifiedTime) {
+    share.push(html`<meta property="article:modified_time" content="${meta.modifiedTime}">\n`);
   }
   // Trang có tham số (tìm kiếm, máy tính) không có địa chỉ chuẩn: để mạng xã hội dùng chính link đó.
   if (meta.canonicalPath) {
@@ -159,6 +174,7 @@ export function renderPage(site: Site, meta: PageMeta, body: Html): Html {
 <title>${meta.title}</title>
 ${head}${share}<meta name="theme-color" content="#9f224e">
 <meta name="p:domain_verify" content="a98caed311428dc5d23c416d6312b599">
+<link rel="alternate" type="application/atom+xml" title="${SITE_NAME} updates" href="${site.origin}/feed.xml">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">

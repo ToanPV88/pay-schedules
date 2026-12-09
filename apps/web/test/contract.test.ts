@@ -110,12 +110,16 @@ describe("trang tổng hợp hợp đồng theo bang (D-147)", () => {
     expect(html).toContain('content="index, follow"');
     expect(html).toContain("<dt>Median work year</dt><dd>184 days</dd>");
     expect(html).toContain(`href="${A}/contract"`);
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).toContain('"@type":"ItemList"');
     const sorted = await page("/teacher-contracts/test-state?sort=personal&dir=desc");
     const order = [...sorted.matchAll(/>(Extra \d|Test Valley[^<]*)</g)].map((m) => m[1]);
     expect(order[0]).toBe("Extra 3");
     expect(sorted).toContain('content="noindex');
     const hub = await page("/teacher-contracts");
     expect(hub).toContain('href="/teacher-contracts/test-state"');
+    expect(hub).toContain('"@type":"BreadcrumbList"');
+    expect(hub).toContain('"@type":"ItemList"');
     const sitemap = await page("/sitemap-extra-pay.xml", { THIN_NOINDEX: "true" });
     expect(sitemap).toContain("/teacher-contracts/test-state</loc>");
     expect(sitemap).toContain("/teacher-contracts</loc>");
