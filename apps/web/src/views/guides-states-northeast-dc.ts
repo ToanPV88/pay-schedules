@@ -24,37 +24,35 @@ const districtOfColumbia = buildStateGuide({
     "six-figure-teacher-salary",
     "teacher-pension-and-social-security-by-state",
   ],
-  lede: "Washington, D.C. operates a single traditional public school system—District of Columbia Public Schools (DCPS)—alongside a large public charter sector. DCPS consistently posts some of the highest base teacher salaries in the United States, pairing a collective bargaining scale negotiated with the Washington Teachers’ Union (WTU) with substantial performance-based bonuses and base-pay accelerators under the IMPACT evaluation system.",
+  lede: "Washington, D.C. operates a single traditional public school system—District of Columbia Public Schools (DCPS)—alongside an independent public charter sector. DCPS pairs a collective bargaining scale negotiated with the Washington Teachers’ Union (WTU) with performance-based bonuses and base-pay accelerators under the IMPACT evaluation system.",
   structureHeading: "How the DCPS teacher salary schedule is structured",
   structureBody: html`<p>The collective bargaining agreement between DCPS and the Washington Teachers’
-Union (WTU) sets one unified salary schedule covering classroom teachers across all traditional
-D.C. public schools:</p>
+Union (WTU) sets one unified salary schedule covering classroom teachers across traditional D.C. public
+schools:</p>
 <ul>
-<li><strong>Five primary education lanes:</strong> The DCPS teacher pay scale runs across
-<strong>Bachelor’s</strong>, <strong>Bachelor’s + 15</strong>, <strong>Master’s (or BA+30)</strong>,
-<strong>Master’s + 30</strong> and <strong>Master’s + 60 / PhD</strong>, with strong base-salary
-jumps between lanes and six-figure top steps.</li>
+<li><strong>Education lanes:</strong> The DCPS teacher pay scale runs across bachelor’s, bachelor’s
+plus credits, master’s, master’s plus credits and doctorate columns, with step jumps across the
+published schedule.</li>
 <li><strong>Service steps with IMPACT accelerators:</strong> Standard progression moves down annual
-experience steps (Steps 1 through 16+), but teachers who earn consecutive <strong>Highly
-Effective</strong> ratings under DCPS’s IMPACT evaluation system can earn permanent base-salary step
-accelerators—effectively jumping multiple rows ahead of standard years of service—plus recurring
-annual cash bonuses (especially in high-poverty Title I schools).</li>
-<li><strong>Separate public charter pay scales:</strong> Nearly half of D.C. public school students
-attend independent public charter schools, which set their own pay scales outside the WTU contract
-and are not governed by the DCPS grid.</li>
-<li><strong>10-month standard school year:</strong> DCPS classroom teachers work a standard 10-month
-academic calendar, with optional extended-year and summer-school compensation paid separately.</li>
+experience steps, and teachers who earn consecutive <strong>Highly Effective</strong> ratings under
+DCPS’s IMPACT evaluation system can earn permanent base-salary step accelerators—advancing ahead of
+standard years of service—plus recurring cash bonuses (especially in designated Title I schools).</li>
+<li><strong>Separate public charter pay scales:</strong> Independent D.C. public charter schools set
+their own pay scales outside the WTU contract and are not governed by the DCPS grid.</li>
+<li><strong>Academic calendar and extended pay:</strong> DCPS classroom teachers work a standard
+school-year calendar, with optional extended-year and summer-school compensation paid separately—check
+the district page for recorded contract details.</li>
 </ul>`,
   regionalHeading: "Comparing DCPS with suburban Maryland and Northern Virginia",
   regionalBody: html`<p>Because teachers in the National Capital Region easily commute across D.C.,
 Maryland and Virginia, DCPS competes directly with neighboring county giants:</p>
 <ul>
-<li><strong>DCPS vs. Montgomery County (MCPS) and Prince George’s (PGCPS), MD:</strong> DCPS often
-leads in starting pay and early-to-mid-career base salaries—particularly when IMPACT bonuses are
-earned—while Montgomery County offers deep 25+ step ladders and Social Security coverage.</li>
+<li><strong>DCPS vs. Montgomery County (MCPS) and Prince George’s (PGCPS), MD:</strong> Compare base
+grids side by side using our <a href="/compare">Compare</a> tool, noting that Maryland counties
+participate in Social Security while DCPS does not.</li>
 <li><strong>DCPS vs. Fairfax (FCPS), Arlington and Loudoun, VA:</strong> Northern Virginia districts
-pair strong base grids with Virginia’s lower state income tax and Social Security participation,
-whereas D.C. offers higher headline starting pay and generous performance incentives.</li>
+pair strong base grids with Virginia’s state income tax structure and Social Security participation,
+whereas DCPS pairs its WTU scale with IMPACT performance incentives.</li>
 <li><strong>Cost of living and commuting:</strong> D.C.’s municipal income tax applies to D.C.
 residents (Maryland and Virginia commuters pay income tax to their state of residence under regional
 reciprocity agreements), making residency location a meaningful factor in net take-home pay.</li>
@@ -64,19 +62,18 @@ reciprocity agreements), making residency location a meaningful factor in net ta
 Plan (TRP)</strong> and <strong>do not participate in Social Security</strong> (teachers pay Medicare
 tax, not the 6.2% OASDI Social Security tax). Administered by the District of Columbia Retirement
 Board (DCRB), TRP is a defined-benefit pension with five-year vesting and statutory employee
-contribution rates (with pre-1996 and post-1996 hire tiers). DCPS teachers also receive access to
-comprehensive health insurance plans with substantial District employer subsidies, optional 403(b)
-and 457(b) savings plans, and District commuter benefits.</p>`,
+contribution rates. DCPS teachers also receive access to health insurance plans with District employer
+subsidies, optional 403(b) and 457(b) savings plans, and District commuter benefits.</p>`,
   tips: html`<ul>
 <li><strong>Confirm incoming step credit with DCPS HR:</strong> DCPS has specific caps and verification
 rules for crediting prior public, charter or private teaching experience—get your step and lane in
 writing before resigning a prior role.</li>
 <li><strong>Understand IMPACT before counting on bonuses:</strong> IMPACT bonuses and base-pay
-accelerators can add tens of thousands of dollars over a career, but they depend on annual classroom
-observations and student-growth ratings.</li>
+accelerators depend on annual classroom observations and evaluation ratings rather than automatic step
+movement.</li>
 <li><strong>Check reciprocity tax rules if commuting from MD or VA:</strong> Under D.C. tax
 reciprocity, teachers who live in Maryland or Virginia pay state income tax to their home state rather
-than D.C., while still earning the full DCPS scale.</li>
+than D.C., while earning the DCPS scale.</li>
 </ul>`,
 });
 
@@ -85,37 +82,36 @@ const rhodeIsland = buildStateGuide({
   slug: "rhode-island-teacher-salary-guide",
   stateSlug: "rhode-island",
   name: "Rhode Island",
-  title: "Rhode Island teacher salary guide: 10-step ladders, town bargaining and ERSRI",
+  title: "Rhode Island teacher salary guide: compact step ladders, town bargaining and ERSRI",
   description:
-    "How Rhode Island teacher salary schedules work across municipal and regional districts: rapid 10- to 12-step progression to top pay, local NEA/AFT bargaining, ERSRI hybrid pension and live medians.",
+    "How Rhode Island teacher salary schedules work across municipal and regional districts: compact step ladders to top pay, local NEA/AFT bargaining, ERSRI hybrid pension and live medians.",
   summary:
-    "Rhode Island’s compact 10- to 12-step ladders, municipal union contracts and ERSRI hybrid pension.",
+    "Rhode Island’s compact step ladders, municipal union contracts and ERSRI hybrid pension.",
   related: [
     "connecticut-teacher-salary-guide",
     "massachusetts-teacher-salary-guide",
     "six-figure-teacher-salary",
     "teacher-step-freezes-and-longevity-traps",
   ],
-  lede: "Rhode Island’s ~36 municipal and regional public school districts feature one of the fastest paths to top-of-scale pay anywhere in the United States. While many states stretch teacher pay ladders across 20 to 30 years, most Rhode Island contracts compress vertical progression into just 10 to 12 steps—putting teachers at maximum base salary roughly a decade into their careers.",
+  lede: "Rhode Island’s municipal and regional public school districts are widely known for compact step ladders that bring teachers to top-of-scale base pay faster than many longer-step states, paired with locally bargained degree stipends, longevity tiers and the ERSRI hybrid retirement system.",
   structureHeading: "How Rhode Island teacher salary schedules are structured",
   structureBody: html`<p>Every Rhode Island municipal or regional school committee negotiates a
-three-year collective bargaining agreement with its local union (affiliated with NEA Rhode Island or
-the Rhode Island Federation of Teachers / AFT):</p>
+collective bargaining agreement with its local union (affiliated with NEA Rhode Island or the Rhode
+Island Federation of Teachers / AFT):</p>
 <ul>
-<li><strong>Compact 10- to 12-step career ladders:</strong> The defining trait of Rhode Island teacher
-pay is speed to top step. Reaching Step 10 or Step 11 unlocks the highest base-salary row—often with a
-steep final-step jump—meaning cumulative 15-year earnings in Rhode Island frequently outperform states
-with higher headline Step 1 numbers.</li>
+<li><strong>Compact career step ladders:</strong> A defining trait of many Rhode Island teacher
+contracts is a shorter climb to the top step—often with a notable final-step jump—meaning cumulative
+career earnings can outperform districts with higher headline Step 1 figures. Check the exact number
+of steps on each Rhode Island district page.</li>
 <li><strong>Degree and credit stipends vs. full lanes:</strong> Some Rhode Island contracts publish a
-single base step table and add fixed annual dollar stipends for <strong>BA+15</strong>,
-<strong>BA+30</strong>, <strong>MA</strong>, <strong>MA+15</strong>, <strong>MA+30</strong>,
-<strong>CAGS</strong> and <strong>Doctorate</strong>, while other districts print separate full
-columns for each lane—always check the degree-stipend article so you do not miss extra pay.</li>
-<li><strong>Longevity increments past top step:</strong> Once a teacher reaches the top step around
-year 10–12, additional seniority pay arrives through negotiated longevity tiers at 15, 20 and 25 years
-of service.</li>
-<li><strong>180- to 184-day standard contracts:</strong> Standard Rhode Island teacher calendars cover
-180 instructional days plus a small number of negotiated professional-development days.</li>
+single base step table and add fixed annual dollar stipends for graduate credits, master’s degrees,
+CAGS and doctorates, while other districts print separate full columns for each lane—always check the
+degree-stipend article so you do not miss extra pay.</li>
+<li><strong>Longevity increments past top step:</strong> Once a teacher reaches the top base step,
+additional seniority pay typically arrives through negotiated longevity tiers based on years of
+district service.</li>
+<li><strong>Verify contract work days per district:</strong> Check the <strong>Contract days</strong>
+line and linked CBA on each district page for exact instructional and professional-development days.</li>
 </ul>`,
   regionalHeading: "Regional pay patterns across Rhode Island",
   regionalBody: html`<p>Because Rhode Island is geographically compact, teachers routinely compare
@@ -128,8 +124,7 @@ and favorable working conditions.</li>
 Urban and inner-ring suburban systems offer robust union contracts and competitive top-of-scale pay,
 with Providence (PPSD) also offering targeted recruitment and bilingual/SPED incentives.</li>
 <li><strong>Border competition with MA and CT:</strong> Northern and western Rhode Island towns
-compete directly with Massachusetts and Connecticut school districts, keeping Rhode Island’s top-step
-salaries closely aligned with southern New England norms.</li>
+compete directly with Massachusetts and Connecticut school districts across state lines.</li>
 </ul>`,
   benefitsHeading: "ERSRI hybrid retirement, local Social Security variation and health plans",
   benefitsBody: html`<p>Rhode Island public school teachers participate in the <strong>Employees’
@@ -139,17 +134,16 @@ pension (five-year vesting) with a mandatory 401(a) defined-contribution account
 and employer contributions. Crucially, <strong>Social Security coverage varies by municipality in
 Rhode Island</strong>: some Rhode Island school districts participate in Social Security while several
 do not! Always verify Social Security coverage for your specific town alongside ERSRI contributions
-and local health-insurance co-shares (typically 15%–20% of premiums).</p>`,
+and locally bargained health-insurance co-shares.</p>`,
   tips: html`<ul>
 <li><strong>Check whether Social Security applies in your specific town:</strong> Rhode Island is one
 of the few states where Social Security participation depends on the individual municipal school
 district—confirm this directly with HR.</li>
 <li><strong>Add degree and longevity stipends to the base grid:</strong> Several Rhode Island
-contracts list Master’s, MA+30 and 15-year longevity pay as separate flat-dollar add-ons outside the
+contracts list master’s, post-master’s and longevity pay as separate flat-dollar add-ons outside the
 main step table.</li>
-<li><strong>Compare 10-year cumulative pay against neighboring MA and CT:</strong> Rhode Island’s
-10-step climb to top pay often narrows the gap against higher-looking Connecticut schedules that take
-14–16 steps to top out.</li>
+<li><strong>Compare 10-year cumulative pay against neighboring MA and CT:</strong> Use each district’s
+salary calculator on this site to compare 10-year cumulative earnings alongside step length.</li>
 </ul>`,
 });
 
@@ -158,49 +152,47 @@ const delaware = buildStateGuide({
   slug: "delaware-teacher-salary-guide",
   stateSlug: "delaware",
   name: "Delaware",
-  title: "Delaware teacher salary guide: state base + local supplements, 19 districts and DPERS",
+  title: "Delaware teacher salary guide: state base + local supplements and DPERS",
   description:
-    "How Delaware teacher salary schedules work across all 19 school districts: the statutory state base schedule, local property-tax supplements, BA to PhD lanes, DPERS pension and live medians.",
+    "How Delaware teacher salary schedules work across public and county vo-tech school districts: the statutory state base schedule, local property-tax supplements, BA to PhD lanes, DPERS pension and live medians.",
   summary:
-    "Delaware’s 19 districts, two-part state base + local supplement grids, no sales tax and DPERS.",
+    "Delaware’s two-part state base + local supplement grids, no sales tax and DPERS pension.",
   related: [
     "maryland-teacher-salary-guide",
     "pennsylvania-teacher-salary-guide",
     "new-jersey-teacher-salary-guide",
     "how-to-read-a-teacher-salary-schedule",
   ],
-  lede: "Delaware organizes public K-12 education into just 19 school districts (16 regular districts plus 3 county vocational-technical districts), and every teacher paycheck is a two-part blend: a statewide statutory base salary paid by the State of Delaware plus a locally bargained supplement funded by district property taxes. Knowing how both pieces combine is the key to comparing Delaware offers.",
+  lede: "Every Delaware public school teacher paycheck is a two-part blend across traditional and county vocational-technical districts: a statewide statutory base salary paid by the State of Delaware plus a locally bargained supplement funded by district property taxes. Knowing how both pieces combine is the key to comparing Delaware offers.",
   structureHeading: "How Delaware teacher salary schedules are structured",
-  structureBody: html`<p>Under Delaware Code Title 14 § 1305, the state pays roughly 70% of a
-teacher’s base salary on a uniform statewide grid, and each local district adds its own negotiated
-local supplement on top:</p>
+  structureBody: html`<p>Under Delaware Code Title 14 § 1305, the state funds a uniform statewide
+base schedule, and each local district adds its own negotiated local supplement on top:</p>
 <ul>
-<li><strong>Nine standardized statewide credit lanes:</strong> Delaware’s state grid defines uniform
-columns used across all 19 districts—<strong>Bachelor’s</strong>, <strong>BA+15</strong>,
-<strong>BA+30</strong>, <strong>Master’s</strong>, <strong>MA+15</strong>, <strong>MA+30</strong>,
-<strong>MA+45</strong> and <strong>Doctorate</strong>—making graduate-credit transfers seamless if you
-move between Delaware districts.</li>
-<li><strong>State step cap vs. local extended steps:</strong> The statutory state salary table stops
-adding state experience steps around Step 16, after which many districts continue adding local
-experience or longevity steps (to Step 20, 25 or 30) solely through local supplement funds.</li>
+<li><strong>Standardized statewide credit lanes:</strong> Delaware’s statutory state grid defines
+uniform columns across districts—spanning bachelor’s, bachelor’s-plus, master’s, master’s-plus and
+doctorate tiers—making graduate-credit transfers straightforward when moving between Delaware
+districts.</li>
+<li><strong>State step cap vs. local extended steps:</strong> After the statutory state salary table
+reaches its top state step, many districts continue adding local experience or longevity steps solely
+through local supplement funds.</li>
 <li><strong>Two tables in one contract:</strong> Some Delaware collective bargaining agreements print
 a single <em>combined</em> total salary table (state + local), while others print the <em>local
 supplement</em> table separately from the state § 1305 schedule—verify that you are looking at the
 combined total when comparing districts.</li>
-<li><strong>188-day standard 10-month contract:</strong> Standard Delaware teacher contracts cover 188
-work days per academic year.</li>
+<li><strong>Standard school-year contract:</strong> Check the <strong>Contract days</strong> line on
+each Delaware district page for exact contract days stated in the source schedule.</li>
 </ul>`,
   regionalHeading: "Regional pay patterns across Delaware’s three counties",
   regionalBody: html`<p>Local referendum tax capacity across New Castle, Kent and Sussex counties
 determines the size of the local supplement above Delaware’s uniform state base:</p>
 <ul>
 <li><strong>New Castle County (Brandywine, Red Clay Consolidated, Christina, Colonial, Appoquinimink, New Castle County Vo-Tech):</strong>
-Northern Delaware districts bordering Pennsylvania and Maryland typically pay the state’s largest local
-supplements and highest top-of-scale salaries, competing directly with southeastern Pennsylvania and
-Maryland counties.</li>
+Northern Delaware districts bordering Pennsylvania and Maryland typically pay large local supplements
+and high top-of-scale salaries, competing directly with southeastern Pennsylvania and Maryland
+counties.</li>
 <li><strong>Kent County (Caesar Rodney, Capital, Smyrna, Lake Forest, Milford, POLYTECH):</strong>
-Central Delaware districts offer solid combined schedules with noticeably more affordable housing than
-northern New Castle County.</li>
+Central Delaware districts offer solid combined schedules with more affordable housing than northern
+New Castle County.</li>
 <li><strong>Sussex County (Cape Henlopen, Indian River, Seaford, Laurel, Woodbridge, Delmar, Sussex Tech):</strong>
 Coastal Sussex districts like Cape Henlopen benefit from strong beach-area property tax bases, while
 inland rural districts maintain lower local supplements and lower housing costs.</li>
@@ -208,17 +200,16 @@ inland rural districts maintain lower local supplements and lower housing costs.
   benefitsHeading: "DPERS pension, Social Security, state health plan and zero sales tax",
   benefitsBody: html`<p>Delaware public school teachers participate in both <strong>Social
 Security</strong> and the <strong>Delaware Public Employees’ Retirement System (DPERS)</strong> State
-Employees’ Pension Plan, a defined-benefit pension (with 10-year vesting for post-2011 hires and
-modest employee contribution rates compared with many Mid-Atlantic states). All 19 districts access
-the uniform <strong>State of Delaware Group Health Insurance Program</strong> with generous state
-employer premium shares, and Delaware levies <strong>no state or local sales tax</strong>—a meaningful
-everyday cost savings alongside moderate property taxes.</p>`,
+Employees’ Pension Plan, a defined-benefit pension (with 10-year vesting for post-2011 hires). Public
+school districts access the uniform <strong>State of Delaware Group Health Insurance Program</strong>,
+and Delaware levies <strong>no state or local sales tax</strong>—a meaningful everyday cost savings
+alongside moderate property taxes.</p>`,
   tips: html`<ul>
 <li><strong>Verify you are reading the combined (state + local) schedule:</strong> Never compare a
 Delaware district’s local-supplement-only table directly against another district’s combined schedule.</li>
-<li><strong>Push toward MA+30 and MA+45:</strong> Because Delaware’s statutory state base rewards
-every 15-credit increment all the way to MA+45, graduate credits raise both the state portion and
-often the local supplement permanently.</li>
+<li><strong>Track graduate-credit lane progression:</strong> Because Delaware’s statutory state base
+rewards post-bachelor’s and post-master’s credit increments, approved coursework lifts both the state
+portion and often the local supplement permanently.</li>
 <li><strong>Watch local operating referendum votes:</strong> Local supplements in Delaware depend on
 periodic voter-approved district operating referendums—districts with recently passed referendums
 have stronger multi-year raise trajectories.</li>
@@ -241,7 +232,7 @@ const maine = buildStateGuide({
     "massachusetts-teacher-salary-guide",
     "teacher-pension-and-social-security-by-state",
   ],
-  lede: "Maine organizes public schools across roughly 190 municipal school departments, Regional School Units (RSUs) and Maine School Administrative Districts (MSADs), each negotiating its own union contract. Reading a Maine teacher pay table requires knowing how the state’s statutory minimum starting salary sets the floor, how Southern Maine coastal suburbs differ from rural Downeast and northern units, and how Maine’s non-Social-Security MainePERS pension works.",
+  lede: "Maine organizes public schools across municipal school departments, Regional School Units (RSUs) and Maine School Administrative Districts (MSADs), each negotiating its own union contract. Reading a Maine teacher pay table requires knowing how the state’s statutory minimum starting salary sets the floor, how Southern Maine coastal suburbs differ from rural Downeast and northern units, and how Maine’s non-Social-Security MainePERS pension works.",
   structureHeading: "How Maine teacher salary schedules are structured",
   structureBody: html`<p>Under Maine’s Municipal Public Employees Labor Relations Law, local school
 boards and educator associations (primarily MEA) negotiate multi-year collective bargaining agreements
@@ -249,16 +240,15 @@ built on top of Maine’s statutory minimum salary floor:</p>
 <ul>
 <li><strong>Statutory minimum starting salary:</strong> Maine Title 20-A establishes a statewide
 minimum base salary for certified teachers, supported by state Essential Programs and Services (EPS)
-school funding—lifting entry-level pay substantially in smaller rural towns.</li>
-<li><strong>Multi-lane graduate columns:</strong> Typical Maine schedules span <strong>BA</strong>,
-<strong>BA+15</strong>, <strong>MA (or BA+30)</strong>, <strong>MA+15</strong>,
-<strong>MA+30</strong> and <strong>CAS/Doctorate</strong>, with 15 to 20 vertical steps in most
-contracts.</li>
+school funding—lifting entry-level pay in smaller rural towns.</li>
+<li><strong>Multi-lane graduate columns:</strong> Maine schedules commonly span bachelor’s,
+bachelor’s-plus, master’s, master’s-plus and CAS/doctorate lanes paired with locally bargained step
+ladders.</li>
 <li><strong>Step compression vs. veteran progression:</strong> Raising Maine’s statutory starting floor
 compressed early steps in some smaller units where local property tax budgets stayed tight; larger
 southern and midcoast districts generally maintained wider vertical step spacing through top step.</li>
-<li><strong>180- to 185-day standard contracts:</strong> Maine teacher contracts typically cover 175
-student days plus 5 to 10 workshop/in-service days.</li>
+<li><strong>Verify contract work days per unit:</strong> Check the <strong>Contract days</strong> line
+on each Maine district page for exact instructional and workshop days in that agreement.</li>
 </ul>`,
   regionalHeading: "Regional pay patterns across Maine",
   regionalBody: html`<p>Property wealth and proximity to Greater Portland and the New Hampshire border
@@ -284,14 +274,13 @@ Benefits Trust</strong>, with each local contract negotiating the percentage of 
 family premiums paid by the school board—family premium subsidies vary sharply from one RSU to the
 next.</p>`,
   tips: html`<ul>
-<li><strong>Compare family health-insurance percentages carefully:</strong> Two neighboring Maine
-RSUs with similar base grids can differ by thousands of dollars a year in out-of-pocket family health
-premiums.</li>
+<li><strong>Compare family health-insurance percentages carefully:</strong> Neighboring Maine RSUs
+with similar base grids can differ significantly in out-of-pocket family health premiums.</li>
 <li><strong>Verify how MainePERS affects cross-border moves with New Hampshire:</strong> New Hampshire
 teachers participate in Social Security while Maine teachers do not—factor that into any southern
-Maine vs. Seacoast NH comparison.</li>
-<li><strong>Check early-step spacing:</strong> Inspect Steps 1 through 8 on smaller rural Maine grids
-to see whether statutory starting-pay increases flattened early raises.</li>
+Maine vs. Seacoast NH comparison (noting that WEP and GPO were repealed in January 2025).</li>
+<li><strong>Check early-step spacing:</strong> Inspect early steps on smaller rural Maine grids to see
+whether statutory starting-pay increases flattened early raises.</li>
 </ul>`,
 });
 
@@ -302,7 +291,7 @@ const newHampshire = buildStateGuide({
   name: "New Hampshire",
   title: "New Hampshire teacher salary guide: town voting, zero wage income tax and NHRS",
   description:
-    "How New Hampshire teacher salary schedules work across 160+ school districts and SAUs: town-meeting contract approval, zero state wage income tax, NHRS pension and live district medians.",
+    "How New Hampshire teacher salary schedules work across local school districts and SAUs: town-meeting contract approval, zero state wage income tax, NHRS pension and live district medians.",
   summary:
     "New Hampshire’s town-voted SAU contracts, zero state wage income tax, NHRS retirement and medians.",
   related: [
@@ -311,24 +300,23 @@ const newHampshire = buildStateGuide({
     "vermont-teacher-salary-guide",
     "comparing-teacher-job-offers",
   ],
-  lede: "New Hampshire organizes public schools across more than 160 local school districts grouped into School Administrative Units (SAUs), where teacher contracts must be approved directly by local voters at town meetings or ballot referendums. Paired with zero state tax on earned wages, New Hampshire offers strong take-home pay along the southern border and Seacoast while showing sharp local property-tax disparities.",
+  lede: "New Hampshire organizes public schools across local school districts grouped into School Administrative Units (SAUs), where teacher contracts must be approved directly by local voters at town meetings or ballot referendums. Paired with zero state tax on earned wages, New Hampshire offers strong take-home pay along the southern border and Seacoast while showing sharp local property-tax disparities.",
   structureHeading: "How New Hampshire teacher salary schedules are structured",
   structureBody: html`<p>New Hampshire has no statutory statewide teacher salary schedule; local school
 boards bargain multi-year agreements with educator unions (mostly NEA-NH and AFT-NH) subject to local
 voter approval of cost items:</p>
 <ul>
 <li><strong>Traditional multi-lane step grids:</strong> New Hampshire contracts typically run across
-<strong>BA</strong>, <strong>BA+15</strong>, <strong>BA+30</strong>, <strong>MA</strong>,
-<strong>MA+15</strong>, <strong>MA+30</strong> and <strong>CAGS/Doctorate</strong>, with 12 to 16
-steps leading to top of scale in most southern and Seacoast districts.</li>
+bachelor’s, bachelor’s-plus, master’s, master’s-plus and CAGS/doctorate lanes paired with locally
+negotiated experience steps.</li>
 <li><strong>Evergreen / status-quo contract dynamics:</strong> Because town voters must ratify the
 financial terms of a new collective bargaining agreement, rejected contracts can temporarily hold
 teachers on an expired schedule until voters approve a revised warrant article—making a district’s
 recent voter-approval track record worth checking.</li>
 <li><strong>Longevity and off-step stipends:</strong> Veteran teachers past the top step commonly
-receive annual longevity stipends or off-step percentage increases negotiated into multi-year deals.</li>
-<li><strong>185- to 188-day standard contracts:</strong> Most New Hampshire teacher agreements cover
-180 student days plus 5 to 8 workshop and professional-development days.</li>
+receive annual longevity stipends or off-step increases negotiated into multi-year deals.</li>
+<li><strong>Verify contract work days per SAU:</strong> Check the <strong>Contract days</strong> line
+on each New Hampshire district page for the exact number of instructional and workshop days.</li>
 </ul>`,
   regionalHeading: "Regional pay patterns across New Hampshire",
   regionalBody: html`<p>Because local property taxes carry an unusually large share of New Hampshire
@@ -346,7 +334,7 @@ housing costs.</li>
 </ul>`,
   benefitsHeading: "Zero state wage income tax, NHRS pension and Social Security",
   benefitsBody: html`<p>New Hampshire levies <strong>no state income tax on wages or salaries</strong>
-(and no general sales tax), giving New Hampshire teachers a substantial take-home boost relative to
+(and no general sales tax), giving New Hampshire teachers an after-tax advantage relative to
 neighboring Massachusetts, Maine and Vermont. New Hampshire public school teachers participate in both
 <strong>Social Security</strong> and the <strong>New Hampshire Retirement System (NHRS)</strong> Group
 I defined-benefit pension (10-year vesting). Health insurance is bargained locally (commonly through
@@ -354,8 +342,8 @@ SchoolCare or HealthTrust plans), with negotiated employee premium shares and HS
 varying significantly by district.</p>`,
   tips: html`<ul>
 <li><strong>Compare New Hampshire vs. Massachusetts after state income tax:</strong> Living and working
-in New Hampshire saves Massachusetts’s 5% state income tax—though Massachusetts teachers do not pay
-Social Security (MTRS), so compare total paycheck deductions and pension accrual carefully.</li>
+in New Hampshire avoids state wage income tax—though Massachusetts teachers do not pay Social Security
+(MTRS), so compare total paycheck deductions and pension accrual carefully.</li>
 <li><strong>Check whether the current CBA is ratified and active:</strong> Always verify the
 expiration date and voter-ratification status of a New Hampshire district’s contract.</li>
 <li><strong>Review local property-tax and health co-share trade-offs:</strong> Zero wage income tax
@@ -380,23 +368,22 @@ const vermont = buildStateGuide({
     "massachusetts-teacher-salary-guide",
     "how-to-move-across-salary-lanes",
   ],
-  lede: "Vermont organizes public K-12 education into roughly 52 Supervisory Unions (SUs) and Supervisory Districts following Act 46 school-district consolidation. Vermont stands out in New England for pairing locally bargained teacher salary schedules with statewide collective bargaining for school employee health benefits—making benefits uniform across the state while base salaries vary by region.",
+  lede: "Vermont organizes public K-12 education into Supervisory Unions (SUs) and Supervisory Districts following Act 46 school-district consolidation. Vermont stands out in New England for pairing locally bargained teacher salary schedules with statewide collective bargaining for school employee health benefits—making benefits uniform across the state while base salaries vary by region.",
   structureHeading: "How Vermont teacher salary schedules are structured",
   structureBody: html`<p>Each Vermont supervisory union or unified district negotiates its own
 collective bargaining agreement with its local Vermont-NEA affiliate:</p>
 <ul>
 <li><strong>Wide credit-hour matrices:</strong> Vermont teacher schedules consistently reward graduate
-coursework across fine-grained lanes—commonly <strong>BA</strong>, <strong>BA+15</strong>,
-<strong>BA+30</strong>, <strong>MA</strong>, <strong>MA+15</strong>, <strong>MA+30</strong> and
-<strong>MA+45 / Doctorate</strong>—paired with 14 to 18 experience steps in most districts.</li>
-<li><strong>Generous tuition-reimbursement clauses:</strong> Many Vermont contracts include paid
-reimbursement for 6 to 9 graduate credits per year (often benchmarked to University of Vermont
-in-state tuition), allowing teachers to move across BA+15, MA and MA+30 lanes at low personal cost.</li>
+coursework across fine-grained lanes—spanning bachelor’s, bachelor’s-plus, master’s, master’s-plus and
+doctorate columns paired with multi-step ladders.</li>
+<li><strong>Tuition-reimbursement clauses:</strong> Many Vermont contracts include paid graduate
+tuition reimbursement (often benchmarked to University of Vermont in-state tuition), helping teachers
+move across credit lanes at low personal cost.</li>
 <li><strong>Statewide Education Fund equalization:</strong> Because Vermont funds schools primarily
 through a statewide Education Fund rather than purely isolated town property tax bases, rural Vermont
 districts stay closer to Chittenden County pay levels than rural districts in many neighboring states.</li>
-<li><strong>185- to 190-day standard contracts:</strong> Standard Vermont classroom teacher contracts
-typically run 185–190 work days per school year.</li>
+<li><strong>Verify contract work days per supervisory union:</strong> Check the <strong>Contract
+days</strong> line on each Vermont district page for the exact number of work days in that agreement.</li>
 </ul>`,
   regionalHeading: "Regional pay patterns across Vermont",
   regionalBody: html`<p>Regional labor markets and local housing costs shape pay across Vermont’s
@@ -417,14 +404,14 @@ offset by lower real-estate costs and uniform statewide health benefits.</li>
 Security</strong> and the <strong>Vermont State Teachers’ Retirement System (VSTRS)</strong>, a
 defined-benefit pension plan with five-year vesting and tiered retirement-age and progressive employee
 contribution rules updated by Vermont’s 2022 pension reform legislation (Act 114). Unlike most states
-where health coverage varies wildly by town, Vermont negotiates school employee health insurance
+where health coverage varies widely by town, Vermont negotiates school employee health insurance
 <strong>statewide</strong> through the Commission on Public School Employee Health Benefits (VEHI
-plans), providing standardized plan tiers, employer premium shares and HRA/HSA structures across every
-district in Vermont.</p>`,
+plans), providing standardized plan tiers, employer premium shares and HRA/HSA structures across
+Vermont districts.</p>`,
   tips: html`<ul>
 <li><strong>Use contract tuition reimbursement immediately:</strong> Because Vermont contracts pair
-generous UVM-benchmarked graduate tuition reimbursement with deep MA+15/MA+30 lanes, moving right on
-the grid delivers a strong return.</li>
+UVM-benchmarked graduate tuition reimbursement with deep post-master’s lanes, moving right on the grid
+delivers a strong long-term return.</li>
 <li><strong>Enjoy standardized health benefits across districts:</strong> Statewide health-benefit
 bargaining lets you compare Vermont districts cleanly on base salary, steps, tuition reimbursement and
 working conditions.</li>
@@ -458,21 +445,20 @@ matrix organized by educational classification (“Classes”) and experience st
 <ul>
 <li><strong>Classes II through VII (education lanes):</strong> Hawaii uses Roman-numeral classes
 instead of standard BA/MA column headers. <strong>Class II</strong> covers a bachelor’s degree with
-teacher licensing; <strong>Class III</strong> covers BA+30 / 5th-year professional diploma;
-<strong>Class IV</strong> through <strong>Class VI</strong> cover advanced graduate credit increments
-and master’s degrees (MA, MA+15, MA+30); and <strong>Class VII</strong> covers an earned doctorate.</li>
-<li><strong>Step progression (Steps 5 through 14B and compression fixes):</strong> The HSTA grid uses
-numbered steps (historically starting at Step 5 for fully licensed new hires and climbing through
-senior steps like 14A/14B). Recent HSTA contracts also addressed historic step compression by moving
-veteran educators up to their proper years-of-service step.</li>
+teacher licensing; <strong>Class III</strong> covers post-bachelor’s / 5th-year professional
+preparation; <strong>Class IV</strong> through <strong>Class VI</strong> cover advanced graduate
+credit increments and master’s degrees; and <strong>Class VII</strong> covers an earned doctorate.</li>
+<li><strong>Step progression and compression fixes:</strong> The HSTA grid uses numbered steps (with
+recent HSTA contracts addressing historic step compression by moving veteran educators closer to their
+years-of-service step—see our <a href="/hawaii">Hawaii page</a> for the exact current step labels).</li>
 <li><strong>Major shortage &amp; hard-to-staff differentials:</strong> Because one statewide grid cannot
-capture every recruiting challenge, HIDOE pays substantial recurring annual differentials on top of
-base pay for <strong>Special Education</strong>, <strong>Hawaiian Language Immersion
-(Ka Papahana Kaiapuni)</strong> and designated <strong>hard-to-staff geographic locations</strong>
-(including remote rural complexes on Neighbor Islands and Leeward Oʻahu)—often adding thousands of
-dollars per year.</li>
-<li><strong>10-month standard school year (190 work days):</strong> Standard HIDOE classroom teachers
-work a 10-month calendar, with optional multi-track or extended-year assignments paid separately.</li>
+capture every recruiting challenge, HIDOE pays recurring annual differentials on top of base pay for
+<strong>Special Education</strong>, <strong>Hawaiian Language Immersion (Ka Papahana Kaiapuni)</strong>
+and designated <strong>hard-to-staff geographic locations</strong> (including remote rural complexes on
+Neighbor Islands and Leeward Oʻahu).</li>
+<li><strong>Academic calendar:</strong> Standard HIDOE classroom teachers work a 10-month academic
+calendar, with optional multi-track or extended-year assignments paid separately—check the district
+page for recorded contract days.</li>
 </ul>`,
   regionalHeading: "Island cost-of-living differences on one statewide scale",
   regionalBody: html`<p>Because HIDOE pays the exact same base table on every island, real purchasing
@@ -481,12 +467,11 @@ power depends heavily on island housing costs and hard-to-staff differentials:</
 <li><strong>Oʻahu (Honolulu &amp; Leeward/Windward complexes):</strong> Offers the largest selection of
 schools and urban amenities, with high housing costs; designated hard-to-staff complexes on the
 Leeward Coast (such as Waiʻanae and Nānākuli) carry geographic differentials on top of base pay.</li>
-<li><strong>Hawaiʻi Island (Big Island — Hilo, Kona, Puna, Kaʻū):</strong> Generally offers the lowest
-housing costs in the state alongside hard-to-staff geographic differentials in rural complexes—making
-real purchasing power stronger than on Oʻahu or Maui.</li>
-<li><strong>Maui, Kauaʻi, Molokaʻi &amp; Lānaʻi:</strong> Resort islands (Maui, Kauaʻi) carry very
-high housing costs, while remote schools on Molokaʻi, Lānaʻi and Hāna qualify for geographic
-differentials and targeted recruitment support.</li>
+<li><strong>Hawaiʻi Island (Big Island — Hilo, Kona, Puna, Kaʻū):</strong> Generally offers lower
+housing costs than Oʻahu or Maui alongside hard-to-staff geographic differentials in rural complexes.</li>
+<li><strong>Maui, Kauaʻi, Molokaʻi &amp; Lānaʻi:</strong> Resort islands (Maui, Kauaʻi) carry high
+housing costs, while remote schools on Molokaʻi, Lānaʻi and Hāna qualify for geographic differentials
+and targeted recruitment support.</li>
 </ul>`,
   benefitsHeading: "Hawaii ERS retirement, Social Security and EUTF health benefits",
   benefitsBody: html`<p>Hawaii public school teachers participate in both <strong>Social
@@ -495,12 +480,11 @@ a defined-benefit pension plan with 10-year vesting for Hybrid Plan members hire
 Health, dental and vision coverage is provided statewide through the <strong>Hawaii Employer-Union
 Health Benefits Trust Fund (EUTF)</strong>, with the State covering a major share of medical premiums
 for employees and families. Teachers relocating from the mainland should factor in Hawaii’s
-progressive state personal income tax and high grocery, utility and housing costs alongside the
-statewide grid.</p>`,
+progressive state personal income tax and local living costs alongside the statewide grid.</p>`,
   tips: html`<ul>
 <li><strong>Check shortage differentials before judging base pay alone:</strong> Special Education,
-Hawaiian Immersion and hard-to-staff rural complexes receive large recurring annual differentials
-that sit outside the base Class/Step table.</li>
+Hawaiian Immersion and hard-to-staff rural complexes receive recurring annual differentials that sit
+outside the base Class/Step table.</li>
 <li><strong>Submit mainland transcripts early for Class III–VII reclassification:</strong> Getting
 graduate credits evaluated by HIDOE right away ensures you start in the correct Class rather than
 Class II.</li>

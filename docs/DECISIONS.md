@@ -2506,4 +2506,14 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
   - `apps/web/public/style.css`: tạo kiểu cho `.district-actions`, `.calc-actions`, `.copy-calc` và hoàn thiện `@media print` (ẩn thanh điều hướng phụ/breadcrumb/nút công cụ, giữ nguyên đầu bảng lặp lại khi ngắt trang in).
 - **Giữ nguyên:** Không thêm inline script (giữ CSP sạch), không sửa dữ liệu D1, giữ nguyên mọi URL hiện có.
 
+## D-207: Rà soát chất lượng Giai đoạn 2 — WEP/GPO (bãi bỏ 2025), bỏ số ước lượng trong 24 Guides, `<lastmod>` thật theo bang/cặp và canonical cho link chia sẻ
+
+- **Ngày:** 2026-12-08. Rà soát toàn diện các đợt 5, 6, 7 theo yêu cầu kiểm tra độ chính xác nội dung và SEO kỹ thuật.
+- **Nội dung triển khai:**
+  - `apps/web/src/views/guides-pillars.ts` & `guides-states-more.ts`: nhấn mạnh rõ ngay đầu mục rằng **Social Security Fairness Act (H.R. 82, ký ngày 5/1/2025)** đã bãi bỏ vĩnh viễn cả **WEP** và **GPO** (áp dụng hồi tố cho quyền lợi sau tháng 12/2023), giáo viên không còn bị cắt giảm lương hưu Social Security; đồng bộ lại ghi chú tại bài Colorado, Nevada, Maine, Louisiana.
+  - `apps/web/src/views/guides-pillars.ts`, `guides-states-mountain.ts`, `guides-states-northeast-dc.ts`, `guides-states-plains-gulf.ts`: gỡ toàn bộ số đếm học khu cứng, số ngày hợp đồng ước lượng, khoảng phần trăm và khoảng tiền tự ước lượng (như `$5,000–$15,000`, `~95%`, `187 ngày`, `400+ học khu`…), để mọi con số định lượng trên trang đều truy xuất trực tiếp từ dữ liệu D1 qua `GuideData`.
+  - `packages/db/src/overview.ts` & `apps/web/src/index.ts`: bổ sung `publishedAt` từ bảng `schedules` vào `SummaryEntry`, gắn `<lastmod>` thật theo ngày publish mới nhất của **từng bang** (`/{state}`, `/rankings/{milestone}/{state}`), **từng cặp so sánh** (`/compare/{a}-vs-{b}`), trang chủ, `/rankings` và `/insights` trong `/sitemap-pages.xml` (tuyệt đối không dùng `new Date()`, trang công cụ tĩnh không gắn `<lastmod>` giả).
+  - `apps/web/public/site.js` & `apps/web/test/projection.test.ts`: `buildUrl()` dựng link chia sẻ từ `pathname` gốc (tránh mang theo tham số tracking như `utm_*`) và bổ sung test khẳng định mọi URL máy tính có `?s=&lane=&step=` đều xuất `<link rel="canonical">` trỏ cứng về URL gốc học khu (không query params) kèm `<meta name="robots" content="noindex, follow">`.
+- **Giữ nguyên:** Không sửa dữ liệu D1, không thêm phụ thuộc mới.
+
 

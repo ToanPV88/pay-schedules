@@ -510,10 +510,42 @@ app.get("/sitemap-pages.xml", async (c) => {
     latestSummaries(c.env.DB),
     listRecentlyUpdated(c.env.DB, { limit: 1 }),
   ]);
-  const latestUpdate = recent[0]?.updatedAt?.slice(0, 10);
+  const stateLastmod = new Map<string, string>();
+  let latestEntryDate = "";
+  for (const e of entries) {
+    const day = e.publishedAt?.slice(0, 10) ?? "";
+    if (!day) {
+      continue;
+    }
+    if (day > latestEntryDate) {
+      latestEntryDate = day;
+    }
+    const prev = stateLastmod.get(e.stateSlug) ?? "";
+    if (day > prev) {
+      stateLastmod.set(e.stateSlug, day);
+    }
+  }
+  const latestUpdate = recent[0]?.updatedAt?.slice(0, 10) || latestEntryDate || undefined;
   const latestGuideUpdate = GUIDES.map((g) => g.updated)
     .sort()
     .at(-1);
+  const pathLastmod = (path: string): string | undefined => {
+    const rankState = path.match(/^\/rankings\/[^/]+\/([^/]+)$/);
+    if (rankState?.[1]) {
+      return stateLastmod.get(rankState[1]);
+    }
+    if (path === "/rankings" || path.startsWith("/rankings/")) {
+      return latestUpdate;
+    }
+    const stateSlug = path.slice(1);
+    return stateLastmod.get(stateSlug);
+  };
+  const pairLastmod = (a: SummaryEntry, b: SummaryEntry): string | undefined => {
+    const da = a.publishedAt?.slice(0, 10) ?? "";
+    const dbDate = b.publishedAt?.slice(0, 10) ?? "";
+    const max = da >= dbDate ? da : dbDate;
+    return max || undefined;
+  };
   const urlEntry = (path: string, lastmod?: string) =>
     `<url><loc>${escapeXml(`${origin}${path}`)}</loc>${lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ""}</url>`;
   const urls: string[] = [];
@@ -523,11 +555,11 @@ app.get("/sitemap-pages.xml", async (c) => {
       urlEntry("/compare"),
       urlEntry("/calculator"),
       urlEntry(OVERTIME_PATH),
-      ...indexablePagePaths(entries).map((p) => urlEntry(p)),
+      ...indexablePagePaths(entries).map((p) => urlEntry(p, pathLastmod(p))),
       urlEntry(GUIDES_PATH, latestGuideUpdate || undefined),
       ...GUIDES.map((g) => urlEntry(guidePath(g.slug), g.updated)),
       ...(insightsEnabled(c.env) ? [urlEntry(INSIGHTS_PATH, latestUpdate)] : []),
-      ...featuredPairs(entries).map(([a, b]) => urlEntry(pairPath(a, b))),
+      ...featuredPairs(entries).map(([a, b]) => urlEntry(pairPath(a, b), pairLastmod(a, b))),
     );
   }
   const body = `<?xml version="1.0" encoding="UTF-8"?>

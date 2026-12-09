@@ -111,6 +111,11 @@ describe("Guides (D-173)", () => {
         expect(slugs.has(rel), `${g.slug} -> ${rel}`).toBe(true);
       }
     }
+    const pension = GUIDES.find((g) => g.slug === "teacher-pension-and-social-security-by-state");
+    const pensionHtml = String(pension?.body(d) ?? "");
+    expect(pensionHtml).toContain("Teachers are no longer penalized by WEP or GPO");
+    expect(pensionHtml).toContain("Social Security Fairness Act");
+    expect(pensionHtml).toContain("January 5, 2025");
   });
 
   it("biểu đồ SVG tĩnh và chi tiết từng bang render sạch khi đủ dữ liệu (D-190)", () => {
