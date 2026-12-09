@@ -77,11 +77,17 @@ describe("thẻ chia sẻ mạng xã hội, Atom feed và schema kỹ thuật (D
     expect(xml).toMatch(/<updated>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z<\/updated>/);
   });
 
-  it("/sitemap-pages.xml gắn <lastmod> cho trang chủ, /guides và /insights", async () => {
+  it("/sitemap-pages.xml gắn <lastmod> thật từ D1 cho trang chủ, bang, xếp hạng, /guides và /insights", async () => {
     await seed();
     const xml = await page("/sitemap-pages.xml", { INSIGHTS_ENABLED: "true" });
     expect(xml).toMatch(
       /<url><loc>https:\/\/example\.invalid\/<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod><\/url>/,
+    );
+    expect(xml).toMatch(
+      /<url><loc>https:\/\/example\.invalid\/test-state<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod><\/url>/,
+    );
+    expect(xml).toMatch(
+      /<url><loc>https:\/\/example\.invalid\/rankings<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod><\/url>/,
     );
     expect(xml).toMatch(
       /<url><loc>https:\/\/example\.invalid\/guides<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod><\/url>/,
@@ -89,6 +95,8 @@ describe("thẻ chia sẻ mạng xã hội, Atom feed và schema kỹ thuật (D
     expect(xml).toMatch(
       /<url><loc>https:\/\/example\.invalid\/insights<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod><\/url>/,
     );
+    expect(xml).toContain("<url><loc>https://example.invalid/compare</loc></url>");
+    expect(xml).toContain("<url><loc>https://example.invalid/calculator</loc></url>");
   });
 
   it("có thẻ xác nhận tên miền Pinterest", async () => {

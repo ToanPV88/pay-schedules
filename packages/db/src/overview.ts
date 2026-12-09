@@ -230,6 +230,7 @@ export interface SummaryEntry {
   startBaCents: number | null;
   maStep10Cents: number | null;
   maxSalaryCents: number | null;
+  publishedAt?: string | null;
 }
 
 interface SummaryEntryRow {
@@ -245,13 +246,14 @@ interface SummaryEntryRow {
   start_ba_cents: number | null;
   ma_step10_cents: number | null;
   max_salary_cents: number | null;
+  published_at: string | null;
 }
 
 // Cùng điều kiện với SQL_LATEST_SUMMARY: năm mới nhất, bảng giáo viên published tính theo năm.
 const SQL_SUMMARY_ENTRIES = `
   WITH latest AS (
     SELECT ds.district_id, ds.school_year, ds.start_ba_cents, ds.ma_step10_cents,
-           ds.max_salary_cents,
+           ds.max_salary_cents, s.published_at,
            ROW_NUMBER() OVER (PARTITION BY ds.district_id ORDER BY ds.school_year DESC) AS rn
       FROM district_summary ds
       JOIN schedules s ON s.id = ds.schedule_id
@@ -259,7 +261,7 @@ const SQL_SUMMARY_ENTRIES = `
   )
   SELECT d.id, d.name, d.slug, d.city, d.enrollment, st.code AS state_code,
          st.slug AS state_slug, st.name AS state_name, l.school_year,
-         l.start_ba_cents, l.ma_step10_cents, l.max_salary_cents
+         l.start_ba_cents, l.ma_step10_cents, l.max_salary_cents, l.published_at
     FROM latest l
     JOIN districts d ON d.id = l.district_id AND d.active = 1
          AND d.employer_type = 'school_district'
@@ -285,5 +287,6 @@ export async function listLatestSummaries(db: D1Database): Promise<SummaryEntry[
     startBaCents: r.start_ba_cents,
     maStep10Cents: r.ma_step10_cents,
     maxSalaryCents: r.max_salary_cents,
+    publishedAt: r.published_at,
   }));
 }

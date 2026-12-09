@@ -332,8 +332,9 @@ Employees’ Retirement Association (PERA)</strong> and do <strong>not</strong> 
 on their teaching earnings. Employee contribution rates to PERA are higher than Social Security’s
 6.2% rate (reducing net paycheck compared with raw gross pay), in exchange for a defined-benefit
 pension (or PERA’s optional Defined Contribution choice where eligible). Teachers relocating to
-Colorado from a Social Security state should check PERA’s five-year vesting rule and how non-covered
-service interacts with prior Social Security records.</p>`,
+Colorado from a Social Security state should check PERA’s five-year vesting rule and note that while
+the January 2025 Social Security Fairness Act repealed WEP and GPO reductions on prior Social Security
+benefits, PERA years do not earn new Social Security work credits.</p>`,
   tips: html`<ul>
 <li><strong>Compare adjacent Front Range districts carefully:</strong> Because mill-levy overrides
 are district-specific, crossing a single school-district boundary in metro Denver or Northern Colorado

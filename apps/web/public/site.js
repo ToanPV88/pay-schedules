@@ -160,7 +160,7 @@
         [laneIndex]?.classList.add("is-selected");
     };
     const buildUrl = () => {
-      const url = new URL(window.location.href);
+      const url = new URL(window.location.pathname, window.location.origin);
       for (const [key, value] of new FormData(form)) {
         url.searchParams.set(key, String(value));
       }
