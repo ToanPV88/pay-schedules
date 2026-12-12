@@ -10,13 +10,13 @@ import { about, count, dollars, type Guide, methodologyNote, rateDollars } from 
 const federalGsGuide: Guide = {
   slug: "federal-gs-locality-pay-guide",
   category: "career",
-  title: "Federal GS pay scale and locality pay explained: grades, steps and caps",
+  title: "GS Pay Scale 2026 Explained: Grades, Steps & Locality Pay",
   description:
-    "How the U.S. General Schedule works: GS-1 through GS-15 grades, the 18-year step ladder, OPM locality pay areas, the Executive Schedule cap, promotions and federal benefits.",
+    "How the 2026 GS pay scale works: GS-1 to GS-15 grades, the 18-year step ladder, OPM locality pay areas, the Executive Schedule cap, promotions and federal benefits.",
   summary:
     "How GS grades, the 1-2-3 year step calendar, OPM locality areas and statutory pay caps work.",
   published: "2026-12-08",
-  updated: "2026-12-08",
+  updated: "2026-12-12",
   related: [
     "teacher-vs-nurse-and-federal-pay",
     "nurse-pay-scales-union-and-va-guide",

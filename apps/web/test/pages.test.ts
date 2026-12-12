@@ -477,14 +477,14 @@ describe("SEO (Công đoạn 7)", () => {
     const { a, b } = await seed();
     let html = await page("/test-state/test-valley-unified");
     expect(html).toContain(
-      "<title>Test Valley Unified School District, ZZ Teacher Salary Schedule &amp; Pay Scale 2025–26 · ",
+      "<title>Test Valley Unified School District, ZZ Teacher Pay Scale 2025–26</title>",
     );
     await db
       .prepare("UPDATE districts SET name = (SELECT name FROM districts WHERE id = ?) WHERE id = ?")
       .bind(a.districtId, b.districtId)
       .run();
     html = await page("/test-state/test-valley-unified");
-    expect(html).toContain("<title>Test Valley Unified School District (Testville), ZZ Teacher");
+    expect(html).toContain("<title>Test Valley Unified School District (Testville)");
   });
 
   it("câu so sánh với trung vị của bang khi bang đủ học khu", () => {

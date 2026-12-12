@@ -21,7 +21,7 @@ import { payChart } from "./chart";
 import { morePayBlock } from "./extra";
 import { faqSection } from "./faq";
 import { guideBySlug, guidePath } from "./guides";
-import { adSlot, breadcrumbs, type Html, type Site } from "./layout";
+import { adSlot, breadcrumbs, type Html, MAX_TITLE_LENGTH, pageTitle, type Site } from "./layout";
 import { benchmarkRow, districtPath, placeLine } from "./parts";
 import { rankingPath } from "./rankings";
 import {
@@ -103,17 +103,32 @@ export function districtDocumentTitle(
   const where = sameNameInState && district.city ? ` (${district.city})` : "";
   const { acronym } = districtAliases(district);
   const label = schoolYearLabel(year);
+  const code = district.state.code;
+  // Bing và Google cắt <title> quá ~70 ký tự (kể cả hậu tố " · Pay Schedules"): thử từ bản đầy đủ
+  // tới bản gọn dần, lấy bản đầu tiên vừa khung. Bản đầy đủ giữ nguyên như D-139/D-194.
+  const candidates: string[] = [];
   if (acronym) {
     // Học khu tên dài có viết tắt chính thức (vd. DCPS, LAUSD): đặt tên viết tắt lên đầu để cả
     // tên viết tắt, "Pay Scale" và năm học đều không bị Google cắt ngắn trong SERP (D-194).
     if (district.name.length > 26) {
-      return `${acronym} (${district.name}) Teacher Pay Scale ${label}`;
+      candidates.push(`${acronym} (${district.name}) Teacher Pay Scale ${label}`);
+    } else {
+      candidates.push(
+        `${district.name} (${acronym}), ${code} Teacher Pay Scale & Salary Schedule ${label}`,
+      );
     }
-    return `${district.name} (${acronym}), ${district.state.code} Teacher Pay Scale & Salary Schedule ${label}`;
+    candidates.push(`${acronym}, ${code} Teacher Pay Scale ${label}`);
+    candidates.push(`${acronym} Teacher Pay Scale ${label}`);
   }
   // D-139: "Pay Scale" là truy vấn phổ biến, thêm cho mọi trang học khu.
-  const kind = "Teacher Salary Schedule & Pay Scale";
-  return `${district.name}${where}, ${district.state.code} ${kind} ${label}`;
+  candidates.push(`${district.name}${where}, ${code} Teacher Salary Schedule & Pay Scale ${label}`);
+  candidates.push(`${district.name}${where}, ${code} Teacher Pay Scale ${label}`);
+  // `where` (thành phố) giữ ở mọi bản để hai học khu trùng tên trong bang không trùng title.
+  candidates.push(`${district.name}${where} Teacher Pay Scale ${label}`);
+  candidates.push(`${district.name}${where} Pay Scale ${label}`);
+  const fits = candidates.find((c) => pageTitle(c).length <= MAX_TITLE_LENGTH);
+  // Tên quá dài, không bản nào vừa khung: lấy bản ngắn nhất (vẫn giữ năm học).
+  return fits ?? candidates[candidates.length - 1] ?? district.name;
 }
 
 function gap(own: number, median: number): string {

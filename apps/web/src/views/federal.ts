@@ -154,7 +154,7 @@ set by each VA facility. <a href="${VA_NURSE_PATH}">See ${data.vaYear} VA nurse 
       ])
     : html``;
   return html`${crumbs}
-<h1>Federal pay tables ${data.year}</h1>
+<h1>${data.year} GS pay scale: federal pay tables</h1>
 <p class="lead">Official ${data.year} General Schedule (GS) pay tables from the U.S. Office of
 Personnel Management: the base table and every locality pay area, by grade and step.</p>
 ${base}

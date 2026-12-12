@@ -90,6 +90,10 @@ describe("bảng lương liên bang", () => {
     const rawHtml = await page("/federal-pay");
     expect(rawHtml).toContain('"@type":"Dataset"');
     expect(rawHtml).toContain('"@type":"BreadcrumbList"');
+    // D-200: cụm "GS pay scale" ở đầu title, vừa khung 70 ký tự.
+    const title = /<title>([^<]*)<\/title>/.exec(rawHtml)?.[1] ?? "";
+    expect(title.startsWith("2026 GS Pay Scale &amp; OPM Salary Tables")).toBe(true);
+    expect(title.replace("&amp;", "&").length).toBeLessThanOrEqual(70);
     const html = withoutScripts(rawHtml);
     expect(html).toContain("2026 General Schedule base pay");
     expect(html).toContain('href="/federal-pay/gs/test-city"');

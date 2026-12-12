@@ -1202,8 +1202,10 @@ app.get(FEDERAL_PATH, async (c) => {
     latestPayYear(c.env.DB, "va_nurse"),
   ]);
   const meta = {
-    title: pageTitle(`${year} GS pay scale: General Schedule and locality pay tables`),
-    description: `Official ${year} General Schedule (GS) pay tables from OPM: the base table and all ${localities.length} locality pay areas, by grade and step.`,
+    // Bing Webmaster (12/2026): trang có 7,5K lượt hiển thị, CTR 0,19% ở vị trí ~9 cho "gs pay scale
+    // 2026" / "opm pay scale 2026". Đưa cụm từ khóa lên đầu, vừa khung 70 ký tự (D-200).
+    title: pageTitle(`${year} GS Pay Scale & OPM Salary Tables: All Localities`),
+    description: `${year} GS pay scale from OPM: the base table plus ${localities.length} locality pay tables by grade and step. Find your locality and your salary.`,
     canonicalPath: FEDERAL_PATH,
     noindex: hasQuery(c),
   };
