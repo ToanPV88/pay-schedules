@@ -244,3 +244,9 @@ jobs:
             exit 0
           fi
           printf '%s' "$PURGE_TOKEN" | npx wrangler secret put PURGE_TOKEN
+      # IndexNow (D-200): báo Bing các trang gốc và 40 mục mới nhất của feed sau mỗi lần deploy.
+      # Không cần secret; lỗi mạng không làm hỏng deploy.
+      - name: Notify IndexNow
+        if: steps.ready.outputs.ok == 'true'
+        working-directory: .
+        run: bash scripts/indexnow.sh

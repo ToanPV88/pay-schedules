@@ -263,7 +263,17 @@ ${links}
 </details>`;
 }
 
-/** Tiêu đề thẻ <title> của trang con: "Tên trang · Tên site". */
+/** Độ dài tối đa của <title> (Bing Webmaster đánh lỗi "Title too long" khi vượt 70 ký tự). */
+export const MAX_TITLE_LENGTH = 70;
+
+/**
+ * Tiêu đề thẻ <title> của trang con: "Tên trang · Tên site". Khi gắn hậu tố làm vượt
+ * MAX_TITLE_LENGTH mà bản không hậu tố còn vừa khung thì bỏ hậu tố, để năm học và từ khóa không bị cắt.
+ */
 export function pageTitle(title: string): string {
-  return `${title} · ${SITE_NAME}`;
+  const full = `${title} · ${SITE_NAME}`;
+  if (full.length > MAX_TITLE_LENGTH && title.length <= MAX_TITLE_LENGTH) {
+    return title;
+  }
+  return full;
 }

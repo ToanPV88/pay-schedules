@@ -2526,3 +2526,12 @@ D-134: Không lấy file lương giáo viên của MSDE (Maryland)
 - **Giữ nguyên:** Không sửa dữ liệu D1, giữ nguyên cả 3 dòng `Sitemap:` cũ trong `robots.txt`.
 
 
+
+## D-200 (2026-12-12): Tối ưu theo Bing Webmaster — title `/federal-pay`, giới hạn title 70 ký tự, IndexNow
+
+- **Căn cứ (Bing Webmaster, 18/11–10/12/2026):** 124 click, 12,4K lượt hiển thị. `/federal-pay` có 7,5K lượt hiển thị nhưng CTR 0,19% ở vị trí ~8,7 cho "gs pay scale", "gs pay scale 2026", "opm pay scale 2026". Bing báo 3 trang title quá 70 ký tự (`atlanta-public-schools`, `gaylord-community-schools`, `allen-isd`) và chưa có IndexNow.
+- **Triển khai:**
+  - `/federal-pay`: title `{năm} GS Pay Scale & OPM Salary Tables: All Localities`, meta description và H1 đưa cụm "GS pay scale" lên đầu. Bài `/guides/federal-gs-locality-pay-guide` đổi title/description sang "GS Pay Scale 2026 Explained…" (giữ nguyên slug, không tạo trang trùng chủ đề).
+  - `pageTitle()` (`views/layout.ts`): khi thêm hậu tố " · Pay Schedules" làm title vượt 70 ký tự mà bản không hậu tố còn vừa thì bỏ hậu tố. `districtDocumentTitle()`: thử từ bản đầy đủ tới bản gọn dần, lấy bản đầu tiên vừa 70 ký tự. Title đang ≤ 70 ký tự không đổi; chỉ các title vốn bị cắt mới đổi.
+  - IndexNow: tệp khóa công khai `apps/web/public/dd98bcf744f586c73374cb9c06e9493a.txt`; `scripts/indexnow.sh` gửi các trang gốc và mục mới nhất của `feed.xml` tới `api.indexnow.org` ở bước cuối của job `production` trong `deploy.yml`. Không thêm secret (khóa IndexNow là công khai); lỗi mạng không làm hỏng deploy.
+- **Giữ nguyên:** Mọi URL, dữ liệu D1 và quy tắc noindex trang mỏng (D-179).
